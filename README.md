@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Grozio — Niwari hyperlocal commerce & delivery
 
-## Getting Started
+Bilingual (हिन्दी / English) web marketplace for Niwari, MP: customers order from local shops, shops
+fulfil from a vendor portal, delivery partners deliver with OTP proof, and the owner runs everything
+from the Super Admin panel (remotely, from Indore). Installable as a PWA; no app store needed.
 
-First, run the development server:
+| Area | URL | Who |
+| --- | --- | --- |
+| Store | `/` | Customers (and anyone browsing) |
+| Vendor portal | `/vendor` (register at `/vendor/register`) | Shop owners |
+| Delivery portal | `/delivery` (register at `/delivery/register`) | Riders |
+| Super Admin | `/admin` | Numbers listed in `ADMIN_PHONES` |
+
+Stack: Next.js 16 (App Router, server actions) · PostgreSQL + Prisma · Razorpay · MSG91 SMS OTP ·
+WhatsApp Cloud API (optional) · Server-Sent Events over Postgres `LISTEN/NOTIFY` for real-time updates ·
+Leaflet/OpenStreetMap for map pins.
+
+## Run locally
+
+Requires Node 20+ and PostgreSQL 14+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env          # then set DATABASE_URL, SESSION_SECRET, ADMIN_PHONES
+# local testing: PAYMENT_PROVIDER="mock" and SMS_PROVIDER="console"
+npm install
+npm run db:migrate            # schema, indexes, CHECK constraints, append-only triggers
+npm run db:seed               # settings, categories, Niwari zone, the 5 shops as LEADS (inactive)
+npm run db:seed-demo          # OPTIONAL, local only: test logins + sample catalogue, activates shops
+npm run dev                   # http://localhost:3000
+npm run worker                # second terminal: runs scheduled jobs every minute
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+With `SMS_PROVIDER="console"` the OTP is printed in the server log and shown on the login screen (dev only).
+Demo logins after `db:seed-demo`: customer `9000000021`, riders `9000000011`/`9000000012`,
+vendors `9000000001`…`05`, admin = your `ADMIN_PHONES` number.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run typecheck && npm run lint
+npm test                                        # unit tests: pricing, order state machine, CSV, i18n, settings
+BASE=http://localhost:3000 npm run test:e2e     # full flow against a running dev server with demo data
+```
 
-## Learn More
+The end-to-end script logs in as every role and exercises: role isolation, CSRF, server-side pricing,
+COD and online (mock gateway) orders, idempotent order creation, stock reservation, vendor accept →
+prepare → ready, manual and automatic rider assignment, OTP delivery, ledger posting and immutability,
+rejection → automatic refund, failed payments, admin refunds / COD deposits / payouts, CSV reports,
+cron, audit log, and that every portal page renders.
 
-To learn more about Next.js, take a look at the following resources:
+## Test deploy on Render (no domain yet)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Netlify / static hosts will not work (needs Node + Postgres + cron). For a free test URL:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Push this repo to GitHub (public or private).
+2. Sign up at [render.com](https://render.com) → **New** → **Blueprint** → select the repo.
+   `render.yaml` creates a free web service + free Postgres.
+3. In the dashboard, set **ADMIN_PHONES** to your number (`91XXXXXXXXXX`).
+4. After the first deploy succeeds, open **Shell** on the web service and run:
+   ```bash
+   npm run db:seed
+   ALLOW_TEST_PROVIDERS=true npm run db:seed-demo
+   ```
+5. Open `https://<service>.onrender.com` — OTP appears on the login screen
+   (`ALLOW_TEST_PROVIDERS` + `SMS_PROVIDER=console`). Use demo phones from above, or your admin number.
+6. Free tier sleeps after idle; first request may take ~30–60s. Uploaded files under
+   `/tmp` are wiped on redeploy — fine for testing.
 
-## Deploy on Vercel
+When you buy a domain later: add it in Render → Settings → Custom Domains, set `APP_URL`,
+turn off `ALLOW_TEST_PROVIDERS`, and follow the go-live checklist below.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Go-live checklist
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. **Hosting** — any Node host with a persistent process (Render, Railway, Fly.io, a VPS).
+   Real-time uses a long-lived Postgres `LISTEN` connection, so `DATABASE_URL` must allow session
+   connections (use the direct / session-mode URL, not a transaction pooler).
+   Managed Postgres in Mumbai (`ap-south-1`) keeps latency low. Enable daily backups.
+2. **Environment** — fill `.env.example` on the host. `NODE_ENV=production` automatically disables
+   the mock gateway, on-screen OTPs and the demo seed.
+3. **Database** — `npm run db:migrate && npm run db:seed`. Do **not** run `db:seed-demo` in production.
+4. **Razorpay** — complete KYC, set the live keys, and add the webhook
+   `https://<your-domain>/api/webhooks/razorpay` with events `payment.captured`, `payment.failed`,
+   `payment.authorized`, `refund.processed`, `refund.failed`. Orders are confirmed only by
+   server-side signature verification or the webhook — never by the browser redirect.
+5. **SMS** — register DLT templates with MSG91 (OTP template uses `##otp##`; alert template uses `##var1##`).
+6. **Scheduler** — call `POST /api/cron/tick` every minute with header
+   `Authorization: Bearer $CRON_SECRET` (host cron, `npm run worker` as a background worker, or GitHub Actions).
+   It reconciles or expires unpaid online orders with the gateway, alerts the vendor and owner about
+   unaccepted orders and auto-cancels them after the timeout, expires unanswered rider offers and
+   re-assigns them, and marks riders offline when their location goes stale.
+7. **Storage** — `STORAGE_DIR` must be a persistent volume (KYC documents, photos, delivery proofs).
+   Private files are served only through `/api/files/…` with ownership checks.
+8. **Shops** — the five Niwari businesses are seeded as `LEAD`. For each: confirm with the owner,
+   create their vendor login (or let them self-register), verify documents in Admin → Shops,
+   tick “owner verified”, verify bank details, then set status `ACTIVE`.
+   Pharmacy and food stay disabled until the licences are verified and the feature flags are enabled in
+   Admin → Settings.
+9. **Policies** — edit About / Terms / Privacy / Refund / FAQ text in Admin → Settings → Policies, and
+   have them reviewed before launch.
+
+## Money & data rules
+
+- All amounts are integer paise; GST rates in basis points; prices are GST-inclusive.
+- Prices, fees, discounts and totals are always recomputed on the server.
+- `ledger_entries`, `payment_events`, `audit_logs` and `order_status_history` are append-only
+  (enforced by database triggers). Corrections are new entries.
+- Vendors see only their own shop; riders only their assignments; customers only their orders.
+- Bank account numbers and ID numbers are stored masked; card data is never stored.
+
+## Known limitations
+
+- Authorisation is enforced in the application layer (every query is scoped by role), not by Postgres row-level security.
+- Rider live location is sent from the open browser tab (every ~15 s); a backgrounded phone browser may pause it.
+- Admin screens are English-first; customer, vendor and rider screens are fully bilingual.
+- File storage is local disk; swap `src/server/storage.ts` for S3/R2 if you run multiple servers.

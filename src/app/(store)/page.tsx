@@ -1,0 +1,155 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { getT } from "@/lib/i18n/server";
+import { pick } from "@/lib/i18n";
+import { getCurrentUser } from "@/lib/auth/session";
+import { getShopsForLocation, getStoreLocation } from "@/server/store";
+import { ProductCard, ShopCard } from "@/components/store/cards";
+import { EmptyState } from "@/components/ui";
+
+export default async function HomePage() {
+  const [{ t, lang }, user, loc] = await Promise.all([getT(), getCurrentUser(), getStoreLocation()]);
+  const shops = await getShopsForLocation();
+  const live = shops.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true));
+  const liveIds = live.map((s) => s.id);
+  const now = new Date();
+
+  const [categories, banners, popular, coupons, recent] = await Promise.all([
+    db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
+    db.banner.findMany({ where: { active: true, OR: [{ startsAt: null }, { startsAt: { lte: now } }], AND: [{ OR: [{ endsAt: null }, { endsAt: { gte: now } }] }] }, orderBy: { sortOrder: "asc" } }),
+    db.product.findMany({
+      where: { shopId: { in: liveIds }, active: true, adminDisabled: false, requiresPrescription: false, variants: { some: { active: true, stock: { gt: 0 } } } },
+      include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true, category: true },
+      orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }],
+      take: 12,
+    }),
+    db.coupon.findMany({ where: { active: true, startsAt: { lte: now }, endsAt: { gte: now } }, take: 4 }),
+    user
+      ? db.orderItem.findMany({
+          where: { order: { customerId: user.id, status: "DELIVERED" } },
+          orderBy: { order: { createdAt: "desc" } },
+          distinct: ["productId"],
+          take: 8,
+          select: { productId: true },
+        })
+      : Promise.resolve([]),
+  ]);
+  const catIcon = Object.fromEntries(categories.map((c) => [c.id, c.icon]));
+  const orderAgain = recent.length
+    ? await db.product.findMany({
+        where: { id: { in: recent.map((r) => r.productId) }, active: true, adminDisabled: false },
+        include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
+      })
+    : [];
+  // "Recommended": products from the categories this customer buys most, otherwise newest items.
+  const recommended = await db.product.findMany({
+    where: {
+      shopId: { in: liveIds },
+      active: true,
+      adminDisabled: false,
+      id: { notIn: popular.map((p) => p.id) },
+      variants: { some: { active: true, stock: { gt: 0 } } },
+      ...(orderAgain.length ? { categoryId: { in: orderAgain.map((p) => p.categoryId) } } : {}),
+    },
+    include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
+    orderBy: { createdAt: "desc" },
+    take: 6,
+  });
+  const orderableIds = new Set(liveIds);
+
+  return (
+    <div className="space-y-7">
+      {banners.length > 0 && (
+        <div className="scrollbar-none -mx-3 flex snap-x gap-3 overflow-x-auto px-3 md:mx-0 md:grid md:grid-cols-2 md:px-0">
+          {banners.map((b) => (
+            <Link key={b.id} href={b.link ?? "/"} className="min-w-[85%] snap-start rounded-2xl p-5 md:min-w-0" style={{ background: b.bgColor, color: b.bgColor.toLowerCase() === "#f8cb46" ? "#1c1c1c" : "#fff" }}>
+              <div className="text-xl font-black md:text-2xl">{pick(lang, b.title, b.titleHi)}</div>
+              {b.subtitle && <div className="mt-1 text-sm font-medium opacity-90">{pick(lang, b.subtitle, b.subtitleHi)}</div>}
+            </Link>
+          ))}
+        </div>
+      )}
+
+      {loc && live.length === 0 && <EmptyState icon="📍" title={t("loc.notServiceable")}>{t("home.noShops")}</EmptyState>}
+
+      <section>
+        <h2 className="mb-3 text-lg font-bold">{t("home.shopByCategory")}</h2>
+        <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
+          {categories.map((c) => (
+            <Link key={c.id} href={`/categories/${c.slug}`} className="flex flex-col items-center rounded-xl bg-white p-2 text-center hover:ring-2 hover:ring-brand-green">
+              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-3xl" aria-hidden>
+                {c.icon}
+              </span>
+              <span className="mt-1 line-clamp-2 text-[11px] font-semibold leading-tight">{pick(lang, c.name, c.nameHi)}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {orderAgain.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold">{t("home.orderAgain")}</h2>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
+            {orderAgain.map((p) => (
+              <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable={orderableIds.has(p.shopId)} categoryIcon={catIcon[p.categoryId]} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {coupons.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold">{t("home.offers")}</h2>
+          <div className="scrollbar-none flex gap-3 overflow-x-auto">
+            {coupons.map((c) => (
+              <Link key={c.id} href="/offers" className="min-w-60 rounded-xl border-2 border-dashed border-brand-green bg-green-50 p-3">
+                <div className="font-mono text-sm font-black text-brand-green">{c.code}</div>
+                <div className="mt-1 text-sm">{pick(lang, c.description, c.descriptionHi)}</div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-lg font-bold">{t("home.popularShops")}</h2>
+          <Link href="/shops" className="text-sm font-semibold text-brand-green">
+            {t("common.all")} →
+          </Link>
+        </div>
+        {shops.length === 0 ? (
+          <EmptyState icon="🏪" title={t("home.noShops")} />
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {shops.slice(0, 6).map((s) => (
+              <ShopCard key={s.id} shop={s} lang={lang} t={t} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {popular.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold">{t("home.popularProducts")}</h2>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
+            {popular.map((p) => (
+              <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable categoryIcon={p.category.icon} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {recommended.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-bold">{t("home.recommended")}</h2>
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
+            {recommended.map((p) => (
+              <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable categoryIcon={catIcon[p.categoryId]} />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}

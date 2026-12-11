@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { getT } from "@/lib/i18n/server";
+import { getShopsForLocation } from "@/server/store";
+import { ShopCard } from "@/components/store/cards";
+import { EmptyState, PageHeader, cn } from "@/components/ui";
+
+const TYPES = ["GROCERY", "GENERAL", "SWEETS", "RESTAURANT", "BAKERY", "PHARMACY"] as const;
+const LABEL: Record<string, [string, string]> = {
+  GROCERY: ["Grocery", "किराना"],
+  GENERAL: ["General store", "जनरल स्टोर"],
+  SWEETS: ["Sweets & snacks", "मिठाई और नाश्ता"],
+  RESTAURANT: ["Restaurant", "रेस्टोरेंट"],
+  BAKERY: ["Bakery", "बेकरी"],
+  PHARMACY: ["Pharmacy", "दवा"],
+};
+
+export async function generateMetadata() {
+  const { t } = await getT();
+  return { title: t("nav.shops") };
+}
+
+export default async function ShopsPage({ searchParams }: { searchParams: Promise<{ type?: string; sort?: string }> }) {
+  const [{ t, lang }, sp] = await Promise.all([getT(), searchParams]);
+  let shops = await getShopsForLocation();
+  if (sp.type) shops = shops.filter((s) => s.type === sp.type);
+  if (sp.sort === "rating") shops = [...shops].sort((a, b) => b.ratingAvg - a.ratingAvg);
+  if (sp.sort === "eta") shops = [...shops].sort((a, b) => (a.delivery?.serviceable ? a.delivery.etaMinutes : 999) - (b.delivery?.serviceable ? b.delivery.etaMinutes : 999));
+  const chip = (active: boolean) => cn("whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold", active ? "border-brand-green bg-green-50 text-brand-green" : "border-gray-200 bg-white");
+
+  return (
+    <div>
+      <PageHeader title={t("nav.shops")} />
+      <div className="scrollbar-none mb-4 flex gap-2 overflow-x-auto">
+        <Link href="/shops" className={chip(!sp.type)}>
+          {t("common.all")}
+        </Link>
+        {TYPES.map((ty) => (
+          <Link key={ty} href={`/shops?type=${ty}${sp.sort ? `&sort=${sp.sort}` : ""}`} className={chip(sp.type === ty)}>
+            {LABEL[ty][lang === "hi" ? 1 : 0]}
+          </Link>
+        ))}
+        <span className="mx-1 border-l" />
+        <Link href={`/shops?${sp.type ? `type=${sp.type}&` : ""}sort=rating`} className={chip(sp.sort === "rating")}>
+          ⭐ {t("search.sort.rating")}
+        </Link>
+        <Link href={`/shops?${sp.type ? `type=${sp.type}&` : ""}sort=eta`} className={chip(sp.sort === "eta")}>
+          ⏱ {t("search.sort.eta")}
+        </Link>
+      </div>
+      {shops.length === 0 ? (
+        <EmptyState icon="🏪" title={t("home.noShops")} />
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {shops.map((s) => (
+            <ShopCard key={s.id} shop={s} lang={lang} t={t} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

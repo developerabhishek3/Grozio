@@ -1,0 +1,821 @@
+[
+  {
+    "file": "/images/products/jalebi.webp",
+    "title": "Jalebi 1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Jalebi_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka"
+  },
+  {
+    "file": "/images/products/besan-ladoo.webp",
+    "title": "Besan Laddu cropped.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Besan_Laddu_cropped.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Tinkesh ; cropped by Off-shell"
+  },
+  {
+    "file": "/images/products/gulab-jamun.webp",
+    "title": "Two Gulab Jamun in a plate 01.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Two_Gulab_Jamun_in_a_plate_01.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Suyash.dwivedi"
+  },
+  {
+    "file": "/images/products/kachori.webp",
+    "title": "Kachori MA23.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kachori_MA23.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Rajeeb Dutta"
+  },
+  {
+    "file": "/images/products/samosa.webp",
+    "title": "Samosa with sweet chutney.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Samosa_with_sweet_chutney.jpg",
+    "license": "CC0",
+    "author": "Swathi sri srinivasa raghavan"
+  },
+  {
+    "file": "/images/products/tata-salt.webp",
+    "title": "Tata — Tata Salt (8904043901015)",
+    "source": "https://world.openfoodfacts.org/product/8904043901015",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/amul-milk.webp",
+    "title": "Amul — Amul Taaza 1ltr (8901262150064)",
+    "source": "https://world.openfoodfacts.org/product/8901262150064",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/aashirvaad-atta.webp",
+    "title": "Aashirvaad — Aashirvaad Superior MP Atta (8909081001567)",
+    "source": "https://world.openfoodfacts.org/product/8909081001567",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/fortune-mustard-oil.webp",
+    "title": "adani Wilmar — Fortune premium kachi ghani pure mustard oil (8906007280952)",
+    "source": "https://world.openfoodfacts.org/product/8906007280952",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/sugar.webp",
+    "title": "Granulated White Sugar with Large Crystals, Bright Front Light.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Granulated_White_Sugar_with_Large_Crystals,_Bright_Front_Light.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Tobias Erbsland"
+  },
+  {
+    "file": "/images/products/surf-excel.webp",
+    "title": "Surf — Surf Excel (8901030578830)",
+    "source": "https://world.openproductsfacts.org/product/8901030578830",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/india-gate-basmati.webp",
+    "title": "KRBL limited — India gate super Basmati rice 1.5 kg (0690225101103)",
+    "source": "https://world.openfoodfacts.org/product/0690225101103",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/dettol-sanitizer.webp",
+    "title": "Dettol — Instant Hand Sanitizer (9300631893615)",
+    "source": "https://world.openbeautyfacts.org/product/9300631893615",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/parle-g.webp",
+    "title": "Parle — Parle-G 250g (8901719123870)",
+    "source": "https://world.openfoodfacts.org/product/8901719123870",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/haldiram-bhujia.webp",
+    "title": "Haldiram's — Aloo Bhujia (8904004400694)",
+    "source": "https://world.openfoodfacts.org/product/8904004400694",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/vim-bar.webp",
+    "title": "Henkel, Hindustan Unilever Ltd. (HUL), Vim — Maha Bar (8901030535697)",
+    "source": "https://world.openproductsfacts.org/product/8901030535697",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/classmate-notebook.webp",
+    "title": "Classmate — Classmate Notebook (8902519001214)",
+    "source": "https://world.openproductsfacts.org/product/8902519001214",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/clinic-plus.webp",
+    "title": "Clinic Plus, hul — Health Shampoo Strong & Long (8901030937194)",
+    "source": "https://world.openbeautyfacts.org/product/8901030937194",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/colgate.webp",
+    "title": "Colgate — Strong Teeth 24 Hour Cavity Protection Calcium Boost with Arginine Toothpaste (8901314765314)",
+    "source": "https://world.openbeautyfacts.org/product/8901314765314",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/tata-tea-gold.webp",
+    "title": " — TATA GOLD (8901052000807)",
+    "source": "https://world.openfoodfacts.org/product/8901052000807",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/amul-ghee.webp",
+    "title": "Amul — AMUL PURE GHEE (8901262030366)",
+    "source": "https://world.openfoodfacts.org/product/8901262030366",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/bread.webp",
+    "title": "Tin Loaf - one slash in the crust.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tin_Loaf_-_one_slash_in_the_crust.jpg",
+    "license": "CC BY 2.0",
+    "author": "Mike Finn"
+  },
+  {
+    "file": "/images/products/turmeric-powder.webp",
+    "title": "Curcuma longa roots.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Curcuma_longa_roots.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Simon A. Eugster"
+  },
+  {
+    "file": "/images/products/pillsbury-atta.webp",
+    "title": "Pillsbury — Chakki Fresh Atta (8906000210291)",
+    "source": "https://world.openfoodfacts.org/product/8906000210291",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/toor-dal.webp",
+    "title": "Tur Dal.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Tur_Dal.JPG",
+    "license": "Public domain",
+    "author": "Miansari66"
+  },
+  {
+    "file": "/images/products/besan.webp",
+    "title": "Gram flour AvL.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Gram_flour_AvL.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "AlexanderVanLoon"
+  },
+  {
+    "file": "/images/products/moong-dal.webp",
+    "title": "Moong Dal.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Moong_Dal.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Sudeshna Banerjee"
+  },
+  {
+    "file": "/images/products/potato.webp",
+    "title": "Potatoes, Wirral flower and vegetable show - DSC08219.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Potatoes,_Wirral_flower_and_vegetable_show_-_DSC08219.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Rept0n1x"
+  },
+  {
+    "file": "/images/products/onion.webp",
+    "title": "Red Onion on White.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Onion_on_White.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Colin"
+  },
+  {
+    "file": "/images/products/tomato.webp",
+    "title": "Bright red tomato and cross section02.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bright_red_tomato_and_cross_section02.jpg",
+    "license": "GFDL 1.2",
+    "author": "fir0002  flagstaffotos [at] gmail.com\n\t\tCanon 20D + Sigma 150mm f/2.8"
+  },
+  {
+    "file": "/images/products/green-chilli.webp",
+    "title": "Conjoined green chili pepper.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Conjoined_green_chili_pepper.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Salil Kumar Mukherjee"
+  },
+  {
+    "file": "/images/products/coriander-leaves.webp",
+    "title": "Coriander Leaves.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Coriander_Leaves.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Rupeshm364"
+  },
+  {
+    "file": "/images/products/banana.webp",
+    "title": "A Yellow Banana.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:A_Yellow_Banana.jpg",
+    "license": "CC BY 4.0",
+    "author": "A-Good-Wiki-Helper!"
+  },
+  {
+    "file": "/images/products/lemon.webp",
+    "title": "Lemon.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lemon.jpg",
+    "license": "CC BY-SA 2.5",
+    "author": "André Karwath aka Aka"
+  },
+  {
+    "file": "/images/products/carrot.webp",
+    "title": "Carrot-carving.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Carrot-carving.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Aruna at Malayalam Wikipedia"
+  },
+  {
+    "file": "/images/products/cauliflower.webp",
+    "title": "Brassica oleracea var. botrytis (Coliflor).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Brassica_oleracea_var._botrytis_(Coliflor).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Rjcastillo"
+  },
+  {
+    "file": "/images/products/cabbage.webp",
+    "title": "Cabbage on farm.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cabbage_on_farm.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Yusuf Muhammed Thanni"
+  },
+  {
+    "file": "/images/products/apple.webp",
+    "title": "Red Apple.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg",
+    "license": "CC BY 2.0",
+    "author": "Abhijit Tembhekar from Mumbai, India"
+  },
+  {
+    "file": "/images/products/orange.webp",
+    "title": "Oranges - whole-halved-segment.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Oranges_-_whole-halved-segment.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ivar Leidus"
+  },
+  {
+    "file": "/images/products/cucumber.webp",
+    "title": "Ryerson Market cucumbers on sale.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ryerson_Market_cucumbers_on_sale.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Jason Zhang"
+  },
+  {
+    "file": "/images/products/chana-dal.webp",
+    "title": "Chana Ko Dal.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chana_Ko_Dal.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka"
+  },
+  {
+    "file": "/images/products/urad-dal.webp",
+    "title": "Vigna mungo without skin.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vigna_mungo_without_skin.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thamizhpparithi Maari"
+  },
+  {
+    "file": "/images/products/masoor-dal.webp",
+    "title": "3 types of lentil.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:3_types_of_lentil.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "User:Justinc"
+  },
+  {
+    "file": "/images/products/poha.webp",
+    "title": "Poha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Poha.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Sanjay Acharya, aka Sanjay ach at en.wikipedia"
+  },
+  {
+    "file": "/images/products/sooji.webp",
+    "title": "Sa semolina far.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sa_semolina_far.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Sanjay ach"
+  },
+  {
+    "file": "/images/products/jaggery.webp",
+    "title": "Sa-indian-gud.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sa-indian-gud.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Sanjay ach"
+  },
+  {
+    "file": "/images/products/paneer.webp",
+    "title": "Panir Paneer Indian cheese fresh.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Panir_Paneer_Indian_cheese_fresh.jpg",
+    "license": "CC BY 2.0 de",
+    "author": "Sonja Pauen - Stanhopea"
+  },
+  {
+    "file": "/images/products/eggs.webp",
+    "title": "Egg cartons with chicken eggs 03.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Egg_cartons_with_chicken_eggs_03.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Krzysztof Golik"
+  },
+  {
+    "file": "/images/products/butter.webp",
+    "title": "Amul — Amul Pasteurized Butter (8901262010016)",
+    "source": "https://world.openfoodfacts.org/product/8901262010016",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/lays.webp",
+    "title": "Lay's — Chips nature (3168930171737)",
+    "source": "https://world.openfoodfacts.org/product/3168930171737",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/bournvita.webp",
+    "title": " — Bournvita 200g (7622202309830)",
+    "source": "https://world.openfoodfacts.org/product/7622202309830",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/bisleri.webp",
+    "title": "Bisleri — Bisleri 1ltr MADE IN INDIA (8906017290040)",
+    "source": "https://world.openfoodfacts.org/product/8906017290040",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/thums-up.webp",
+    "title": "Thums Up — Thums up (8901764042911)",
+    "source": "https://world.openfoodfacts.org/product/8901764042911",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/frooti.webp",
+    "title": "Parle — Frooti (8902579103057)",
+    "source": "https://world.openfoodfacts.org/product/8902579103057",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/sprite.webp",
+    "title": "Coca-Cola, Sprite — Sprite (8901764032912)",
+    "source": "https://world.openfoodfacts.org/product/8901764032912",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/lizol.webp",
+    "title": " — Lizol pine 2L (8901396114000)",
+    "source": "https://world.openproductsfacts.org/product/8901396114000",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/harpic.webp",
+    "title": "Harpic — Power Plus 10x Max Clean (8901396152002)",
+    "source": "https://world.openproductsfacts.org/product/8901396152002",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/rusk.webp",
+    "title": "Britannia — Britannia Toastea Premium Bake Rusk with Real Elaichi (8901063325753)",
+    "source": "https://world.openfoodfacts.org/product/8901063325753",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/parachute.webp",
+    "title": "Parachute — Parachute Advansed Gold Coconut Hair Oil (8901088150729)",
+    "source": "https://world.openbeautyfacts.org/product/8901088150729",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/vicks.webp",
+    "title": "Vicks — Vaporub (18317596)",
+    "source": "https://world.openbeautyfacts.org/product/18317596",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/rasgulla.webp",
+    "title": "Rasgulla With Rabdi.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rasgulla_With_Rabdi.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Prakrutim"
+  },
+  {
+    "file": "/images/products/barfi.webp",
+    "title": "Burfi and Peda, Indian Sweets Mithai Chennai India.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Burfi_and_Peda,_Indian_Sweets_Mithai_Chennai_India.jpg",
+    "license": "CC BY 2.0",
+    "author": "Melanie M"
+  },
+  {
+    "file": "/images/products/peda.webp",
+    "title": "Peda Sweet.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Peda_Sweet.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka"
+  },
+  {
+    "file": "/images/products/savlon.webp",
+    "title": "Johnson & Johnson — Savlon Antiseptic (6003001000509)",
+    "source": "https://world.openbeautyfacts.org/product/6003001000509",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/moov.webp",
+    "title": "moov — Moov Gel (8901177104008)",
+    "source": "https://world.openbeautyfacts.org/product/8901177104008",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/volini.webp",
+    "title": "Volini — Volini (8901296038550)",
+    "source": "https://world.openbeautyfacts.org/product/8901296038550",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/maggi.webp",
+    "title": "Maggi — 2-minute Noodles (0941458000290)",
+    "source": "https://world.openfoodfacts.org/product/0941458000290",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/nescafe.webp",
+    "title": "Nescafé — Nescafé Classic (6111018903161)",
+    "source": "https://world.openfoodfacts.org/product/6111018903161",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/good-day.webp",
+    "title": "Britannia — Good Day Cashew Cookies (8901063093287)",
+    "source": "https://world.openfoodfacts.org/product/8901063093287",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/marie.webp",
+    "title": "Britannia — Marie Gold (8901063023901)",
+    "source": "https://world.openfoodfacts.org/product/8901063023901",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/pav.webp",
+    "title": "Sealed pav buns.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sealed_pav_buns.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Muzammil"
+  },
+  {
+    "file": "/images/products/cupcake.webp",
+    "title": "Chocolate cupcakes.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chocolate_cupcakes.jpg",
+    "license": "CC BY 2.0",
+    "author": "Pamela from DC Metro"
+  },
+  {
+    "file": "/images/products/aloo-tikki.webp",
+    "title": "Aloo Tikki - Homemade - Assam - DSC 002.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Aloo_Tikki_-_Homemade_-_Assam_-_DSC_002.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gitika Gayan"
+  },
+  {
+    "file": "/images/products/balushahi.webp",
+    "title": "Balushahi or Badusha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Balushahi_or_Badusha.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "03Ani03"
+  },
+  {
+    "file": "/images/products/band-aid.webp",
+    "title": "Band-aid — BANDAID PLASTIC STRIPS (9300607171433)",
+    "source": "https://world.openbeautyfacts.org/product/9300607171433",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/bathing-soap.webp",
+    "title": "Lifebuoy — Cream Antibacterial Pack Familiar (7791293028835)",
+    "source": "https://world.openbeautyfacts.org/product/7791293028835",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/cheese-cubes.webp",
+    "title": "Amul — Amul cheese (8901262020039)",
+    "source": "https://world.openfoodfacts.org/product/8901262020039",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/chikki.webp",
+    "title": "Peanut Chikki With Caramel.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Peanut_Chikki_With_Caramel.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Prakrutim"
+  },
+  {
+    "file": "/images/products/chole-bhature.webp",
+    "title": "Chole Bhature 6.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chole_Bhature_6.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gannu03"
+  },
+  {
+    "file": "/images/products/cumin.webp",
+    "title": "Whole Cumin Seeds.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Whole_Cumin_Seeds.jpg",
+    "license": "CC0",
+    "author": "Misterneedlemouse"
+  },
+  {
+    "file": "/images/products/curd.webp",
+    "title": "Dahi Bhindi and Poli(Roti) alongside with Tak(Buttermilk).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dahi_Bhindi_and_Poli(Roti)_alongside_with_Tak(Buttermilk).jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Inceptionlover09"
+  },
+  {
+    "file": "/images/products/dishwash-liquid.webp",
+    "title": "Unilever, Vim, ইউনিলিভার, ভিম — ভিম লিক্যুইড ডিশওয়াশ (8941100618073)",
+    "source": "https://world.openproductsfacts.org/product/8941100618073",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/face-cream.webp",
+    "title": " — Fair & Lovely (6281006567450)",
+    "source": "https://world.openbeautyfacts.org/product/6281006567450",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/glue-stick.webp",
+    "title": "Pixilite Industries Ltd. — FEVICOL (8901860630432)",
+    "source": "https://world.openproductsfacts.org/product/8901860630432",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/imarti.webp",
+    "title": "মুচমুচে রসালো অমৃতি - কলকাতা.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%E0%A6%AE%E0%A7%81%E0%A6%9A%E0%A6%AE%E0%A7%81%E0%A6%9A%E0%A7%87_%E0%A6%B0%E0%A6%B8%E0%A6%BE%E0%A6%B2%E0%A7%8B_%E0%A6%85%E0%A6%AE%E0%A7%83%E0%A6%A4%E0%A6%BF_-_%E0%A6%95%E0%A6%B2%E0%A6%95%E0%A6%BE%E0%A6%A4%E0%A6%BE.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "TAPAS KUMAR HALDER"
+  },
+  {
+    "file": "/images/products/jalebi-plate.webp",
+    "title": "Crispy Jalebi served on a plate on the day of Rathyatra festival in Howrah, West Bengal, India.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Crispy_Jalebi_served_on_a_plate_on_the_day_of_Rathyatra_festival_in_Howrah,_West_Bengal,_India.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Billjones94"
+  },
+  {
+    "file": "/images/products/kabuli-chana.webp",
+    "title": "Sa-whitegreen-chickpea.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Sa-whitegreen-chickpea.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Sanjay Acharya"
+  },
+  {
+    "file": "/images/products/kurkure.webp",
+    "title": "Kurkure — Kurkure (8901491100519)",
+    "source": "https://world.openfoodfacts.org/product/8901491100519",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/maida.webp",
+    "title": "Maida flour.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Maida_flour.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thamizhpparithi Maari"
+  },
+  {
+    "file": "/images/products/matchbox.webp",
+    "title": "Matchbox label - Matchbox Label India 1920s-30s - India (circa 1920s) - MBP1121262444.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Matchbox_label_-_Matchbox_Label_India_1920s-30s_-_India_(circa_1920s)_-_MBP1121262444.jpg",
+    "license": "Public domain",
+    "author": "Unknown (commercial matchbox manufacturer)"
+  },
+  {
+    "file": "/images/products/mathri.webp",
+    "title": "Mathri.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Mathri.JPG",
+    "license": "Public domain",
+    "author": "Randhir"
+  },
+  {
+    "file": "/images/products/pakora.webp",
+    "title": "Chicken pakora-MB21.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chicken_pakora-MB21.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Rajeeb Dutta"
+  },
+  {
+    "file": "/images/products/pencil.webp",
+    "title": "Apsara — Apsara Absolute Extra Dark Pencils (8901324014273)",
+    "source": "https://world.openproductsfacts.org/product/8901324014273",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/phenyl.webp",
+    "title": "Presto — White Phenyl (8903023014325)",
+    "source": "https://world.openproductsfacts.org/product/8903023014325",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/rajma.webp",
+    "title": "Red Speckled Kidney Beans.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Red_Speckled_Kidney_Beans.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Sanjay Acharya"
+  },
+  {
+    "file": "/images/products/red-chilli.webp",
+    "title": "Everest — Hot & Red Chilli Powder (8901786390151)",
+    "source": "https://world.openfoodfacts.org/product/8901786390151",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/shakarpara.webp",
+    "title": "Savory shankarpali.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Savory_shankarpali.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "PilotChicago"
+  },
+  {
+    "file": "/images/products/sona-masoori.webp",
+    "title": "Masoori Rice (5193854729).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Masoori_Rice_(5193854729).jpg",
+    "license": "CC BY 2.0",
+    "author": "Leslie Seaton from Seattle, WA, USA"
+  },
+  {
+    "file": "/images/products/talcum.webp",
+    "title": "Pond's —  (8909106025196)",
+    "source": "https://world.openbeautyfacts.org/product/8909106025196",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/thermometer.webp",
+    "title": "Apollo Pharmacy — Apollo Pharmacy Digital Thermometer (8904355400879)",
+    "source": "https://world.openproductsfacts.org/product/8904355400879",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/toothbrush.webp",
+    "title": "Colgate — Colgate Extra Clean Toothbrush Medium 1+1 (8714789732244)",
+    "source": "https://world.openbeautyfacts.org/product/8714789732244",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Beauty Facts contributors"
+  },
+  {
+    "file": "/images/products/cookies.webp",
+    "title": "Kekse -- 2021 -- 9362.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kekse_--_2021_--_9362.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Dietmar Rabich"
+  },
+  {
+    "file": "/images/products/coriander-powder.webp",
+    "title": "Coriander Powder.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Coriander_Powder.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka"
+  },
+  {
+    "file": "/images/products/eraser.webp",
+    "title": "Pink Pearl eraser.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pink_Pearl_eraser.jpg",
+    "license": "Public domain",
+    "author": "ZooFari"
+  },
+  {
+    "file": "/images/products/face-masks.webp",
+    "title": "Disposable Face Mask on street, East Downtown, Vancouver during coronavirus pandemic (49733285712).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Disposable_Face_Mask_on_street,_East_Downtown,_Vancouver_during_coronavirus_pandemic_(49733285712).jpg",
+    "license": "CC BY 2.0",
+    "author": "GoToVan from Vancouver, Canada"
+  },
+  {
+    "file": "/images/products/garam-masala.webp",
+    "title": "Garam Masala 1.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Garam_Masala_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka"
+  },
+  {
+    "file": "/images/products/green-tea.webp",
+    "title": "Hedley's Oriental Green Ceylon Tea box.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hedley%27s_Oriental_Green_Ceylon_Tea_box.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ashoka Jegroo"
+  },
+  {
+    "file": "/images/products/mixture.webp",
+    "title": "Namkeen mixture street snack stall at mela in Lucknow.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Namkeen_mixture_street_snack_stall_at_mela_in_Lucknow.jpg",
+    "license": "CC0",
+    "author": "Gkm563"
+  },
+  {
+    "file": "/images/products/ors.webp",
+    "title": "Oral rehydration salts (ORS) - Packet.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Oral_rehydration_salts_(ORS)_-_Packet.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Cjp24"
+  },
+  {
+    "file": "/images/products/poha-plate.webp",
+    "title": "Poha in the Morning - Indori Food.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Poha_in_the_Morning_-_Indori_Food.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Shubhkasera"
+  },
+  {
+    "file": "/images/products/ball-pen.webp",
+    "title": "Ballpoint Pen DS.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Ballpoint_Pen_DS.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Augustus Binu : flickr"
+  },
+  {
+    "file": "/images/products/a4-paper.webp",
+    "title": "1990s Rank Xerox A4 75gsm copier paper cardboard box and A4 paper made in Sweden.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:1990s_Rank_Xerox_A4_75gsm_copier_paper_cardboard_box_and_A4_paper_made_in_Sweden.jpg",
+    "license": "CC BY 4.0",
+    "author": "R. Henrik Nilsson"
+  },
+  {
+    "file": "/images/products/garbage-bags.webp",
+    "title": "Huskey — Drawstring Trash Bags (0008399611456)",
+    "source": "https://world.openproductsfacts.org/product/0008399611456",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Products Facts contributors"
+  },
+  {
+    "file": "/images/products/sunflower-oil.webp",
+    "title": "fortune — refined sunflower oil (8906007280242)",
+    "source": "https://world.openfoodfacts.org/product/8906007280242",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/hing.webp",
+    "title": "Asafoetida.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Asafoetida.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "?"
+  },
+  {
+    "file": "/images/products/cotton-roll.webp",
+    "title": "Cotton wool (AM 1995.59.6).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cotton_wool_(AM_1995.59.6).jpg",
+    "license": "CC BY 4.0",
+    "author": "Unknown authorUnknown author"
+  },
+  {
+    "file": "/images/products/glucose-d.webp",
+    "title": "Dabur — Dabur Glucoplus C (8901207044168)",
+    "source": "https://world.openfoodfacts.org/product/8901207044168",
+    "license": "CC BY-SA 3.0",
+    "author": "Open Food Facts contributors"
+  }
+]

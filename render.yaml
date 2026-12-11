@@ -1,0 +1,50 @@
+# Grozio — test / staging Blueprint for Render (https://render.com)
+# Free URL like https://grozio-xxxx.onrender.com — no custom domain required.
+#
+# After first deploy:
+#   1. Set ADMIN_PHONES in the dashboard to your WhatsApp/mobile (91XXXXXXXXXX)
+#   2. Shell → npm run db:seed && ALLOW_TEST_PROVIDERS=true npm run db:seed-demo
+#   3. Open the .onrender.com URL and log in (OTP shown on screen)
+#
+# Before real launch: remove ALLOW_TEST_PROVIDERS, set Razorpay + MSG91, add a
+# persistent disk for STORAGE_DIR, and run a separate Background Worker.
+
+databases:
+  - name: grozio-db
+    plan: free
+    databaseName: grozio
+    user: grozio
+
+services:
+  - type: web
+    name: grozio
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: .
+    buildCommand: npm ci && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run start:staging
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: ALLOW_TEST_PROVIDERS
+        value: "true"
+      - key: PAYMENT_PROVIDER
+        value: mock
+      - key: SMS_PROVIDER
+        value: console
+      - key: STORAGE_DIR
+        value: /tmp/grozio-storage
+      - key: DATABASE_URL
+        fromDatabase:
+          name: grozio-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: ADMIN_PHONES
+        sync: false

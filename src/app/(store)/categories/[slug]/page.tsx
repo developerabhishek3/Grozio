@@ -1,0 +1,58 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import { getT } from "@/lib/i18n/server";
+import { pick } from "@/lib/i18n";
+import { getShopsForLocation } from "@/server/store";
+import { ProductCard } from "@/components/store/cards";
+import { EmptyState, PageHeader, cn } from "@/components/ui";
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const c = await db.category.findUnique({ where: { slug: (await params).slug } });
+  return { title: c?.name ?? "Category" };
+}
+
+export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ shop?: string }> }) {
+  const [{ slug }, sp, { t, lang }] = await Promise.all([params, searchParams, getT()]);
+  const [category, all] = await Promise.all([db.category.findUnique({ where: { slug } }), db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })]);
+  if (!category) notFound();
+  const shops = await getShopsForLocation();
+  const orderable = new Set(shops.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true)).map((s) => s.id));
+  const products = await db.product.findMany({
+    where: { categoryId: category.id, active: true, adminDisabled: false, shopId: sp.shop ? sp.shop : { in: shops.map((s) => s.id) } },
+    include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
+    orderBy: [{ soldCount: "desc" }, { name: "asc" }],
+    take: 120,
+  });
+
+  return (
+    <div className="flex gap-3">
+      <aside className="sticky top-32 hidden h-[calc(100vh-9rem)] w-48 shrink-0 overflow-y-auto rounded-xl bg-white p-2 md:block">
+        {all.map((c) => (
+          <Link key={c.id} href={`/categories/${c.slug}`} className={cn("flex items-center gap-2 rounded-lg px-2 py-2 text-sm", c.id === category.id ? "bg-green-50 font-bold text-brand-green" : "hover:bg-gray-50")}>
+            <span aria-hidden>{c.icon}</span> {pick(lang, c.name, c.nameHi)}
+          </Link>
+        ))}
+      </aside>
+      <div className="min-w-0 flex-1">
+        <PageHeader title={`${category.icon} ${pick(lang, category.name, category.nameHi)}`} subtitle={`${products.length} ${t("common.items")}`} />
+        <div className="scrollbar-none -mx-3 mb-3 flex gap-2 overflow-x-auto px-3 md:hidden">
+          {all.map((c) => (
+            <Link key={c.id} href={`/categories/${c.slug}`} className={cn("whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold", c.id === category.id ? "border-brand-green bg-green-50 text-brand-green" : "border-gray-200 bg-white")}>
+              {c.icon} {pick(lang, c.name, c.nameHi)}
+            </Link>
+          ))}
+        </div>
+        {products.length === 0 ? (
+          <EmptyState title={t("common.none")} />
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+            {products.map((p) => (
+              <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable={orderable.has(p.shopId)} categoryIcon={category.icon} />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

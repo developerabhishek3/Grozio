@@ -2,25 +2,48 @@
   "name": "grozio",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "start:staging": "node scripts/start-with-worker.mjs",
+    "lint": "eslint",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:seed-demo": "tsx prisma/seed-demo.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "worker": "tsx scripts/cron-worker.ts",
+    "postinstall": "prisma generate",
+    "test:e2e": "node scripts/e2e-smoke.mjs"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "jose": "^6.3.1",
+    "leaflet": "^1.9.4",
     "next": "16.5.1",
+    "pg": "^8.23.1",
+    "prisma": "^6.19.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
