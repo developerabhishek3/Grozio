@@ -22,9 +22,10 @@ services:
     plan: free
     region: singapore
     rootDir: .
-    buildCommand: npm ci && npx prisma generate && npm run build
-    startCommand: npx prisma migrate deploy && npm run start:staging
-    healthCheckPath: /
+    # Free plan: run migrations in build (preDeployCommand is paid-only).
+    buildCommand: npm ci && npx prisma generate && npx prisma migrate deploy && npm run build
+    startCommand: npm run start:staging
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: "20"
