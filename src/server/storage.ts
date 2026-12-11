@@ -25,16 +25,16 @@ export async function saveUpload(file: File, visibility: "pub" | "priv", allowPd
   const sig = SIGNATURES.find((s) => s.test(buf));
   if (!sig || (sig.mime === "application/pdf" && !allowPdf)) throw new UploadError("Unsupported file type");
   const key = `${visibility}/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${sig.ext}`;
-  const full = path.join(ROOT, key);
+  const full = path.join(/* turbopackIgnore: true */ ROOT, key);
   await mkdir(path.dirname(full), { recursive: true });
-  await writeFile(full, buf);
+  await writeFile(/* turbopackIgnore: true */ full, buf);
   return { key, mime: sig.mime };
 }
 
 export async function readUpload(key: string): Promise<{ data: Buffer; mime: string } | null> {
   if (!/^(pub|priv)\/\d{4}-\d{2}\/[0-9a-f-]{36}\.(jpg|png|webp|pdf)$/.test(key)) return null;
   try {
-    const data = await readFile(path.join(ROOT, key));
+    const data = await readFile(/* turbopackIgnore: true */ path.join(/* turbopackIgnore: true */ ROOT, key));
     const ext = key.split(".").pop()!;
     const mime = SIGNATURES.find((s) => s.ext === ext)!.mime;
     return { data, mime };

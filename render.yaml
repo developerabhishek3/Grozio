@@ -23,7 +23,8 @@ services:
     region: singapore
     rootDir: .
     # Free plan: run migrations in build (preDeployCommand is paid-only).
-    buildCommand: npm ci && npx prisma generate && npx prisma migrate deploy && npm run build
+    # npm ci must install build tooling even when NODE_ENV=production.
+    buildCommand: NPM_CONFIG_PRODUCTION=false npm ci && npx prisma generate && npx prisma migrate deploy && npm run build
     startCommand: npm run start:staging
     healthCheckPath: /api/health
     envVars:
