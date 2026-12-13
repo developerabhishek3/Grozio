@@ -69,6 +69,10 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
   const u = session.user;
   if (u.status !== "ACTIVE") return null;
+  // Cookie role can lag the DB (e.g. admin phone re-promoted, or shop register in another tab).
+  if (claims.role !== u.role) {
+    await refreshSessionRole(session.id, u.id, u.role);
+  }
   return { id: u.id, phone: u.phone, name: u.name, email: u.email, role: u.role, sessionId: session.id };
 });
 

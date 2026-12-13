@@ -25,6 +25,55 @@ type P = {
   variants: [string, string, number, number | null, number][];
 };
 
+
+const PRODUCE: P[] = [
+  // Everyday staples
+  { name: "Potato", nameHi: "आलू", cat: "fruits-vegetables", tags: ["aloo", "potato"], variants: [["1 kg", "kg", 2500, null, 80]] },
+  { name: "Onion", nameHi: "प्याज़", cat: "fruits-vegetables", tags: ["pyaz", "onion"], variants: [["1 kg", "kg", 3500, null, 80]] },
+  { name: "Tomato", nameHi: "टमाटर", cat: "fruits-vegetables", tags: ["tamatar", "tomato"], variants: [["1 kg", "kg", 4000, null, 60]] },
+  { name: "Ginger", nameHi: "अदरक", cat: "fruits-vegetables", tags: ["adrak", "ginger"], variants: [["250 g", "g", 3500, null, 40]] },
+  { name: "Garlic", nameHi: "लहसुन", cat: "fruits-vegetables", tags: ["lahsun", "garlic"], variants: [["250 g", "g", 4500, null, 40]] },
+  { name: "Green Chilli", nameHi: "हरी मिर्च", cat: "fruits-vegetables", tags: ["mirch", "hari mirch"], variants: [["250 g", "g", 2000, null, 40]] },
+  { name: "Lemon", nameHi: "नींबू", cat: "fruits-vegetables", tags: ["nimbu", "lemon"], variants: [["250 g", "g", 3000, null, 40]] },
+  // Leafy greens & herbs
+  { name: "Coriander Leaves", nameHi: "धनिया पत्ता", cat: "fruits-vegetables", tags: ["dhania", "hara dhania"], variants: [["1 bunch", "bunch", 1500, null, 40]] },
+  { name: "Spinach", nameHi: "पालक", cat: "fruits-vegetables", tags: ["palak", "spinach"], variants: [["1 bunch", "bunch", 2000, null, 40]] },
+  { name: "Fenugreek Leaves", nameHi: "मेथी", cat: "fruits-vegetables", tags: ["methi"], variants: [["1 bunch", "bunch", 2000, null, 30]] },
+  { name: "Mint Leaves", nameHi: "पुदीना", cat: "fruits-vegetables", tags: ["pudina", "mint"], variants: [["1 bunch", "bunch", 1500, null, 30]] },
+  { name: "Curry Leaves", nameHi: "करी पत्ता", cat: "fruits-vegetables", tags: ["kadi patta", "curry leaves"], variants: [["1 bunch", "bunch", 1000, null, 30]] },
+  { name: "Spring Onion", nameHi: "हरा प्याज़", cat: "fruits-vegetables", tags: ["hare pyaz", "spring onion"], variants: [["1 bunch", "bunch", 2000, null, 30]] },
+  // Common sabzi
+  { name: "Okra (Bhindi)", nameHi: "भिंडी", cat: "fruits-vegetables", tags: ["bhindi", "okra", "lady finger"], variants: [["500 g", "g", 4000, null, 40]] },
+  { name: "Brinjal", nameHi: "बैंगन", cat: "fruits-vegetables", tags: ["baingan", "eggplant"], variants: [["500 g", "g", 3500, null, 40]] },
+  { name: "Bottle Gourd", nameHi: "लौकी", cat: "fruits-vegetables", tags: ["lauki", "doodhi"], variants: [["1 pc", "pc", 3500, null, 30]] },
+  { name: "Bitter Gourd", nameHi: "करेला", cat: "fruits-vegetables", tags: ["karela"], variants: [["500 g", "g", 4000, null, 30]] },
+  { name: "Ridge Gourd", nameHi: "तोरई", cat: "fruits-vegetables", tags: ["torai", "turai"], variants: [["500 g", "g", 3500, null, 30]] },
+  { name: "Pointed Gourd", nameHi: "परवल", cat: "fruits-vegetables", tags: ["parwal", "parval"], variants: [["500 g", "g", 4500, null, 25]] },
+  { name: "Pumpkin", nameHi: "कद्दू", cat: "fruits-vegetables", tags: ["kaddu", "pumpkin"], variants: [["1 kg", "kg", 3000, null, 25]] },
+  { name: "Capsicum", nameHi: "शिमला मिर्च", cat: "fruits-vegetables", tags: ["shimla mirch", "capsicum", "bell pepper"], variants: [["500 g", "g", 5000, null, 35]] },
+  { name: "Carrot", nameHi: "गाजर", cat: "fruits-vegetables", tags: ["gajar", "carrot"], variants: [["500 g", "g", 3000, null, 40]] },
+  { name: "Cauliflower", nameHi: "फूलगोभी", cat: "fruits-vegetables", tags: ["phool gobhi"], variants: [["1 pc", "pc", 3500, null, 30]] },
+  { name: "Cabbage", nameHi: "पत्ता गोभी", cat: "fruits-vegetables", tags: ["patta gobhi"], variants: [["1 pc", "pc", 3000, null, 30]] },
+  { name: "Cucumber", nameHi: "खीरा", cat: "fruits-vegetables", tags: ["kheera"], variants: [["500 g", "g", 2500, null, 30]] },
+  { name: "Radish", nameHi: "मूली", cat: "fruits-vegetables", tags: ["mooli", "radish"], variants: [["1 bunch", "bunch", 2500, null, 30]] },
+  { name: "Beetroot", nameHi: "चुकंदर", cat: "fruits-vegetables", tags: ["chukandar", "beetroot"], variants: [["500 g", "g", 3500, null, 25]] },
+  { name: "Green Peas", nameHi: "मटर", cat: "fruits-vegetables", tags: ["matar", "peas"], variants: [["500 g", "g", 6000, null, 30]] },
+  { name: "French Beans", nameHi: "फ्रेंच बीन्स", cat: "fruits-vegetables", tags: ["beans", "french beans"], variants: [["500 g", "g", 5000, null, 25]] },
+  { name: "Cluster Beans", nameHi: "गवार फली", cat: "fruits-vegetables", tags: ["gawar", "guar"], variants: [["500 g", "g", 4000, null, 25]] },
+  { name: "Colocasia (Arbi)", nameHi: "अरबी", cat: "fruits-vegetables", tags: ["arbi", "colocasia"], variants: [["500 g", "g", 4500, null, 25]] },
+  { name: "Sweet Potato", nameHi: "शकरकंद", cat: "fruits-vegetables", tags: ["shakarkand", "sweet potato"], variants: [["1 kg", "kg", 4000, null, 25]] },
+  // Fruits
+  { name: "Banana", nameHi: "केला", cat: "fruits-vegetables", tags: ["kela", "banana"], variants: [["1 dozen", "dozen", 5000, null, 30]] },
+  { name: "Apple", nameHi: "सेब", cat: "fruits-vegetables", tags: ["seb", "apple"], variants: [["1 kg", "kg", 18000, null, 20]] },
+  { name: "Orange", nameHi: "संतरा", cat: "fruits-vegetables", tags: ["santra", "orange"], variants: [["1 kg", "kg", 8000, null, 25]] },
+  { name: "Mosambi", nameHi: "मौसंबी", cat: "fruits-vegetables", tags: ["mosambi", "sweet lime"], variants: [["1 kg", "kg", 7000, null, 25]] },
+  { name: "Pomegranate", nameHi: "अनार", cat: "fruits-vegetables", tags: ["anaar", "pomegranate"], variants: [["1 kg", "kg", 16000, null, 20]] },
+  { name: "Guava", nameHi: "अमरूद", cat: "fruits-vegetables", tags: ["amrud", "guava"], variants: [["1 kg", "kg", 6000, null, 25]] },
+  { name: "Papaya", nameHi: "पपीता", cat: "fruits-vegetables", tags: ["papeeta", "papaya"], variants: [["1 pc", "pc", 5000, null, 20]] },
+  { name: "Grapes", nameHi: "अंगूर", cat: "fruits-vegetables", tags: ["angoor", "grapes"], variants: [["500 g", "g", 9000, null, 20]] },
+  { name: "Coconut", nameHi: "नारियल", cat: "fruits-vegetables", tags: ["nariyal", "coconut"], variants: [["1 pc", "pc", 4500, null, 25]] },
+];
+
 /** Everyday Niwari kirana / mithai / pharmacy range — illustrative only. */
 const CATALOGUE: Record<string, P[]> = {
   "laxmi-supermart": [
@@ -68,14 +117,18 @@ const CATALOGUE: Record<string, P[]> = {
     { name: "Floor Cleaner", nameHi: "फर्श साफ़ करने का तरल", cat: "household", brand: "Lizol", tags: ["lizol", "cleaner"], tax: 1800, variants: [["500 ml", "ml", 9900, 11000, 20]] },
     { name: "Toilet Cleaner", nameHi: "टॉयलेट क्लीनर", cat: "household", brand: "Harpic", tags: ["harpic"], tax: 1800, variants: [["500 ml", "ml", 9500, 10500, 20]] },
     { name: "Phenyl", nameHi: "फिनाइल", cat: "household", tags: ["phenyl"], tax: 1800, variants: [["1 L", "L", 7000, 8000, 25]] },
-    // Fruits & vegetables (loose produce sold at kirana)
-    { name: "Potato", nameHi: "आलू", cat: "fruits-vegetables", tags: ["aloo", "potato"], variants: [["1 kg", "kg", 2500, null, 80]] },
-    { name: "Onion", nameHi: "प्याज़", cat: "fruits-vegetables", tags: ["pyaz", "onion"], variants: [["1 kg", "kg", 3500, null, 80]] },
-    { name: "Tomato", nameHi: "टमाटर", cat: "fruits-vegetables", tags: ["tamatar", "tomato"], variants: [["1 kg", "kg", 4000, null, 60]] },
-    { name: "Green Chilli", nameHi: "हरी मिर्च", cat: "fruits-vegetables", tags: ["mirch", "hari mirch"], variants: [["250 g", "g", 2000, null, 40]] },
-    { name: "Coriander Leaves", nameHi: "धनिया पत्ता", cat: "fruits-vegetables", tags: ["dhania", "hara dhania"], variants: [["1 bunch", "bunch", 1500, null, 40]] },
-    { name: "Banana", nameHi: "केला", cat: "fruits-vegetables", tags: ["kela", "banana"], variants: [["1 dozen", "dozen", 5000, null, 30]] },
-    { name: "Lemon", nameHi: "नींबू", cat: "fruits-vegetables", tags: ["nimbu", "lemon"], variants: [["250 g", "g", 3000, null, 40]] },
+    // Fruits & vegetables — full Niwari sabzi/fruit range
+    ...PRODUCE,
+    // Extra dairy / household / snacks for denser aisles
+    { name: "Fresh Cream", nameHi: "फ्रेश क्रीम", cat: "dairy-bread", brand: "Amul", tags: ["cream", "malai"], tax: 1200, variants: [["200 ml", "ml", 6500, 7000, 20]] },
+    { name: "Lassi", nameHi: "लस्सी", cat: "dairy-bread", brand: "Amul", tags: ["lassi", "buttermilk"], variants: [["200 ml", "ml", 2500, 2500, 30]] },
+    { name: "Brown Bread", nameHi: "ब्राउन ब्रेड", cat: "dairy-bread", brand: "Britannia", tags: ["bread", "brown"], variants: [["400 g", "g", 5000, 5500, 15]] },
+    { name: "Dahi (Homestyle)", nameHi: "घर जैसा दही", cat: "dairy-bread", brand: "Amul", tags: ["dahi", "curd"], variants: [["400 g", "g", 3200, 3500, 20]] },
+    { name: "Haldiram's Bhujia", nameHi: "बुंदेलखंडी नमकीन", cat: "snacks", brand: "Haldiram's", tags: ["namkeen", "bhujia"], tax: 1200, variants: [["200 g", "g", 5500, 6000, 25]] },
+    { name: "Uncle Chips", nameHi: "अंकल चिप्स", cat: "snacks", brand: "Uncle Chipps", tags: ["chips"], tax: 1200, variants: [["55 g", "g", 2000, 2000, 40]] },
+    { name: "Tissue Paper", nameHi: "टिश्यू पेपर", cat: "household", tags: ["tissue"], tax: 1800, variants: [["1 pack", "pack", 4500, 5000, 25]] },
+    { name: "Mosquito Coil", nameHi: "मच्छर कॉइल", cat: "household", brand: "Good Knight", tags: ["mosquito"], tax: 1800, variants: [["1 pack", "pack", 3500, 4000, 30]] },
+    { name: "Room Freshener", nameHi: "रूम फ्रेशनर", cat: "household", brand: "Odonil", tags: ["freshener"], tax: 1800, variants: [["1 pc", "pc", 5500, 6500, 20]] },
     // Bakery
     { name: "Pav", nameHi: "पाव", cat: "bakery", tags: ["pav", "bun"], tax: 500, variants: [["6 pcs", "pcs", 3000, null, 40]] },
     { name: "Rusk", nameHi: "रस्क", cat: "bakery", brand: "Britannia", tags: ["rusk", "toast"], tax: 1800, variants: [["200 g", "g", 4500, 5000, 25]] },
@@ -100,12 +153,13 @@ const CATALOGUE: Record<string, P[]> = {
     { name: "Green Tea", nameHi: "ग्रीन टी", cat: "beverages", brand: "Lipton", tags: ["tea", "green tea"], tax: 500, variants: [["25 bags", "pack", 14000, 16000, 15]] },
     { name: "Frooti", nameHi: "फ्रूटी", cat: "beverages", brand: "Parle Agro", tags: ["mango drink", "juice"], tax: 1200, variants: [["1.2 L", "L", 7000, 7500, 25]] },
     { name: "Sprite", nameHi: "स्प्राइट", cat: "beverages", brand: "Coca-Cola", tags: ["cold drink"], tax: 2800, variants: [["750 ml", "ml", 4000, 4000, 30]] },
-    { name: "Carrot", nameHi: "गाजर", cat: "fruits-vegetables", tags: ["gajar", "carrot"], variants: [["500 g", "g", 3000, null, 40]] },
-    { name: "Cauliflower", nameHi: "फूलगोभी", cat: "fruits-vegetables", tags: ["phool gobhi"], variants: [["1 pc", "pc", 3500, null, 30]] },
-    { name: "Cabbage", nameHi: "पत्ता गोभी", cat: "fruits-vegetables", tags: ["patta gobhi"], variants: [["1 pc", "pc", 3000, null, 30]] },
-    { name: "Apple", nameHi: "सेब", cat: "fruits-vegetables", tags: ["seb", "apple"], variants: [["1 kg", "kg", 18000, null, 20]] },
-    { name: "Orange", nameHi: "संतरा", cat: "fruits-vegetables", tags: ["santra", "orange"], variants: [["1 kg", "kg", 8000, null, 25]] },
-    { name: "Cucumber", nameHi: "खीरा", cat: "fruits-vegetables", tags: ["kheera"], variants: [["500 g", "g", 2500, null, 30]] },
+    // Produce lives on Laxmi (full range); Ramraja focuses on staples + a few kitchen extras
+    { name: "Black Pepper", nameHi: "काली मिर्च", cat: "oil-masala", brand: "Everest", tags: ["kali mirch", "pepper"], tax: 500, variants: [["100 g", "g", 9500, 11000, 20]] },
+    { name: "Kitchen King Masala", nameHi: "किचन किंग मसाला", cat: "oil-masala", brand: "Everest", tags: ["kitchen king"], tax: 500, variants: [["100 g", "g", 7500, 8500, 20]] },
+    { name: "Mustard Seeds", nameHi: "राई", cat: "oil-masala", tags: ["rai", "sarson"], tax: 500, variants: [["200 g", "g", 4500, 5000, 25]] },
+    { name: "Sattu", nameHi: "सत्तू", cat: "grocery-staples", tags: ["sattu", "chana sattu"], variants: [["500 g", "g", 7000, 8000, 20]] },
+    { name: "Sabudana", nameHi: "साबूदाना", cat: "grocery-staples", tags: ["sabudana", "sago"], variants: [["500 g", "g", 6500, 7500, 20]] },
+    { name: "Groundnut Oil", nameHi: "मूंगफली तेल", cat: "oil-masala", brand: "Fortune", tags: ["tel", "groundnut"], tax: 500, variants: [["1 L", "L", 17500, 19000, 20]] },
     { name: "Cupcakes", nameHi: "कपकेक", cat: "bakery", tags: ["cupcake", "cake"], tax: 1800, variants: [["Pack of 4", "pack", 8000, 9000, 15]] },
     { name: "Cookies", nameHi: "कुकीज़", cat: "bakery", brand: "Britannia", tags: ["cookie"], tax: 1800, variants: [["150 g", "g", 4500, 5000, 20]] },
   ],
@@ -131,6 +185,15 @@ const CATALOGUE: Record<string, P[]> = {
     { name: "Geometry Box", nameHi: "ज्यामिति बॉक्स", cat: "stationery", brand: "Classmate", tags: ["compass box"], tax: 1200, variants: [["1 pc", "pc", 12000, 14000, 15]] },
     { name: "A4 Paper Pack", nameHi: "ए4 पेपर", cat: "stationery", tags: ["paper", "a4"], tax: 1200, variants: [["100 sheets", "pack", 15000, 17000, 15]] },
     { name: "Glue Stick", nameHi: "गोंद की छड़", cat: "stationery", brand: "Fevicol", tags: ["glue"], tax: 1800, variants: [["15 g", "g", 2500, 3000, 30]] },
+    { name: "Sharpener", nameHi: "शार्पनर", cat: "stationery", brand: "Apsara", tags: ["sharpener"], tax: 1200, variants: [["1 pc", "pc", 1000, 1500, 40]] },
+    { name: "Scale (Ruler)", nameHi: "स्केल", cat: "stationery", tags: ["ruler", "scale"], tax: 1200, variants: [["30 cm", "pc", 1500, 2000, 40]] },
+    { name: "Drawing Notebook", nameHi: "ड्राइंग कॉपी", cat: "stationery", brand: "Classmate", tags: ["drawing"], tax: 1200, variants: [["40 pages", "pc", 4500, 5000, 25]] },
+    { name: "Body Lotion", nameHi: "बॉडी लोशन", cat: "personal-care", brand: "Nivea", tags: ["lotion"], tax: 1800, variants: [["200 ml", "ml", 18500, 21000, 15]] },
+    { name: "Hand Wash", nameHi: "हैंड वॉश", cat: "personal-care", brand: "Dettol", tags: ["handwash"], tax: 1800, variants: [["200 ml", "ml", 9900, 11000, 20]] },
+    { name: "Sanitary Pads", nameHi: "सेनेटरी पैड", cat: "personal-care", brand: "Stayfree", tags: ["pads"], tax: 1200, variants: [["Pack of 8", "pack", 4500, 5000, 30]] },
+    { name: "Floor Broom", nameHi: "झाड़ू", cat: "household", tags: ["jhadu", "broom"], tax: 1800, variants: [["1 pc", "pc", 8000, 9000, 20]] },
+    { name: "Floor Wiper", nameHi: "पोछा", cat: "household", tags: ["pochha", "wiper"], tax: 1800, variants: [["1 pc", "pc", 12000, 14000, 15]] },
+    { name: "Steel Scrubber", nameHi: "स्टील स्क्रबर", cat: "household", tags: ["scrubber"], tax: 1800, variants: [["Pack of 3", "pack", 3000, 3500, 30]] },
   ],
   "kaptan-mishthan-bhandar": [
     { name: "Samosa", nameHi: "समोसा", cat: "restaurant", tags: ["samosa"], tax: 500, veg: true, variants: [["2 pcs", "pcs", 3000, null, 100], ["4 pcs", "pcs", 5500, null, 50]] },
@@ -227,8 +290,23 @@ const IMAGES: Record<string, string> = {
   Potato: "potato",
   Onion: "onion",
   Tomato: "tomato",
+  Ginger: "ginger",
+  Garlic: "garlic",
   "Green Chilli": "green-chilli",
   "Coriander Leaves": "coriander-leaves",
+  Spinach: "palak",
+  "Fenugreek Leaves": "methi",
+  "Mint Leaves": "pudina",
+  "Curry Leaves": "curry-leaves",
+  "Spring Onion": "spring-onion",
+  "Okra (Bhindi)": "bhindi",
+  Brinjal: "brinjal",
+  "Bottle Gourd": "lauki",
+  "Bitter Gourd": "karela",
+  "Ridge Gourd": "torai",
+  "Pointed Gourd": "parwal",
+  Pumpkin: "kaddu",
+  Capsicum: "capsicum",
   Banana: "banana",
   Lemon: "lemon",
   Carrot: "carrot",
@@ -237,6 +315,19 @@ const IMAGES: Record<string, string> = {
   Apple: "apple",
   Orange: "orange",
   Cucumber: "cucumber",
+  Radish: "mooli",
+  Beetroot: "beetroot",
+  "Green Peas": "matar",
+  "French Beans": "french-beans",
+  "Cluster Beans": "gawar",
+  "Colocasia (Arbi)": "arbi",
+  "Sweet Potato": "shakarkand",
+  Mosambi: "mosambi",
+  Pomegranate: "anaar",
+  Guava: "guava",
+  Papaya: "papaya",
+  Grapes: "grapes",
+  Coconut: "coconut",
   Rusk: "rusk",
   "Aloo Tikki": "aloo-tikki",
   "Balushahi": "balushahi",
@@ -393,6 +484,23 @@ async function main() {
       if (!cats[p.cat]) throw new Error(`Unknown category ${p.cat} for ${p.name}`);
       await upsertProduct(shop.id, cats, p);
       productCount++;
+    }
+  }
+
+  // Full produce range is on Laxmi; hide leftover demo produce SKUs on other grocery shops.
+  if (cats["fruits-vegetables"]) {
+    const produceNames = new Set(PRODUCE.map((p) => p.name));
+    const otherGrocers = shops.filter((s) => s.slug !== "laxmi-supermart");
+    for (const shop of otherGrocers) {
+      await db.product.updateMany({
+        where: {
+          shopId: shop.id,
+          categoryId: cats["fruits-vegetables"],
+          name: { in: [...produceNames] },
+          description: { contains: "Illustrative demo product" },
+        },
+        data: { active: false },
+      });
     }
   }
 

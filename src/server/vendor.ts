@@ -16,7 +16,7 @@ export const getVendorContext = cache(async (next = "/vendor") => {
 
 /** Same as above for server actions: every mutation is scoped to the caller's own shop. */
 export async function assertVendorShop() {
-  const user = await assertRole(["VENDOR"]);
+  const user = await assertRole(["VENDOR", "ADMIN"]);
   const profile = await db.vendorProfile.findUnique({ where: { userId: user.id } });
   const shop = profile ? await db.shop.findFirst({ where: { vendorId: profile.id }, orderBy: { createdAt: "asc" } }) : null;
   if (!profile || !shop) throw new OrderError("forbidden");

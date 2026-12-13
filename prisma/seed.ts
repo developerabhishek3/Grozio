@@ -41,6 +41,11 @@ const SHOP_PHOTOS: Record<string, string> = {
   "ramraja-super-mart": "/images/shops/ramraja-super-mart.webp",
   "modi-medical-store": "/images/shops/modi-medical-store.webp",
   "kaptan-mishthan-bhandar": "/images/shops/kaptan-mishthan-bhandar.webp",
+  "bikaner-misthan-bhandar": "/images/shops/bikaner-misthan-bhandar.webp",
+  "kaptan-dhaba": "/images/shops/kaptan-dhaba.webp",
+  "shankar-mishthan-bhandar": "/images/shops/shankar-mishthan-bhandar.webp",
+  "kherapati-phool-bhandar": "/images/shops/kherapati-phool-bhandar.webp",
+  "aapna-kirana-store": "/images/shops/aapna-kirana-store.webp",
 };
 
 // Coordinates are approximate anchors derived from public listings / plus codes and must be
@@ -126,6 +131,83 @@ const LEADS: {
     commissionBps: 1000,
     categories: ["sweets", "restaurant"],
   },
+  {
+    // Public listing: Bikaner Misthan Bhandar / Maa Rani Bikaner Misthan Bhandar (Siddha Toriya).
+    // Plus code 8RV3+XFC. Rajasthani-family sweets & dairy shop — cakes, pastries, ice cream, namkeen.
+    // Hours ~6:30–22:00. Catalogue/phone must be re-verified with owner before go-live.
+    slug: "bikaner-misthan-bhandar",
+    name: "Bikaner Misthan Bhandar",
+    nameHi: "बीकानेर मिष्ठान भंडार",
+    type: "SWEETS",
+    addressLine: "Niwari Road, Siddha Toriya, Niwari, MP 472442 (Plus code 8RV3+XFC)",
+    landmark: "Siddha Toriya, Niwari Road",
+    lat: 25.3449,
+    lng: 78.8037,
+    zone: "Siddha Toriya",
+    commissionBps: 1000,
+    categories: ["sweets", "snacks", "bakery", "dairy-bread", "beverages"],
+  },
+  {
+    // Public listing: Kaptan Dhaba, Niwari Bhata on Jhansi–Khajuraho highway.
+    // Plus code 9QGG+VRR · phone +91 70000 63622 · open 24 hours. Distinct from Kaptan Mishthan Bhandar.
+    slug: "kaptan-dhaba",
+    name: "Kaptan Dhaba",
+    nameHi: "कप्तान ढाबा",
+    type: "RESTAURANT",
+    addressLine: "Niwari Bhata, Jhansi–Khajuraho Highway, Niwari, MP 472442 (Plus code 9QGG+VRR)",
+    landmark: "Highway roadside dhaba, Niwari Bhata",
+    lat: 25.378,
+    lng: 78.7776,
+    phone: "917000063622",
+    zone: "Niwari Bhata",
+    commissionBps: 1000,
+    categories: ["restaurant", "beverages"],
+  },
+  {
+    // Town mithai / snack shop listed near Niwari market (Shop No. 02, Rajani Kirana ke paas).
+    slug: "shankar-mishthan-bhandar",
+    name: "Shankar Mishthan Bhandar",
+    nameHi: "शंकर मिष्ठान भंडार",
+    type: "SWEETS",
+    addressLine: "Shop No. 02, near Rajani Kirana Store, Niwari, MP 472442",
+    landmark: "Near Rajani Kirana Store",
+    lat: 25.3497,
+    lng: 78.8005,
+    phone: "919636763155",
+    zone: "Niwari Road",
+    commissionBps: 1000,
+    categories: ["sweets", "restaurant", "snacks"],
+  },
+  {
+    // Local supermarket listing, Kena · phone +91 97524 27268.
+    slug: "kherapati-phool-bhandar",
+    name: "Kherapati Store",
+    nameHi: "खेरापति स्टोर",
+    type: "GROCERY",
+    addressLine: "Kena, Niwari, MP 472442",
+    landmark: "Kena market",
+    lat: 25.3523,
+    lng: 78.8011,
+    phone: "919752427268",
+    zone: "Kena",
+    commissionBps: 700,
+    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "beverages", "household", "personal-care"],
+  },
+  {
+    // Kirana / general store listing in Tigela area · phone +91 78694 48243.
+    slug: "aapna-kirana-store",
+    name: "Aapna Kirana Store",
+    nameHi: "आपना किराना स्टोर",
+    type: "GENERAL",
+    addressLine: "Tigela, Niwari, MP 472442",
+    landmark: "Tigela",
+    lat: 25.3686,
+    lng: 78.8125,
+    phone: "917869448243",
+    zone: "Tigela",
+    commissionBps: 800,
+    categories: ["grocery-staples", "oil-masala", "snacks", "beverages", "household", "personal-care"],
+  },
 ];
 
 const ZONES = [
@@ -134,6 +216,8 @@ const ZONES = [
   { name: "Niwari Road", nameHi: "निवाड़ी रोड", lat: 25.3495, lng: 78.8004, note: "Anchor: Rimjhim General Store" },
   { name: "Kena", nameHi: "केना", lat: 25.3448, lng: 78.8081, note: "Anchor: Modi Medical Store" },
   { name: "NH 39 corridor", nameHi: "एनएच 39 कॉरिडोर", lat: 25.3598, lng: 78.7968, note: "Anchor: Kaptan Mishthan Bhandar" },
+  { name: "Siddha Toriya", nameHi: "सिद्ध तोरिया", lat: 25.3449, lng: 78.8037, note: "Anchor: Bikaner Misthan Bhandar" },
+  { name: "Niwari Bhata", nameHi: "निवाड़ी भटा", lat: 25.378, lng: 78.7776, note: "Anchor: Kaptan Dhaba" },
 ];
 
 async function main() {
@@ -194,7 +278,11 @@ async function main() {
     await db.shop.updateMany({ where: { slug, imageUrl: null }, data: { imageUrl } });
   }
 
-  const adminPhones = (process.env.ADMIN_PHONES ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  const { normalizeIndianMobile } = await import("../src/lib/phone");
+  const adminPhones = (process.env.ADMIN_PHONES ?? "")
+    .split(/[,\s]+/)
+    .map((p) => normalizeIndianMobile(p))
+    .filter((p): p is string => Boolean(p));
   for (const phone of adminPhones) {
     await db.user.upsert({
       where: { phone },

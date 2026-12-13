@@ -33,7 +33,8 @@ export default async function VendorRegisterPage() {
     const p = await db.vendorProfile.findUnique({ where: { userId: user.id }, include: { shops: { take: 1 } } });
     if (p?.shops.length) redirect("/vendor");
   }
-  const blocked = user.role === "DELIVERY" || user.role === "ADMIN";
+  // ADMIN may still open a test shop; role stays ADMIN (see registerVendor). Delivery partners cannot.
+  const blocked = user.role === "DELIVERY";
   const [town, categories] = await Promise.all([getDefaultTown(), db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })]);
 
   return (
@@ -111,8 +112,8 @@ export default async function VendorRegisterPage() {
             <Field label={t("vreg.regNo")}>
               <Input name="regNo" maxLength={40} />
             </Field>
-            <Field label={t("vreg.gstin")} hint={t("common.optional")}>
-              <Input name="gstin" maxLength={15} className="uppercase" />
+            <Field label={t("vreg.gstin")} hint={pick(lang, "Optional — if filled, must be exactly 15 characters", "वैकल्पिक — भरें तो ठीक 15 अक्षर")}>
+              <Input name="gstin" maxLength={15} minLength={15} className="uppercase" placeholder="22AAAAA0000A1Z5" />
             </Field>
             <Field label={t("vreg.fssai")} hint={pick(lang, "Required for food, sweets, bakery", "खाद्य/मिठाई/बेकरी के लिए ज़रूरी")}>
               <Input name="fssai" maxLength={14} inputMode="numeric" />

@@ -149,9 +149,10 @@ async function main() {
 
   for (const [who, s, p, expect] of [
     ["customer", customer, "/admin", "/forbidden"],
-    ["customer", customer, "/vendor", "/vendor/register"],
+    // Non-vendors are gated to /forbidden (register stays available at /vendor/register for customers who opt in).
+    ["customer", customer, "/vendor", "/forbidden"],
     ["vendor", vendor, "/admin", "/forbidden"],
-    ["rider", rider, "/vendor/orders", "/vendor/register"],
+    ["rider", rider, "/vendor/orders", "/forbidden"],
   ]) {
     const r = await page(p, s.cookie);
     check(`${who} cannot open ${p}`, r.status === 307 && r.location?.includes(expect), `${r.status} ${r.location}`);

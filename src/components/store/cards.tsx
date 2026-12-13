@@ -13,7 +13,7 @@ export function ProductImage({ url, name, icon = "🛍️", className = "h-28" }
   const src = publicUrl(url);
   return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={name} loading="lazy" decoding="async" className={`${className} w-full rounded-lg bg-gray-50 object-contain`} />
+    <img src={src} alt={name} loading="lazy" decoding="async" className={`${className} w-full rounded-lg bg-gray-100 object-cover`} />
   ) : (
     <div className={`${className} flex w-full items-center justify-center rounded-lg bg-gradient-to-br from-yellow-50 to-green-50 text-4xl`} aria-hidden>
       {icon}

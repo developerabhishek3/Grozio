@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Prisma, ShopType } from "@prisma/client";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 import { assertRole, refreshSessionRole } from "@/lib/auth/session";
 import { rupeesToPaise } from "@/lib/money";
 import type { ActionResult } from "@/components/action-form";
@@ -26,9 +27,9 @@ const money = z.coerce.number().min(0).max(1_000_000);
 
 export async function registerVendor(_: ActionResult, fd: FormData): Promise<ActionResult> {
   return runAction(async () => {
-    const user = await assertRole(["CUSTOMER", "VENDOR"]);
+    const user = await assertRole(["CUSTOMER", "VENDOR", "ADMIN"]);
     const existing = await db.vendorProfile.findUnique({ where: { userId: user.id }, include: { shops: true } });
-    if (existing?.shops.length) return { ok: true, redirect: "/vendor" };
+    if (existing?.shops.length) return { ok: true, redirect: user.role === "ADMIN" ? "/admin/shops" : "/vendor" };
 
     const data = z
       .object({
@@ -42,13 +43,14 @@ export async function registerVendor(_: ActionResult, fd: FormData): Promise<Act
         lat: z.coerce.number().min(-90).max(90),
         lng: z.coerce.number().min(-180).max(180),
         regNo: z.string().max(40).optional(),
-        gstin: z.string().regex(/^[0-9A-Z]{15}$/, "GSTIN must be 15 characters").optional(),
-        fssai: z.string().regex(/^\d{14}$/, "FSSAI number must be 14 digits").optional(),
+        // Empty optional fields must be omitted — "" fails .optional().regex(...) in Zod.
+        gstin: z.string().regex(/^[0-9A-Z]{15}$/, "GSTIN must be exactly 15 characters (or leave blank)").optional(),
+        fssai: z.string().regex(/^\d{14}$/, "FSSAI number must be exactly 14 digits (or leave blank)").optional(),
         drugLicence: z.string().max(60).optional(),
         bankName: z.string().max(80).optional(),
-        bankAccount: z.string().regex(/^\d{6,18}$/, "Account number must be 6–18 digits").optional(),
-        ifsc: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Invalid IFSC").optional(),
-        upi: z.string().regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/, "Invalid UPI ID").optional(),
+        bankAccount: z.string().regex(/^\d{6,18}$/, "Account number must be 6–18 digits (or leave blank)").optional(),
+        ifsc: z.string().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Invalid IFSC (or leave blank)").optional(),
+        upi: z.string().regex(/^[\w.\-]{2,}@[a-zA-Z]{2,}$/i, "Invalid UPI ID (or leave blank)").optional(),
         radius: z.coerce.number().min(0.5).max(15),
       })
       .parse({
@@ -94,8 +96,12 @@ export async function registerVendor(_: ActionResult, fd: FormData): Promise<Act
     }
     const categoryIds = fd.getAll("cat").map(String).slice(0, 10);
 
+    // Never demote ADMIN_PHONES — same browser/session is often used to test both portals.
+    const keepAdmin = env.adminPhones.includes(user.phone) || user.role === "ADMIN";
+    const nextRole = keepAdmin ? ("ADMIN" as const) : ("VENDOR" as const);
+
     const shop = await db.$transaction(async (tx) => {
-      await tx.user.update({ where: { id: user.id }, data: { role: "VENDOR", name: user.name ?? data.ownerName } });
+      await tx.user.update({ where: { id: user.id }, data: { role: nextRole, name: user.name ?? data.ownerName } });
       const profile =
         existing ??
         (await tx.vendorProfile.create({
@@ -136,12 +142,12 @@ export async function registerVendor(_: ActionResult, fd: FormData): Promise<Act
           },
         },
       });
-      await audit({ actorId: user.id, actorRole: "VENDOR", action: "shop.register", entity: "shop", entityId: shop.id, after: { name: shop.name, type: shop.type } }, tx);
+      await audit({ actorId: user.id, actorRole: nextRole, action: "shop.register", entity: "shop", entityId: shop.id, after: { name: shop.name, type: shop.type } }, tx);
       return shop;
     });
-    await refreshSessionRole(user.sessionId, user.id, "VENDOR");
+    await refreshSessionRole(user.sessionId, user.id, nextRole);
     await notifyAdmins("shop.registered", `New shop registration: ${shop.name}`, `${data.ownerName} · ${data.type}`, `/admin/shops/${shop.id}`);
-    return { ok: true, redirect: "/vendor?registered=1" };
+    return { ok: true, redirect: keepAdmin ? "/admin/shops" : "/vendor?registered=1" };
   });
 }
 

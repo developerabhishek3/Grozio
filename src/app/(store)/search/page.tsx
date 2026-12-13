@@ -3,6 +3,7 @@ import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { searchProducts, searchShops, type SearchFilters } from "@/server/services/search";
 import { getDefaultTown, getShopsForLocation } from "@/server/store";
+import { dedupeProductsByName } from "@/lib/catalogue";
 import { ProductCard, ShopCard } from "@/components/store/cards";
 import { EmptyState, PageHeader } from "@/components/ui";
 import type { ShopType } from "@prisma/client";
@@ -38,9 +39,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     const s = byId.get(id);
     return Boolean(s?.gate.orderable && (s.delivery?.serviceable ?? true));
   };
-  let sorted = products;
+  const orderableIds = new Set(located.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true)).map((s) => s.id));
+  let sorted = dedupeProductsByName(products, orderableIds);
   if (sp.sort === "eta") {
-    sorted = [...products].sort((a, b) => {
+    sorted = [...sorted].sort((a, b) => {
       const ea = byId.get(a.shopId)?.delivery;
       const eb = byId.get(b.shopId)?.delivery;
       return (ea?.serviceable ? ea.etaMinutes : 999) - (eb?.serviceable ? eb.etaMinutes : 999);

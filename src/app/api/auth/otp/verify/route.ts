@@ -33,6 +33,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: msg }, { status: 400 });
     }
 
+    const isAdminPhone = env.adminPhones.includes(phone);
     let user = await db.user.findUnique({ where: { phone } });
     if (!user) {
       const referrer = body.ref ? await db.user.findUnique({ where: { referralCode: body.ref.toUpperCase() } }) : null;
@@ -41,17 +42,26 @@ export async function POST(req: Request) {
           phone,
           name: body.name?.trim() || null,
           lang,
-          role: env.adminPhones.includes(phone) ? "ADMIN" : "CUSTOMER",
+          role: isAdminPhone ? "ADMIN" : "CUSTOMER",
           referralCode: randomBytes(4).toString("hex").toUpperCase(),
           referredById: referrer?.id,
+          lastLoginAt: new Date(),
         },
       });
-    } else if (body.name && !user.name) {
-      user = await db.user.update({ where: { id: user.id }, data: { name: body.name.trim() } });
+    } else {
+      // Promote numbers listed in ADMIN_PHONES on every login (covers first signup as customer,
+      // phone format mismatches in env, and re-deploys that add the owner later).
+      user = await db.user.update({
+        where: { id: user.id },
+        data: {
+          lastLoginAt: new Date(),
+          ...(body.name && !user.name ? { name: body.name.trim() } : {}),
+          ...(isAdminPhone && user.role !== "ADMIN" ? { role: "ADMIN" as const } : {}),
+        },
+      });
     }
     if (user.status !== "ACTIVE") return NextResponse.json({ error: t("auth.blocked") }, { status: 403 });
 
-    await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     await createSession(user.id, user.role);
     return { ok: true, redirect: safeNext(body.next) ?? ROLE_HOME[user.role], needsName: !user.name };
   });

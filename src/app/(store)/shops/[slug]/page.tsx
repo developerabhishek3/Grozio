@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
 import { formatDate } from "@/lib/time";
+import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation } from "@/server/store";
 import { publicUrl } from "@/server/storage";
 import { ProductCard } from "@/components/store/cards";
@@ -69,6 +70,7 @@ export default async function ShopPage({
     ...new Map(products.map((p) => [p.categoryId, p.category])).values(),
   ];
   const orderable = shop.gate.orderable && (shop.delivery?.serviceable ?? true);
+  const isFood = FOOD_TYPES.includes(shop.type);
 
   return (
     <div>
@@ -160,7 +162,7 @@ export default async function ShopPage({
                 : "bg-white",
             )}
           >
-            {t("shop.allProducts")}
+            {isFood ? t("shop.allMenu") : t("shop.allProducts")}
           </Link>
           {cats.map((c) => (
             <Link
@@ -181,7 +183,7 @@ export default async function ShopPage({
 
       <div className="mt-4">
         {products.length === 0 ? (
-          <EmptyState title={t("shop.noProducts")} />
+          <EmptyState title={isFood ? t("shop.noMenu") : t("shop.noProducts")} />
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
             {products.map((p) => (

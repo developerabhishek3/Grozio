@@ -6,6 +6,7 @@ import { csvEscape, hoursFromForm, parseCsv } from "@/server/vendor";
 import { makeT } from "@/lib/i18n";
 import { en } from "@/lib/i18n/en";
 import { hi } from "@/lib/i18n/hi";
+import { dedupeProductsByName, everydayStapleScore, normalizeProductNameKey, pickEverydayStaples } from "@/lib/catalogue";
 
 describe("phone", () => {
   it("normalises Indian mobiles and rejects junk", () => {
@@ -78,5 +79,41 @@ describe("i18n", () => {
     const missing = Object.keys(en).filter((k) => !(k in hi) || !(hi as Record<string, string>)[k]);
     expect(missing).toEqual([]);
     expect(makeT("hi")("common.save")).not.toBe(makeT("en")("common.save"));
+  });
+});
+
+describe("catalogue dedupe", () => {
+  it("normalizes shop tags and pack sizes", () => {
+    expect(normalizeProductNameKey("Nimbu Pani (Dhaba)")).toBe("nimbu pani");
+    expect(normalizeProductNameKey("Thums Up 750 ml")).toBe("thums up");
+    expect(normalizeProductNameKey("Sweet Lassi (Bikaner)")).toBe("sweet lassi");
+    expect(normalizeProductNameKey("Tea")).toBe("tata tea gold");
+  });
+
+  it("keeps one card per normalized name and prefers the fuller title", () => {
+    const products = [
+      { name: "Nimbu Pani", shopId: "a", variants: [{ pricePaise: 2000 }] },
+      { name: "Nimbu Pani (Dhaba)", shopId: "b", variants: [{ pricePaise: 2000 }] },
+      { name: "Tea", shopId: "a", variants: [{ pricePaise: 15500 }] },
+      { name: "Tata Tea Gold 250 g", shopId: "c", variants: [{ pricePaise: 16000 }] },
+      { name: "Thums Up", shopId: "a", variants: [{ pricePaise: 4000 }] },
+      { name: "Thums Up 750 ml", shopId: "c", variants: [{ pricePaise: 4000 }] },
+    ];
+    const kept = dedupeProductsByName(products).map((p) => p.name);
+    expect(kept).toEqual(["Nimbu Pani", "Tata Tea Gold 250 g", "Thums Up 750 ml"]);
+  });
+
+  it("ranks everyday staples ahead of novelty grocery for home rails", () => {
+    expect(everydayStapleScore("Aashirvaad Atta 5 kg")).toBeGreaterThan(everydayStapleScore("Candle Pack"));
+    const picked = pickEverydayStaples(
+      [
+        { id: "1", name: "Candle Pack", shopId: "a", soldCount: 0, variants: [{ pricePaise: 5000 }] },
+        { id: "2", name: "Amul Milk 1 L", shopId: "a", soldCount: 0, variants: [{ pricePaise: 6400 }] },
+        { id: "3", name: "Aashirvaad Atta 5 kg", shopId: "a", soldCount: 0, variants: [{ pricePaise: 28000 }] },
+        { id: "4", name: "Clinic Plus Shampoo 180 ml", shopId: "a", soldCount: 0, variants: [{ pricePaise: 12000 }] },
+      ],
+      2,
+    ).map((p) => p.name);
+    expect(picked).toEqual(["Aashirvaad Atta 5 kg", "Amul Milk 1 L"]);
   });
 });

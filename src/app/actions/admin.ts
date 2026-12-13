@@ -52,7 +52,7 @@ export async function adminSaveShop(_: ActionResult, fd: FormData): Promise<Acti
         zoneId: z.string().optional(),
         commissionPct: z.coerce.number().min(0).max(50),
         minOrder: z.coerce.number().min(0).max(10000),
-        deliveryRadiusKm: z.coerce.number().min(0.5).max(30),
+        deliveryRadiusKm: z.coerce.number().min(0.5).max(20),
         prepTimeMinutes: z.coerce.number().int().min(1).max(180),
         acceptanceTimeoutSec: z.coerce.number().int().min(30).max(3600),
         gstin: z.string().max(15).optional(),

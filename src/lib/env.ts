@@ -1,10 +1,43 @@
 import "server-only";
+import fs from "node:fs";
+import path from "node:path";
+import { normalizeIndianMobile } from "@/lib/phone";
 
 function required(name: string, fallbackForDev?: string): string {
   const v = process.env[name];
   if (v) return v;
   if (process.env.NODE_ENV !== "production" && fallbackForDev !== undefined) return fallbackForDev;
   throw new Error(`Missing required environment variable ${name}`);
+}
+
+/** Accepts 98765…, 9198765…, +91-98765… — always stored/compared as 91XXXXXXXXXX. */
+function parseAdminPhones(raw: string): string[] {
+  const out = new Set<string>();
+  for (const part of raw.split(/[,\s]+/)) {
+    const n = normalizeIndianMobile(part);
+    if (n) out.add(n);
+  }
+  return [...out];
+}
+
+/**
+ * Next.js does not override env vars already set in the parent shell. A stale
+ * `ADMIN_PHONES=…` in the terminal would ignore `.env`. Merge shell + .env file
+ * so local `.env` phones are never silently dropped in development.
+ */
+function loadAdminPhones(): string[] {
+  const fromEnv = parseAdminPhones(process.env.ADMIN_PHONES ?? "");
+  if (process.env.NODE_ENV === "production") return fromEnv;
+  try {
+    const file = path.join(process.cwd(), ".env");
+    if (!fs.existsSync(file)) return fromEnv;
+    const match = fs.readFileSync(file, "utf8").match(/^ADMIN_PHONES=(.*)$/m);
+    if (!match) return fromEnv;
+    const raw = match[1]!.trim().replace(/^["']|["']$/g, "");
+    return [...new Set([...fromEnv, ...parseAdminPhones(raw)])];
+  } catch {
+    return fromEnv;
+  }
 }
 
 /** Hosted staging only — never set on the real live store. Enables mock pay + on-screen OTP. */
@@ -20,7 +53,7 @@ export const env = {
   databaseUrl: required("DATABASE_URL"),
   sessionSecret: required("SESSION_SECRET", "dev-only-session-secret-change-me-0123456789"),
   cronSecret: process.env.CRON_SECRET ?? (isProd && !allowTestProviders ? "" : "dev-cron"),
-  adminPhones: (process.env.ADMIN_PHONES ?? "").split(",").map((p) => p.trim()).filter(Boolean),
+  adminPhones: loadAdminPhones(),
 
   // Payments: "razorpay" when live; "mock" only in testMode.
   paymentProvider: (process.env.PAYMENT_PROVIDER ?? "mock") as "razorpay" | "mock",

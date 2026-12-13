@@ -58,7 +58,11 @@ export async function runAction(fn: () => Promise<ActionResult | void>): Promise
     if (e instanceof UploadError) return { ok: false, error: e.message };
     if (e instanceof ZodError) {
       const i = e.issues[0];
-      return { ok: false, error: `${i.path.join(".") || "input"}: ${i.message}` };
+      // Prefer the Zod message alone when it already names the field (e.g. "GSTIN must be…").
+      const path = i.path.join(".");
+      const msg = i.message;
+      const alreadyNamed = !path || /gstin|fssai|ifsc|upi|account|phone|email|pin|name|address/i.test(msg);
+      return { ok: false, error: alreadyNamed ? msg : `${path}: ${msg}` };
     }
     if (e && typeof e === "object" && "digest" in e && String((e as { digest: string }).digest).startsWith("NEXT_REDIRECT")) throw e;
     console.error("[action]", e);

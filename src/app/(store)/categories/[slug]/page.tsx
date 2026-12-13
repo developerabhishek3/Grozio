@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { getShopsForLocation } from "@/server/store";
+import { dedupeProductsByName } from "@/lib/catalogue";
 import { ProductCard } from "@/components/store/cards";
 import { EmptyState, PageHeader, cn } from "@/components/ui";
 
@@ -18,12 +19,14 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   if (!category) notFound();
   const shops = await getShopsForLocation();
   const orderable = new Set(shops.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true)).map((s) => s.id));
-  const products = await db.product.findMany({
+  const productsRaw = await db.product.findMany({
     where: { categoryId: category.id, active: true, adminDisabled: false, shopId: sp.shop ? sp.shop : { in: shops.map((s) => s.id) } },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
     orderBy: [{ soldCount: "desc" }, { name: "asc" }],
-    take: 120,
+    take: 200,
   });
+  // Category browse: one card per product name (keeps cheapest / orderable shop). Shop pages keep full catalogues.
+  const products = sp.shop ? productsRaw : dedupeProductsByName(productsRaw, orderable);
 
   return (
     <div className="flex gap-3">

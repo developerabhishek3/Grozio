@@ -82,7 +82,7 @@ export function BottomNav({ loggedIn }: { loggedIn: boolean }) {
   const n = cartCount(cart);
   const items = [
     { href: "/", icon: "🏠", label: t("common.home") },
-    { href: "/categories", icon: "🗂️", label: t("nav.categories") },
+    { href: "/food", icon: "🍽️", label: t("nav.food") },
     { href: "/orders", icon: "📦", label: t("nav.orders") },
     { href: "/cart", icon: "🛒", label: t("nav.cart"), badge: n },
     { href: loggedIn ? "/account" : "/login", icon: "👤", label: t("common.account") },

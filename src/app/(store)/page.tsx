@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth/session";
+import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation, getStoreLocation } from "@/server/store";
+import { pickEverydayStaples } from "@/lib/catalogue";
 import { ProductCard, ShopCard } from "@/components/store/cards";
 import { EmptyState } from "@/components/ui";
 
@@ -12,16 +14,40 @@ export default async function HomePage() {
   const shops = await getShopsForLocation();
   const live = shops.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true));
   const liveIds = live.map((s) => s.id);
+  const byClosest = <T extends (typeof shops)[number]>(list: T[]) =>
+    [...list].sort((a, b) => {
+      const aOk = a.delivery?.serviceable ? 0 : 1;
+      const bOk = b.delivery?.serviceable ? 0 : 1;
+      if (aOk !== bOk) return aOk - bOk;
+      const aKm = a.delivery?.distanceKm ?? Number.POSITIVE_INFINITY;
+      const bKm = b.delivery?.distanceKm ?? Number.POSITIVE_INFINITY;
+      if (aKm !== bKm) return aKm - bKm;
+      return (a.delivery?.etaMinutes ?? 999) - (b.delivery?.etaMinutes ?? 999);
+    });
+  // Food near you / popular shops: closest deliverable kitchens first.
+  const foodShops = byClosest(shops.filter((s) => FOOD_TYPES.includes(s.type))).slice(0, 6);
+  const groceryShops = byClosest(shops.filter((s) => !FOOD_TYPES.includes(s.type))).slice(0, 6);
   const now = new Date();
 
-  const [categories, banners, popular, coupons, recent] = await Promise.all([
+  const stapleWhere = {
+    shopId: { in: liveIds },
+    active: true,
+    adminDisabled: false,
+    requiresPrescription: false,
+    imageUrl: { not: null },
+    shop: { type: { notIn: FOOD_TYPES } },
+    variants: { some: { active: true, stock: { gt: 0 } } },
+  } as const;
+
+  const [categories, bannersRaw, staplePool, coupons, recent] = await Promise.all([
     db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
     db.banner.findMany({ where: { active: true, OR: [{ startsAt: null }, { startsAt: { lte: now } }], AND: [{ OR: [{ endsAt: null }, { endsAt: { gte: now } }] }] }, orderBy: { sortOrder: "asc" } }),
+    // Pull a wide grocery pool; home rails rank by everyday-use staples (atta, milk, oil…), not newest seeds.
     db.product.findMany({
-      where: { shopId: { in: liveIds }, active: true, adminDisabled: false, requiresPrescription: false, variants: { some: { active: true, stock: { gt: 0 } } } },
+      where: stapleWhere,
       include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true, category: true },
-      orderBy: [{ soldCount: "desc" }, { createdAt: "desc" }],
-      take: 12,
+      orderBy: [{ soldCount: "desc" }, { name: "asc" }],
+      take: 120,
     }),
     db.coupon.findMany({ where: { active: true, startsAt: { lte: now }, endsAt: { gte: now } }, take: 4 }),
     user
@@ -41,24 +67,42 @@ export default async function HomePage() {
         include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
       })
     : [];
-  // "Recommended": products from the categories this customer buys most, otherwise newest items.
-  const recommended = await db.product.findMany({
-    where: {
-      shopId: { in: liveIds },
-      active: true,
-      adminDisabled: false,
-      id: { notIn: popular.map((p) => p.id) },
-      variants: { some: { active: true, stock: { gt: 0 } } },
-      ...(orderAgain.length ? { categoryId: { in: orderAgain.map((p) => p.categoryId) } } : {}),
-    },
-    include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
-    orderBy: { createdAt: "desc" },
-    take: 6,
-  });
   const orderableIds = new Set(liveIds);
+  const popularUnique = pickEverydayStaples(staplePool, 12, orderableIds);
+  const recommendedUnique = pickEverydayStaples(
+    staplePool,
+    6,
+    orderableIds,
+    new Set(popularUnique.map((p) => p.id)),
+  );
+  // Home already has Food Corner tiles — hide duplicate /food promo banners.
+  const banners = bannersRaw.filter((b) => b.link !== "/food" && !/food corner|खाना कॉर्नर/i.test(`${b.title} ${b.titleHi ?? ""}`));
 
   return (
     <div className="space-y-7">
+      <section className="grid grid-cols-2 gap-3">
+        <Link
+          href="/food"
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-orange-500 to-amber-400 p-4 text-white shadow-sm transition hover:brightness-105"
+        >
+          <div className="text-3xl" aria-hidden>
+            🍽️
+          </div>
+          <div className="mt-2 text-base font-black leading-tight md:text-lg">{t("food.homeTile")}</div>
+          <div className="mt-1 text-[11px] font-medium text-white/90 md:text-xs">{t("food.homeTileHint")}</div>
+        </Link>
+        <Link
+          href="/shops"
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-green to-emerald-600 p-4 text-white shadow-sm transition hover:brightness-105"
+        >
+          <div className="text-3xl" aria-hidden>
+            🛒
+          </div>
+          <div className="mt-2 text-base font-black leading-tight md:text-lg">{t("food.groceryTile")}</div>
+          <div className="mt-1 text-[11px] font-medium text-white/90 md:text-xs">{t("food.groceryTileHint")}</div>
+        </Link>
+      </section>
+
       {banners.length > 0 && (
         <div className="scrollbar-none -mx-3 flex snap-x gap-3 overflow-x-auto px-3 md:mx-0 md:grid md:grid-cols-2 md:px-0">
           {banners.map((b) => (
@@ -71,6 +115,22 @@ export default async function HomePage() {
       )}
 
       {loc && live.length === 0 && <EmptyState icon="📍" title={t("loc.notServiceable")}>{t("home.noShops")}</EmptyState>}
+
+      {foodShops.length > 0 && (
+        <section>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-lg font-bold">{t("food.nearby")}</h2>
+            <Link href="/food" className="text-sm font-semibold text-orange-700">
+              {t("common.all")} →
+            </Link>
+          </div>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {foodShops.map((s) => (
+              <ShopCard key={s.id} shop={s} lang={lang} t={t} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section>
         <h2 className="mb-3 text-lg font-bold">{t("home.shopByCategory")}</h2>
@@ -118,33 +178,33 @@ export default async function HomePage() {
             {t("common.all")} →
           </Link>
         </div>
-        {shops.length === 0 ? (
+        {groceryShops.length === 0 ? (
           <EmptyState icon="🏪" title={t("home.noShops")} />
         ) : (
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {shops.slice(0, 6).map((s) => (
+            {groceryShops.map((s) => (
               <ShopCard key={s.id} shop={s} lang={lang} t={t} />
             ))}
           </div>
         )}
       </section>
 
-      {popular.length > 0 && (
+      {popularUnique.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">{t("home.popularProducts")}</h2>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
-            {popular.map((p) => (
+            {popularUnique.map((p) => (
               <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable categoryIcon={p.category.icon} />
             ))}
           </div>
         </section>
       )}
 
-      {recommended.length > 0 && (
+      {recommendedUnique.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">{t("home.recommended")}</h2>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
-            {recommended.map((p) => (
+            {recommendedUnique.map((p) => (
               <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable categoryIcon={catIcon[p.categoryId]} />
             ))}
           </div>
