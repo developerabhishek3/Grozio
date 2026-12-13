@@ -22,7 +22,9 @@ export default async function HomePage() {
       const aKm = a.delivery?.distanceKm ?? Number.POSITIVE_INFINITY;
       const bKm = b.delivery?.distanceKm ?? Number.POSITIVE_INFINITY;
       if (aKm !== bKm) return aKm - bKm;
-      return (a.delivery?.etaMinutes ?? 999) - (b.delivery?.etaMinutes ?? 999);
+      const aEta = a.delivery?.serviceable ? a.delivery.etaMinutes : 999;
+      const bEta = b.delivery?.serviceable ? b.delivery.etaMinutes : 999;
+      return aEta - bEta;
     });
   // Food near you / popular shops: closest deliverable kitchens first.
   const foodShops = byClosest(shops.filter((s) => FOOD_TYPES.includes(s.type))).slice(0, 6);
