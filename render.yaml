@@ -1,5 +1,6 @@
-# Grozio — test / staging Blueprint for Render (https://render.com)
-# Free URL like https://grozio-xxxx.onrender.com — no custom domain required.
+# DwaarTak — test / staging Blueprint for Render (https://render.com)
+# Existing staging URL: https://grozio-ttev.onrender.com (service name kept so Render
+# does not provision a new database). Attach custom domain dwaartak.in when purchased.
 #
 # After first deploy:
 #   1. Set ADMIN_PHONES in the dashboard to your WhatsApp/mobile (91XXXXXXXXXX)
@@ -39,7 +40,7 @@ services:
       - key: SMS_PROVIDER
         value: console
       - key: STORAGE_DIR
-        value: /tmp/grozio-storage
+        value: /tmp/dwaartak-storage
       - key: DATABASE_URL
         fromDatabase:
           name: grozio-db

@@ -3,7 +3,7 @@ import { getT } from "@/lib/i18n/server";
 import { requireAdmin } from "@/server/admin";
 import { PortalShell } from "@/components/portal-shell";
 
-export const metadata = { title: { default: "Super Admin", template: "%s · Grozio Admin" }, robots: { index: false } };
+export const metadata = { title: { default: "Super Admin", template: "%s · DwaarTak Admin" }, robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();

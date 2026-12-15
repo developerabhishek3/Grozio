@@ -1,4 +1,4 @@
-// Grozio — Niwari hyperlocal commerce & delivery platform.
+// DwaarTak — Niwari hyperlocal commerce & delivery platform.
 // All money is stored as integer paise. Commission/tax rates are basis points (1% = 100 bps).
 
 generator client {

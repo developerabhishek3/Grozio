@@ -71,14 +71,14 @@ export type PlatformSettings = {
 
 export const DEFAULT_SETTINGS: PlatformSettings = {
   brand: {
-    name: "Grozio",
-    nameHi: "ग्रोज़ियो",
-    tagline: "Niwari's local shops, delivered home",
-    taglineHi: "निवाड़ी की अपनी दुकानें, अब घर तक",
+    name: "DwaarTak",
+    nameHi: "द्वार तक",
+    tagline: "Niwari's local shops, delivered to your door",
+    taglineHi: "निवाड़ी की अपनी दुकानें, अब द्वार तक",
     logoUrl: null,
     supportPhone: "",
     whatsappNumber: "",
-    supportEmail: "support@grozio.store",
+    supportEmail: "support@dwaartak.in",
     grievanceOfficer: "",
   },
   operations: {
@@ -119,7 +119,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
     cancellationPolicyHi:
       "दुकान द्वारा स्वीकार किए जाने तक ऑर्डर मुफ्त में रद्द किया जा सकता है। स्वीकार होने के बाद रद्द करने के अनुरोध की समीक्षा की जाती है। पिकअप के बाद ऑर्डर रद्द नहीं किया जा सकता।",
   },
-  tax: { platformGstin: "", invoicePrefix: "GZ", deliveryFeeGstBps: 0 },
+  tax: { platformGstin: "", invoicePrefix: "DT", deliveryFeeGstBps: 0 },
   notifications: { smsVendorNewOrder: true, whatsappCustomerUpdates: false, adminAlertPhones: [] },
   referral: { enabled: false, referrerCreditPaise: 2500, refereeCreditPaise: 2500 },
   policies: {
@@ -133,8 +133,8 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
       "Prepaid orders cancelled before shop acceptance are refunded in full to the original payment method. Other refunds are reviewed against order status. [Draft]",
     refundHi:
       "दुकान द्वारा स्वीकार किए जाने से पहले रद्द किए गए प्रीपेड ऑर्डर का पूरा पैसा मूल भुगतान माध्यम में वापस किया जाता है। अन्य रिफंड की समीक्षा ऑर्डर की स्थिति के अनुसार होती है। [मसौदा]",
-    about: "A local marketplace connecting Niwari's shops with customers through fast doorstep delivery.",
-    aboutHi: "निवाड़ी की दुकानों को ग्राहकों से जोड़ने वाला स्थानीय मार्केटप्लेस, तेज़ होम डिलीवरी के साथ।",
+    about: "DwaarTak is a local marketplace connecting Niwari's shops with customers through fast doorstep delivery.",
+    aboutHi: "द्वार तक निवाड़ी की दुकानों को ग्राहकों से जोड़ने वाला स्थानीय मार्केटप्लेस है, तेज़ होम डिलीवरी के साथ।",
   },
 };
 

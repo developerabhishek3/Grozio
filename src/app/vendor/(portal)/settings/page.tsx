@@ -48,7 +48,7 @@ export default async function VendorSettings() {
         </Card>
       </ActionForm>
       <p className="text-xs text-gray-500">
-        {pick(lang, "To change shop name, address, map location or commission, contact Grozio support.", "दुकान का नाम, पता, मैप लोकेशन या कमीशन बदलने के लिए Grozio सहायता से संपर्क करें।")}
+        {pick(lang, "To change shop name, address, map location or commission, contact DwaarTak support.", "दुकान का नाम, पता, मैप लोकेशन या कमीशन बदलने के लिए द्वार तक सहायता से संपर्क करें।")}
       </p>
 
       <Card className="p-4">

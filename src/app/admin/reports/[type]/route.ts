@@ -112,6 +112,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ type: st
 
   const stamp = new Date(Date.now() + 5.5 * 3600_000).toISOString().slice(0, 10);
   return new Response("\uFEFF" + toCsv(rows), {
-    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="grozio-${type}-${stamp}.csv"`, "cache-control": "no-store" },
+    headers: { "content-type": "text/csv; charset=utf-8", "content-disposition": `attachment; filename="dwaartak-${type}-${stamp}.csv"`, "cache-control": "no-store" },
   });
 }

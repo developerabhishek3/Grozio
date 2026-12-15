@@ -18,8 +18,8 @@ export function PortalShell({ title, nav, headerExtra, children }: { title: stri
       <header className="sticky top-0 z-40 border-b bg-white">
         <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2">
           <Link href="/" className="text-lg font-black">
-            <span className="text-brand-yellow-dark">Gro</span>
-            <span className="text-brand-green">zio</span>
+            <span className="text-brand-yellow-dark">Dwaar</span>
+            <span className="text-brand-green">Tak</span>
           </Link>
           <span className="hidden rounded bg-gray-900 px-2 py-0.5 text-xs font-bold text-white sm:inline">{title}</span>
           <div className="ml-auto flex items-center gap-2">

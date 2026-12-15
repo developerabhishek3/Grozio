@@ -65,7 +65,7 @@ export const hi: Dict = {
   "nav.help": "सहायता",
   "nav.shops": "दुकानें",
   "nav.food": "खाना",
-  "nav.sellOnGrozio": "हमारे साथ बेचें",
+  "nav.sellWithUs": "हमारे साथ बेचें",
   "nav.deliverWithUs": "हमारे साथ डिलीवरी करें",
 
   // food corner
@@ -79,7 +79,7 @@ export const hi: Dict = {
   "food.howTitle": "खाना कॉर्नर कैसे काम करता है",
   "food.how1": "रेस्टोरेंट या मिठाई की दुकान चुनें और मेनू देखें।",
   "food.how2": "कार्ट में डालें और UPI या कैश ऑन डिलीवरी से भुगतान करें।",
-  "food.how3": "Grozio राइडर खाना पहुँचाएगा — दरवाज़े तक लाइव ट्रैक करें।",
+  "food.how3": "द्वार तक राइडर खाना पहुँचाएगा — दरवाज़े तक लाइव ट्रैक करें।",
   "food.stepPick": "किचन चुनें",
   "food.stepPay": "UPI / COD",
   "food.stepTrack": "लाइव ट्रैक",
@@ -383,7 +383,7 @@ export const hi: Dict = {
   "vendor.updateStock": "स्टॉक अपडेट करें",
   "vendor.notRegistered": "आपने अभी तक दुकान रजिस्टर नहीं की है।",
   "vendor.register": "अपनी दुकान रजिस्टर करें",
-  "vendor.pendingApproval": "आपकी दुकान ग्रोज़ियो टीम द्वारा सत्यापन की प्रतीक्षा में है। तब तक आप उत्पाद जोड़ सकते हैं।",
+  "vendor.pendingApproval": "आपकी दुकान द्वार तक टीम द्वारा सत्यापन की प्रतीक्षा में है। तब तक आप उत्पाद जोड़ सकते हैं।",
   "vendor.suspended": "आपकी दुकान निलंबित है। सहायता से संपर्क करें।",
   "vendor.statement": "स्टेटमेंट",
   "vendor.payouts": "भुगतान",

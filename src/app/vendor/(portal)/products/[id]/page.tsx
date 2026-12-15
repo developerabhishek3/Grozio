@@ -18,7 +18,7 @@ export default async function EditProductPage({ params, searchParams }: { params
     <div className="max-w-4xl space-y-3">
       <PageHeader title={t("vendor.editProduct")} subtitle={product.name} />
       {sp.saved && <Alert tone="green">✓ {t("common.save")}</Alert>}
-      {product.adminDisabled && <Alert tone="red">This product was disabled by the Grozio team and is hidden from customers.</Alert>}
+      {product.adminDisabled && <Alert tone="red">This product was disabled by the DwaarTak team and is hidden from customers.</Alert>}
       <ProductForm product={product} categories={categories} shopType={shop.type} lang={lang} t={t} />
     </div>
   );

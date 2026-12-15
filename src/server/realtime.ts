@@ -3,7 +3,7 @@ import { Client } from "pg";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 
-export const CHANNEL = "grozio_events";
+export const CHANNEL = "dwaartak_events";
 
 export type RealtimeEvent = {
   type: string; // e.g. order.updated, order.new, assignment.offered, notification

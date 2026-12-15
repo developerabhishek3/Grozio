@@ -111,7 +111,7 @@ export default async function FoodCornerPage({
       {shops.length === 0 ? (
         <EmptyState icon="🍽️" title={t("food.empty")}>
           <Link href="/vendor/register" className="font-semibold text-brand-green">
-            {t("nav.sellOnGrozio")} →
+            {t("nav.sellWithUs")} →
           </Link>
         </EmptyState>
       ) : (

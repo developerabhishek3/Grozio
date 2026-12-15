@@ -23,7 +23,7 @@ export default async function ImportPage() {
           {pick(lang, "One row per variant. Rows with the same product name are grouped. Existing variants (same product + label) are updated.", "हर वैरिएंट के लिए एक पंक्ति। एक ही नाम वाली पंक्तियाँ एक उत्पाद में जुड़ेंगी। मौजूदा वैरिएंट अपडेट होंगे।")}
         </p>
         <pre className="overflow-x-auto rounded bg-gray-100 p-2 text-xs">{SAMPLE}</pre>
-        <a href={`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFF" + SAMPLE)}`} download="grozio-products-sample.csv" className="font-semibold text-brand-green">
+        <a href={`data:text/csv;charset=utf-8,${encodeURIComponent("\uFEFF" + SAMPLE)}`} download="dwaartak-products-sample.csv" className="font-semibold text-brand-green">
           ⬇ {pick(lang, "Download sample CSV", "नमूना CSV डाउनलोड करें")}
         </a>
         <details>

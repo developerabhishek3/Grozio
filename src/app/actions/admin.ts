@@ -147,7 +147,7 @@ export async function adminShopStatus(_: ActionResult, fd: FormData): Promise<Ac
     const after = await db.shop.update({ where: { id: shopId }, data: patch });
     await log(`shop.${op}`, "shop", shopId, { status: shop.status, ownerVerified: shop.ownerVerified, complianceVerified: shop.complianceVerified }, patch);
     if (shop.vendor && (op === "activate" || op === "suspend")) {
-      await notifyUser(shop.vendor.userId, `shop.${op}`, op === "activate" ? "Your shop is live on Grozio! 🎉" : "Your shop has been suspended", op === "activate" ? "Customers can now order from you." : "Contact Grozio support.", "/vendor");
+      await notifyUser(shop.vendor.userId, `shop.${op}`, op === "activate" ? "Your shop is live on DwaarTak! 🎉" : "Your shop has been suspended", op === "activate" ? "Customers can now order from you." : "Contact DwaarTak support.", "/vendor");
     }
     void after;
     revalidatePath(`/admin/shops/${shopId}`);

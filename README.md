@@ -1,4 +1,4 @@
-# Grozio — Niwari hyperlocal commerce & delivery
+# DwaarTak — Niwari hyperlocal commerce & delivery
 
 Bilingual (हिन्दी / English) web marketplace for Niwari, MP: customers order from local shops, shops
 fulfil from a vendor portal, delivery partners deliver with OTP proof, and the owner runs everything

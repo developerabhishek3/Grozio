@@ -36,7 +36,7 @@ export async function GET() {
   return new Response("\uFEFF" + toCsv(rows), {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="grozio-statement-${shop.slug}.csv"`,
+      "content-disposition": `attachment; filename="dwaartak-statement-${shop.slug}.csv"`,
       "cache-control": "no-store",
     },
   });

@@ -15,7 +15,26 @@ export async function getSettings(): Promise<PlatformSettings> {
       merged[r.key] = { ...(merged[r.key] as object), ...(r.value as object) };
     }
   }
-  return merged as PlatformSettings;
+  const settings = merged as PlatformSettings;
+  // Existing DBs still store the old Grozio brand until seed/admin save.
+  if (settings.brand.name === "Grozio" || settings.brand.nameHi === "ग्रोज़ियो" || settings.brand.supportEmail.includes("grozio")) {
+    settings.brand = {
+      ...settings.brand,
+      name: settings.brand.name === "Grozio" ? DEFAULT_SETTINGS.brand.name : settings.brand.name,
+      nameHi: settings.brand.nameHi === "ग्रोज़ियो" ? DEFAULT_SETTINGS.brand.nameHi : settings.brand.nameHi,
+      supportEmail: settings.brand.supportEmail.includes("grozio")
+        ? DEFAULT_SETTINGS.brand.supportEmail
+        : settings.brand.supportEmail,
+      tagline: settings.brand.tagline.includes("delivered home")
+        ? DEFAULT_SETTINGS.brand.tagline
+        : settings.brand.tagline,
+      taglineHi: settings.brand.taglineHi.includes("अब घर तक")
+        ? DEFAULT_SETTINGS.brand.taglineHi
+        : settings.brand.taglineHi,
+    };
+  }
+  if (settings.tax.invoicePrefix === "GZ") settings.tax.invoicePrefix = DEFAULT_SETTINGS.tax.invoicePrefix;
+  return settings;
 }
 
 export async function saveSettings<K extends SettingsKey>(key: K, value: PlatformSettings[K], userId: string) {

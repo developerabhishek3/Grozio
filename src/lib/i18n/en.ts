@@ -65,7 +65,7 @@ export const en = {
   "nav.help": "Help",
   "nav.shops": "Shops",
   "nav.food": "Food",
-  "nav.sellOnGrozio": "Sell with us",
+  "nav.sellWithUs": "Sell with us",
   "nav.deliverWithUs": "Deliver with us",
 
   // food corner (ZipRoute-style local food delivery)
@@ -79,7 +79,7 @@ export const en = {
   "food.howTitle": "How Food Corner works",
   "food.how1": "Pick a restaurant or sweet shop and browse the menu.",
   "food.how2": "Add dishes to cart and pay by UPI or cash on delivery.",
-  "food.how3": "A Grozio rider brings your order — track it live to your door.",
+  "food.how3": "A DwaarTak rider brings your order — track it live to your door.",
   "food.stepPick": "Pick kitchen",
   "food.stepPay": "Pay UPI / COD",
   "food.stepTrack": "Track live",
@@ -398,7 +398,7 @@ export const en = {
   "vendor.updateStock": "Update stock",
   "vendor.notRegistered": "You haven't registered a shop yet.",
   "vendor.register": "Register your shop",
-  "vendor.pendingApproval": "Your shop is awaiting verification by the Grozio team. You can add products meanwhile.",
+  "vendor.pendingApproval": "Your shop is awaiting verification by the DwaarTak team. You can add products meanwhile.",
   "vendor.suspended": "Your shop is suspended. Contact support.",
   "vendor.statement": "Statement",
   "vendor.payouts": "Payouts",

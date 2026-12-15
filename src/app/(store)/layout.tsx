@@ -20,8 +20,16 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-3 py-2 md:gap-6 md:px-4">
           <Link href="/" className="shrink-0 text-xl font-black tracking-tight md:text-2xl">
-            <span className="text-brand-yellow-dark">{brand.slice(0, Math.ceil(brand.length / 2))}</span>
-            <span className="text-brand-green">{brand.slice(Math.ceil(brand.length / 2))}</span>
+            {(() => {
+              const [a, b] =
+                brand === "DwaarTak" ? (["Dwaar", "Tak"] as const) : brand === "द्वार तक" ? (["द्वार", " तक"] as const) : ([brand.slice(0, Math.ceil(brand.length / 2)), brand.slice(Math.ceil(brand.length / 2))] as const);
+              return (
+                <>
+                  <span className="text-brand-yellow-dark">{a}</span>
+                  <span className="text-brand-green">{b}</span>
+                </>
+              );
+            })()}
           </Link>
           <div className="min-w-0 flex-1 md:flex-none md:w-56">
             <LocationPicker
@@ -71,7 +79,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           </nav>
           <nav className="flex flex-col gap-1.5">
             <Link href="/vendor/register" className="font-semibold text-brand-green">
-              {t("nav.sellOnGrozio")} →
+              {t("nav.sellWithUs")} →
             </Link>
             <Link href="/delivery/register" className="font-semibold text-brand-green">
               {t("nav.deliverWithUs")} →

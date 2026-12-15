@@ -224,6 +224,31 @@ async function main() {
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     await db.setting.upsert({ where: { key }, create: { key, value: value as object }, update: {} });
   }
+  const brandRow = await db.setting.findUnique({ where: { key: "brand" } });
+  const brandValue = {
+    ...DEFAULT_SETTINGS.brand,
+    ...((brandRow?.value as object | undefined) ?? {}),
+    name: DEFAULT_SETTINGS.brand.name,
+    nameHi: DEFAULT_SETTINGS.brand.nameHi,
+    tagline: DEFAULT_SETTINGS.brand.tagline,
+    taglineHi: DEFAULT_SETTINGS.brand.taglineHi,
+    supportEmail: DEFAULT_SETTINGS.brand.supportEmail,
+  };
+  await db.setting.upsert({
+    where: { key: "brand" },
+    create: { key: "brand", value: brandValue as object },
+    update: { value: brandValue as object },
+  });
+  const taxRow = await db.setting.findUnique({ where: { key: "tax" } });
+  const taxPrev = (taxRow?.value as { invoicePrefix?: string } | undefined) ?? {};
+  if (!taxPrev.invoicePrefix || taxPrev.invoicePrefix === "GZ") {
+    const taxValue = { ...DEFAULT_SETTINGS.tax, ...taxPrev, invoicePrefix: DEFAULT_SETTINGS.tax.invoicePrefix };
+    await db.setting.upsert({
+      where: { key: "tax" },
+      create: { key: "tax", value: taxValue as object },
+      update: { value: taxValue as object },
+    });
+  }
 
   const town =
     (await db.town.findFirst({ where: { name: "Niwari" } })) ??

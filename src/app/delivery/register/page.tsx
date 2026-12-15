@@ -20,8 +20,8 @@ export default async function RiderRegisterPage() {
     <div className="mx-auto max-w-2xl p-4">
       <div className="mb-4 flex items-center justify-between">
         <Link href="/" className="text-xl font-black">
-          <span className="text-brand-yellow-dark">Gro</span>
-          <span className="text-brand-green">zio</span> <span className="text-sm font-semibold text-gray-500">· {t("rider.portal")}</span>
+          <span className="text-brand-yellow-dark">Dwaar</span>
+          <span className="text-brand-green">Tak</span> <span className="text-sm font-semibold text-gray-500">· {t("rider.portal")}</span>
         </Link>
         <LangToggle />
       </div>

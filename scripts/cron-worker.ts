@@ -2,7 +2,7 @@
  * Calls the scheduled-jobs endpoint every minute. Use it in local development or on any always-on
  * host (Render worker, Railway, a VPS with systemd). On Vercel use Vercel Cron instead.
  *
- *   APP_URL=https://grozio.store CRON_SECRET=... npm run worker
+ *   APP_URL=https://dwaartak.in CRON_SECRET=... npm run worker
  */
 const base = process.env.APP_URL ?? "http://localhost:3000";
 const secret = process.env.CRON_SECRET ?? "dev-cron";

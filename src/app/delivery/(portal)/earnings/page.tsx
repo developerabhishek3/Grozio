@@ -33,7 +33,7 @@ export default async function RiderEarnings() {
         <Stat label={pick(lang, "This month", "इस माह")} value={formatPaise(monthEarn._sum.amountPaise ?? 0)} tone="green" />
         <Stat label={pick(lang, "Total earned", "कुल कमाई")} value={formatPaise(bal.earnings)} />
         <Stat label={t("vendor.paidOut")} value={formatPaise(bal.paidOut)} />
-        <Stat label={t("rider.codToDeposit")} value={formatPaise(bal.codHeld)} tone={bal.codHeld > 0 ? "yellow" : undefined} hint={pick(lang, "Deposit cash with Grozio", "नकद Grozio में जमा करें")} />
+        <Stat label={t("rider.codToDeposit")} value={formatPaise(bal.codHeld)} tone={bal.codHeld > 0 ? "yellow" : undefined} hint={pick(lang, "Deposit cash with DwaarTak", "नकद द्वार तक में जमा करें")} />
       </div>
       <p className="text-sm text-gray-600">
         {pick(lang, "Net payable to you", "आपको देय शुद्ध राशि")}: <b>{formatPaise(bal.balance)}</b> {pick(lang, "(earnings − payouts − cash you still hold)", "(कमाई − भुगतान − आपके पास नकद)")}
