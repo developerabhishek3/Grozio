@@ -172,7 +172,8 @@ const imageFor = (name: string) => {
   for (const ext of ["webp", "jpg", "png"]) {
     if (existsSync(join(root, `${stem}.${ext}`))) return `/images/products/${stem}.${ext}`;
   }
-  return `/images/products/${stem}.webp`;
+  // Don't invent a path — missing files would render as broken <img>s.
+  return undefined;
 };
 
 /** Extra SKUs keyed by shop slug — illustrative demo catalogue only. */

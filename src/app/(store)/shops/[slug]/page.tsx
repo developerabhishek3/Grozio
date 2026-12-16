@@ -7,8 +7,8 @@ import { formatPaise } from "@/lib/money";
 import { formatDate } from "@/lib/time";
 import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation } from "@/server/store";
-import { publicUrl } from "@/server/storage";
 import { ProductCard } from "@/components/store/cards";
+import { StoreImage } from "@/components/store/store-image";
 import { Alert, Badge, EmptyState, cn } from "@/components/ui";
 
 export async function generateMetadata({
@@ -77,14 +77,15 @@ export default async function ShopPage({
       <div className="rounded-2xl bg-white p-4 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex min-w-0 items-start gap-3">
-            {shop.imageUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={publicUrl(shop.imageUrl)!}
-                alt={pick(lang, shop.name, shop.nameHi)}
-                className="h-20 w-20 shrink-0 rounded-xl object-cover md:h-24 md:w-24"
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl md:h-24 md:w-24">
+              <StoreImage
+                url={shop.imageUrl}
+                name={pick(lang, shop.name, shop.nameHi)}
+                icon={isFood ? "🍽️" : "🏪"}
+                className="h-20 md:h-24"
+                imgClassName="h-full w-full object-cover"
               />
-            )}
+            </div>
             <div className="min-w-0">
               <h1 className="text-2xl font-black">
                 {pick(lang, shop.name, shop.nameHi)}

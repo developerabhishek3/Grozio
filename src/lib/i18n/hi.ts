@@ -297,6 +297,8 @@ export const hi: Dict = {
   "auth.expiredOtp": "OTP की समय सीमा खत्म। कृपया नया OTP मँगाएँ।",
   "auth.locked": "बहुत ज़्यादा प्रयास। कृपया नया OTP मँगाएँ।",
   "auth.rateLimited": "बहुत ज़्यादा OTP अनुरोध। कृपया बाद में कोशिश करें।",
+  "auth.smsFailed": "OTP SMS नहीं भेज सके। कृपया थोड़ी देर बाद फिर कोशिश करें।",
+  "auth.smsNotConfigured": "SMS OTP अभी सेट नहीं है। सर्वर पर MSG91 कुंजी जोड़ें।",
   "auth.blocked": "यह खाता ब्लॉक है। सहायता से संपर्क करें।",
   "auth.devOtp": "डेव मोड OTP: {code}",
   "auth.yourName": "आपका नाम",

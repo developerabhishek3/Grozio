@@ -309,6 +309,8 @@ export const en = {
   "auth.expiredOtp": "OTP expired. Please request a new one.",
   "auth.locked": "Too many attempts. Please request a new OTP.",
   "auth.rateLimited": "Too many OTP requests. Please try again later.",
+  "auth.smsFailed": "Could not send OTP SMS. Please try again in a moment.",
+  "auth.smsNotConfigured": "SMS OTP is not configured yet. Add MSG91 keys on the server.",
   "auth.blocked": "This account has been blocked. Contact support.",
   "auth.devOtp": "Dev mode OTP: {code}",
   "auth.yourName": "Your name",

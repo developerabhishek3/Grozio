@@ -10,7 +10,7 @@ import { formatDateTime, minutesUntil } from "@/lib/time";
 import { getSettings } from "@/server/settings";
 import { customerCancelMode, TRACKING_STEPS } from "@/server/order-state";
 import { ActionForm } from "@/components/action-form";
-import { MapPicker } from "@/components/map-picker";
+import { LiveTrackingMap } from "@/components/live-tracking-map";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, Field, Select, Textarea, cn } from "@/components/ui";
 import { cancelMyOrder, createTicket, submitReview } from "@/app/actions/customer";
@@ -43,7 +43,7 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
   const cancelMode = customerCancelMode(order.status);
   const showOtp = ["RIDER_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "READY_FOR_PICKUP", "PREPARING", "ACCEPTED", "PLACED"].includes(order.status);
   const unpaid = order.paymentMethod === "ONLINE" && (order.status === "PENDING_PAYMENT" || order.status === "PAYMENT_FAILED");
-  const live = order.rider && ["PICKED_UP", "OUT_FOR_DELIVERY"].includes(order.status) && order.rider.lastLat != null;
+  const showMap = !unpaid && !["CANCELLED", "REJECTED", "REFUNDED", "REFUND_INITIATED", "DELIVERY_FAILED", "DELIVERED"].includes(order.status);
   const eta = order.placedAt && !["DELIVERED", "CANCELLED", "REJECTED", "REFUNDED"].includes(order.status) ? Math.max(1, Math.round(minutesUntil(new Date(order.placedAt.getTime() + order.etaMinutes * 60_000)))) : null;
 
   return (
@@ -105,18 +105,24 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
         </Card>
       )}
 
-      {live && (
-        <Card className="p-2">
-          <MapPicker
-            key={`${order.rider!.lastLat},${order.rider!.lastLng}`}
-            readOnly
-            height={220}
-            markers={[
-              { lat: order.rider!.lastLat!, lng: order.rider!.lastLng!, label: "🛵", color: "green" },
-              { lat: order.dropLat, lng: order.dropLng, label: "🏠" },
-            ]}
-          />
-        </Card>
+      {showMap && (
+        <LiveTrackingMap
+          orderId={order.id}
+          height={400}
+          initial={{
+            status: order.status,
+            shop: { lat: order.shop.lat, lng: order.shop.lng, name: order.shop.name, nameHi: order.shop.nameHi },
+            drop: { lat: order.dropLat, lng: order.dropLng },
+            rider: order.rider
+              ? {
+                  name: order.rider.fullName,
+                  lat: order.rider.lastLat,
+                  lng: order.rider.lastLng,
+                  lastSeenAt: order.rider.lastSeenAt?.toISOString() ?? null,
+                }
+              : null,
+          }}
+        />
       )}
 
       <div className="grid gap-4 md:grid-cols-2">

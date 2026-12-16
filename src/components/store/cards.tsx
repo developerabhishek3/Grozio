@@ -2,23 +2,15 @@ import Link from "next/link";
 import type { Product, ProductVariant, Shop } from "@prisma/client";
 import { pick, type Lang, type TFn } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
-import { publicUrl } from "@/server/storage";
 import type { ShopView } from "@/server/store";
 import { AddToCart } from "./client-bits";
+import { StoreImage } from "./store-image";
 import { Badge } from "@/components/ui";
 
 const TYPE_ICON: Record<string, string> = { GROCERY: "🛒", GENERAL: "🏪", SWEETS: "🍬", RESTAURANT: "🍽️", PHARMACY: "💊", BAKERY: "🍞", FRUITS_VEGETABLES: "🥦", STATIONERY: "✏️", OTHER: "🛍️" };
 
 export function ProductImage({ url, name, icon = "🛍️", className = "h-28" }: { url: string | null; name: string; icon?: string; className?: string }) {
-  const src = publicUrl(url);
-  return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt={name} loading="lazy" decoding="async" className={`${className} w-full rounded-lg bg-gray-100 object-cover`} />
-  ) : (
-    <div className={`${className} flex w-full items-center justify-center rounded-lg bg-gradient-to-br from-yellow-50 to-green-50 text-4xl`} aria-hidden>
-      {icon}
-    </div>
-  );
+  return <StoreImage url={url} name={name} icon={icon} className={className} />;
 }
 
 export function ProductCard({
@@ -82,12 +74,13 @@ export function ShopCard({ shop, lang, t }: { shop: ShopView; lang: Lang; t: TFn
   return (
     <Link href={`/shops/${shop.slug}`} className="flex gap-3 rounded-xl border border-gray-200 bg-white p-3 hover:border-brand-green">
       <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-yellow-50 text-3xl">
-        {shop.imageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={publicUrl(shop.imageUrl)!} alt="" className="h-full w-full object-cover" loading="lazy" />
-        ) : (
-          TYPE_ICON[shop.type]
-        )}
+        <StoreImage
+          url={shop.imageUrl}
+          name={pick(lang, shop.name, shop.nameHi)}
+          icon={TYPE_ICON[shop.type] ?? "🛍️"}
+          className="h-16"
+          imgClassName="h-full w-full object-cover"
+        />
       </div>
       <div className="min-w-0 flex-1">
         <div className="truncate font-bold">{pick(lang, shop.name, shop.nameHi)}</div>

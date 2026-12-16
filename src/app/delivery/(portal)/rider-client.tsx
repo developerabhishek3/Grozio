@@ -58,7 +58,7 @@ export function LocationHeartbeat({ active }: { active: boolean }) {
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         setStatus("ok");
-        if (Date.now() - last.current < 15_000) return;
+        if (Date.now() - last.current < 4_000) return;
         last.current = Date.now();
         void fetch("/api/rider/location", {
           method: "POST",
@@ -67,7 +67,7 @@ export function LocationHeartbeat({ active }: { active: boolean }) {
         }).catch(() => {});
       },
       (err) => setStatus(err.code === err.PERMISSION_DENIED ? "denied" : "idle"),
-      { enableHighAccuracy: true, maximumAge: 10_000 },
+      { enableHighAccuracy: true, maximumAge: 2_000 },
     );
     return () => navigator.geolocation.clearWatch(id);
   }, [active]);

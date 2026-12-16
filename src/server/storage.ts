@@ -43,8 +43,4 @@ export async function readUpload(key: string): Promise<{ data: Buffer; mime: str
   }
 }
 
-export function publicUrl(key: string | null | undefined): string | null {
-  if (!key) return null;
-  if (key.startsWith("http") || key.startsWith("/")) return key;
-  return `/api/files/${key}`;
-}
+export { publicUrl } from "@/lib/media";

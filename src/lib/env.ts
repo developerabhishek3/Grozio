@@ -61,11 +61,15 @@ export const env = {
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? "",
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? "",
 
-  // SMS OTP: "msg91" when live; "console" logs / exposes OTPs in testMode.
+  // SMS OTP: "msg91" for real SMS; "console" logs / may show OTP on login in testMode.
   smsProvider: (process.env.SMS_PROVIDER ?? "console") as "msg91" | "console",
   msg91AuthKey: process.env.MSG91_AUTH_KEY ?? "",
+  /** MSG91 OTP section template id (must contain ##OTP##). */
   msg91OtpTemplateId: process.env.MSG91_OTP_TEMPLATE_ID ?? "",
+  /** Flow template for vendor/admin alerts (one body variable). */
   msg91AlertTemplateId: process.env.MSG91_ALERT_TEMPLATE_ID ?? "",
+  /** Set true / "1" for Hindi (or other non-English) OTP DLT templates. */
+  msg91OtpUnicode: process.env.MSG91_OTP_UNICODE === "1" || process.env.MSG91_OTP_UNICODE === "true",
 
   // WhatsApp Business Cloud API (Meta) — optional.
   waPhoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID ?? "",

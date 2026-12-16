@@ -7,7 +7,7 @@ import { formatPaise } from "@/lib/money";
 import { displayPhone } from "@/lib/phone";
 import { getRiderContext } from "@/server/rider";
 import { ActionForm } from "@/components/action-form";
-import { MapPicker } from "@/components/map-picker";
+import { LiveTrackingMap } from "@/components/live-tracking-map";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, Field, Input, Select } from "@/components/ui";
 import { completeDeliveryAction, respondOffer, riderStep } from "@/app/actions/delivery";
@@ -54,17 +54,23 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
       )}
       {["CANCELLED", "DECLINED"].includes(a.status) && <Alert tone="red">{pick(lang, "This delivery is no longer assigned to you.", "यह डिलीवरी अब आपको असाइन नहीं है।")}</Alert>}
 
-      <Card className="p-2">
-        <MapPicker
-          readOnly
-          height={200}
-          markers={[
-            { lat: o.shop.lat, lng: o.shop.lng, label: "🏪" },
-            { lat: o.dropLat, lng: o.dropLng, label: "🏠", color: "green" },
-            ...(rider.lastLat != null && rider.lastLng != null ? [{ lat: rider.lastLat, lng: rider.lastLng, label: "🛵" }] : []),
-          ]}
+      {!["CANCELLED", "DECLINED", "FAILED"].includes(a.status) && (
+        <LiveTrackingMap
+          orderId={o.id}
+          height={380}
+          initial={{
+            status: o.status,
+            shop: { lat: o.shop.lat, lng: o.shop.lng, name: o.shop.name, nameHi: o.shop.nameHi },
+            drop: { lat: o.dropLat, lng: o.dropLng },
+            rider: {
+              name: rider.fullName,
+              lat: rider.lastLat,
+              lng: rider.lastLng,
+              lastSeenAt: rider.lastSeenAt?.toISOString() ?? null,
+            },
+          }}
         />
-      </Card>
+      )}
 
       <Card className="p-4 text-sm">
         <div className="text-xs font-bold uppercase text-gray-500">🏪 {t("rider.pickup")}</div>

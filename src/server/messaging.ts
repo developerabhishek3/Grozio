@@ -1,9 +1,73 @@
 import "server-only";
 import { env } from "@/lib/env";
 
+/** True when MSG91 auth + OTP template are set and SMS_PROVIDER=msg91. */
+export function smsOtpConfigured() {
+  return env.smsProvider === "msg91" && Boolean(env.msg91AuthKey && env.msg91OtpTemplateId);
+}
+
 /**
- * SMS via MSG91 Flow API (DLT-registered templates are mandatory in India).
- * In development with SMS_PROVIDER=console, messages are logged instead of sent.
+ * Login OTP via MSG91 SendOTP API (DLT template with ##OTP##).
+ * Docs: https://docs.msg91.com/otp/sendotp
+ *
+ * SMS_PROVIDER=console → log only (and may expose OTP on login screen in testMode).
+ */
+export async function sendOtpSms(phone: string, otp: string): Promise<boolean> {
+  if (env.smsProvider === "console" || !env.msg91AuthKey) {
+    if (!env.testMode && env.smsProvider === "msg91") {
+      console.error("[sms] MSG91 not configured; OTP not sent", { phone });
+      return false;
+    }
+    console.info(`[sms:console] OTP to=${phone} code=${otp}`);
+    return true;
+  }
+
+  if (!env.msg91OtpTemplateId) {
+    console.error("[sms] MSG91_OTP_TEMPLATE_ID is missing");
+    return false;
+  }
+
+  try {
+    const url = new URL("https://control.msg91.com/api/v5/otp");
+    url.searchParams.set("template_id", env.msg91OtpTemplateId);
+    url.searchParams.set("mobile", phone); // 91XXXXXXXXXX
+    url.searchParams.set("otp", otp);
+    url.searchParams.set("otp_length", "6");
+    url.searchParams.set("otp_expiry", "5");
+    url.searchParams.set("realTimeResponse", "1");
+    if (env.msg91OtpUnicode) url.searchParams.set("unicode", "1");
+
+    const res = await fetch(url.toString(), {
+      method: "POST",
+      headers: {
+        authkey: env.msg91AuthKey,
+        "content-type": "application/json",
+        accept: "application/json",
+      },
+      body: JSON.stringify({}),
+      signal: AbortSignal.timeout(12_000),
+    });
+    const body = await res.text();
+    let parsed: { type?: string; message?: string } = {};
+    try {
+      parsed = JSON.parse(body) as { type?: string; message?: string };
+    } catch {
+      /* non-JSON */
+    }
+    if (!res.ok || (parsed.type && parsed.type !== "success")) {
+      console.error("[sms] MSG91 OTP error", res.status, body);
+      return false;
+    }
+    return true;
+  } catch (e) {
+    console.error("[sms] MSG91 OTP request failed", e);
+    return false;
+  }
+}
+
+/**
+ * Alert / transactional SMS via MSG91 Flow API (DLT template).
+ * Template should expose one body variable (we send as `var`).
  */
 export async function sendSms(phone: string, templateId: string, vars: Record<string, string>): Promise<boolean> {
   if (env.smsProvider === "console" || !env.msg91AuthKey) {
@@ -14,26 +78,32 @@ export async function sendSms(phone: string, templateId: string, vars: Record<st
     console.info(`[sms:console] to=${phone} template=${templateId}`, vars);
     return true;
   }
+  if (!templateId) {
+    console.error("[sms] template id missing");
+    return false;
+  }
   try {
+    // MSG91 Flow accepts custom keys matching template variables; also send common aliases.
+    const recipient: Record<string, string> = { mobiles: phone, ...vars };
+    if (vars.otp && !recipient.VAR1) recipient.VAR1 = vars.otp;
+    if (vars.var && !recipient.VAR1) recipient.VAR1 = vars.var;
+    if (vars.var1 && !recipient.VAR1) recipient.VAR1 = vars.var1;
+
     const res = await fetch("https://control.msg91.com/api/v5/flow", {
       method: "POST",
       headers: { authkey: env.msg91AuthKey, "content-type": "application/json", accept: "application/json" },
-      body: JSON.stringify({ template_id: templateId, short_url: "0", recipients: [{ mobiles: phone, ...vars }] }),
+      body: JSON.stringify({ template_id: templateId, short_url: "0", recipients: [recipient] }),
       signal: AbortSignal.timeout(8000),
     });
     if (!res.ok) {
-      console.error("[sms] MSG91 error", res.status, await res.text());
+      console.error("[sms] MSG91 Flow error", res.status, await res.text());
       return false;
     }
     return true;
   } catch (e) {
-    console.error("[sms] MSG91 request failed", e);
+    console.error("[sms] MSG91 Flow request failed", e);
     return false;
   }
-}
-
-export async function sendOtpSms(phone: string, otp: string) {
-  return sendSms(phone, env.msg91OtpTemplateId || "otp", { otp });
 }
 
 /**

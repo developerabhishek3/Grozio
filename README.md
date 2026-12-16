@@ -13,7 +13,8 @@ from the Super Admin panel (remotely, from Indore). Installable as a PWA; no app
 
 Stack: Next.js 16 (App Router, server actions) · PostgreSQL + Prisma · Razorpay · MSG91 SMS OTP ·
 WhatsApp Cloud API (optional) · Server-Sent Events over Postgres `LISTEN/NOTIFY` for real-time updates ·
-Leaflet/OpenStreetMap for map pins.
+Maps: set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` for Google Maps + Directions (Zomato/Blinkit-style).
+Without the key, free Leaflet + OSM is used.
 
 ## Run locally
 
@@ -107,9 +108,33 @@ turn off `ALLOW_TEST_PROVIDERS`, and follow the go-live checklist below.
 - Vendors see only their own shop; riders only their assignments; customers only their orders.
 - Bank account numbers and ID numbers are stored masked; card data is never stored.
 
+## SMS OTP (MSG91) setup
+
+1. Create an [MSG91](https://msg91.com/) account and complete DLT / sender-ID registration (required in India).
+2. Dashboard → **OTP** → **Templates** → add a template whose body includes `##OTP##`.
+3. Copy **Authkey** and the OTP **template id**.
+4. Set on the server (local `.env` and Render → Environment):
+
+```bash
+SMS_PROVIDER=msg91
+MSG91_AUTH_KEY=your_authkey
+MSG91_OTP_TEMPLATE_ID=your_otp_template_id
+# MSG91_OTP_UNICODE=1   # only if the template is Hindi / non-English
+```
+
+5. Redeploy / restart. Login OTP is sent to the phone; on-screen “dev OTP” only appears when `SMS_PROVIDER=console` in test mode.
+6. Check `GET /api/health` → `smsOtpReady: true`.
+
+## Google Maps setup
+
+1. [Google Cloud Console](https://console.cloud.google.com/) → enable **Maps JavaScript API** and **Directions API**.
+2. Create an API key → Application restrictions: HTTP referrers → `http://localhost:3000/*` and `https://dwaartak.in/*`.
+3. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in `.env` (local) and in Render → Environment.
+4. Restart `npm run dev` / redeploy. Live tracking + address pin pickers use Google; without the key they fall back to OSM.
+
 ## Known limitations
 
 - Authorisation is enforced in the application layer (every query is scoped by role), not by Postgres row-level security.
-- Rider live location is sent from the open browser tab (every ~15 s); a backgrounded phone browser may pause it.
+- Rider live location is sent from the open browser tab (every ~4 s); a backgrounded phone browser may pause it.
 - Admin screens are English-first; customer, vendor and rider screens are fully bilingual.
 - File storage is local disk; swap `src/server/storage.ts` for S3/R2 if you run multiple servers.

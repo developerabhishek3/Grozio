@@ -164,9 +164,8 @@ export async function recordLocation(riderUserId: string, lat: number, lng: numb
   await db.deliveryProfile.update({ where: { id: rider.id }, data: { lastLat: lat, lastLng: lng, lastSeenAt: new Date() } });
   if (active) {
     await db.deliveryTracking.create({ data: { assignmentId: active.id, riderId: rider.id, lat, lng, accuracyM } });
-    if (active.order.status === "OUT_FOR_DELIVERY" || active.order.status === "PICKED_UP") {
-      await publish({ type: "rider.location", userIds: [active.order.customerId], orderId: active.order.id });
-    }
+    // Fan out as soon as the rider is on an active job (to shop or to customer).
+    await publish({ type: "rider.location", userIds: [active.order.customerId], orderId: active.order.id });
   }
 }
 

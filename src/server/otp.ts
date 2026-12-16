@@ -37,11 +37,15 @@ export async function sendLoginOtp(phone: string, ip: string): Promise<SendOtpRe
   }
 
   const code = String(randomInt(100000, 1000000));
-  await db.otpCode.create({
+  const row = await db.otpCode.create({
     data: { phone, ip, codeHash: hashOtp(phone, code), expiresAt: new Date(Date.now() + OTP_TTL_MS) },
   });
   const sent = await sendOtpSms(phone, code);
-  if (!sent) return { ok: false, error: "sms_failed" };
+  if (!sent) {
+    // Don't leave a usable code if SMS never went out.
+    await db.otpCode.delete({ where: { id: row.id } }).catch(() => {});
+    return { ok: false, error: "sms_failed" };
+  }
   // Echo OTP to the browser only in local/staging test mode with console SMS.
   const exposeDevCode = env.testMode && env.smsProvider === "console";
   return { ok: true, devCode: exposeDevCode ? code : undefined };

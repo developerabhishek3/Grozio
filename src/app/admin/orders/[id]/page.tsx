@@ -6,7 +6,7 @@ import { formatPaise } from "@/lib/money";
 import { formatDateTime } from "@/lib/time";
 import { allowedNext } from "@/server/order-state";
 import { ActionForm } from "@/components/action-form";
-import { MapPicker } from "@/components/map-picker";
+import { LiveTrackingMap } from "@/components/live-tracking-map";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge, Card, Field, Input, PageHeader, Select, Table, Td, Textarea } from "@/components/ui";
 import { adminAssignRider, adminEditOrderAction, adminOrderTransition, adminRefundOrder } from "@/app/actions/admin";
@@ -95,17 +95,23 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
         </Card>
       </div>
 
-      <Card className="p-2">
-        <MapPicker
-          readOnly
-          height={220}
-          markers={[
-            { lat: o.shop.lat, lng: o.shop.lng, label: "🏪" },
-            { lat: o.dropLat, lng: o.dropLng, label: "🏠", color: "green" },
-            ...(o.rider?.lastLat != null && o.rider.lastLng != null ? [{ lat: o.rider.lastLat, lng: o.rider.lastLng, label: "🛵" }] : []),
-          ]}
-        />
-      </Card>
+      <LiveTrackingMap
+        orderId={o.id}
+        height={400}
+        initial={{
+          status: o.status,
+          shop: { lat: o.shop.lat, lng: o.shop.lng, name: o.shop.name, nameHi: o.shop.nameHi },
+          drop: { lat: o.dropLat, lng: o.dropLng },
+          rider: o.rider
+            ? {
+                name: o.rider.fullName,
+                lat: o.rider.lastLat,
+                lng: o.rider.lastLng,
+                lastSeenAt: o.rider.lastSeenAt?.toISOString() ?? null,
+              }
+            : null,
+        }}
+      />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="p-4 text-sm">

@@ -5,9 +5,10 @@
 # After first deploy:
 #   1. Set ADMIN_PHONES in the dashboard to your WhatsApp/mobile (91XXXXXXXXXX)
 #   2. Shell → npm run db:seed && ALLOW_TEST_PROVIDERS=true npm run db:seed-demo
-#   3. Open the .onrender.com URL and log in (OTP shown on screen)
+#   3. Open the .onrender.com URL and log in (OTP shown on screen while SMS_PROVIDER=console)
 #
-# Before real launch: remove ALLOW_TEST_PROVIDERS, set Razorpay + MSG91, add a
+# Before real launch: remove ALLOW_TEST_PROVIDERS, set Razorpay + MSG91
+# (SMS_PROVIDER=msg91, MSG91_AUTH_KEY, MSG91_OTP_TEMPLATE_ID), add a
 # persistent disk for STORAGE_DIR, and run a separate Background Worker.
 
 databases:
