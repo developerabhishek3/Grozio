@@ -195,14 +195,34 @@ export function LocationPicker({ current, zones, addresses, serviceable }: { cur
 export type ShopRef = Omit<ShopCart, "lines">;
 export type VariantRef = Omit<CartLine, "qty"> & { stock: number };
 
-export function AddToCart({ shop, variant, disabled, size = "sm" }: { shop: ShopRef; variant: VariantRef; disabled?: boolean; size?: "sm" | "lg" }) {
+export function AddToCart({
+  shop,
+  variant,
+  disabled,
+  disabledLabel,
+  size = "sm",
+}: {
+  shop: ShopRef;
+  variant: VariantRef;
+  disabled?: boolean;
+  /** When shop is closed / out of range — avoid labeling as “out of stock”. */
+  disabledLabel?: string;
+  size?: "sm" | "lg";
+}) {
   const cart = useCart();
   const { t } = useI18n();
   const toast = useToast();
   const qty = cart[shop.shopId]?.lines[variant.variantId]?.qty ?? 0;
   const h = size === "lg" ? "h-11 min-w-28 text-base" : "h-8 min-w-[4.5rem] text-sm";
-  if (disabled || variant.stock <= 0) {
+  if (variant.stock <= 0) {
     return <span className={cn("inline-flex items-center justify-center rounded-lg bg-gray-100 px-2 font-semibold text-gray-500", h)}>{t("product.outOfStock")}</span>;
+  }
+  if (disabled) {
+    return (
+      <span className={cn("inline-flex items-center justify-center rounded-lg bg-gray-100 px-2 font-semibold text-gray-500", h)}>
+        {disabledLabel ?? t("shop.closedNow")}
+      </span>
+    );
   }
   const { stock: _s, ...line } = variant;
   void _s;

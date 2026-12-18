@@ -1,4 +1,5 @@
 import type { Shop, ShopType } from "@prisma/client";
+import { PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { istParts } from "@/lib/time";
 import { isOpenAt } from "./pricing";
 import type { PlatformSettings } from "./settings-defaults";
@@ -11,7 +12,7 @@ export type ShopGate =
 
 /** Single source of truth for whether a shop can take an order right now. */
 export function shopGate(
-  shop: Pick<Shop, "status" | "type" | "complianceVerified" | "isAcceptingOrders" | "openingHours">,
+  shop: Pick<Shop, "status" | "type" | "complianceVerified" | "isAcceptingOrders" | "openingHours" | "slug">,
   settings: PlatformSettings,
   now = new Date(),
 ): ShopGate {
@@ -21,6 +22,8 @@ export function shopGate(
   if (FOOD_TYPES.includes(shop.type) && !(settings.operations.foodEnabled && shop.complianceVerified))
     return { orderable: false, reason: "compliance" };
   if (!shop.isAcceptingOrders) return { orderable: false, reason: "paused" };
+  // Platform own-stock hub is always open (milk / veg / fruit 24×7).
+  if (shop.slug === PLATFORM_SHOP_SLUG) return { orderable: true };
   const p = istParts(now);
   if (!isOpenAt(shop.openingHours, p.weekday, p.hhmm)) return { orderable: false, reason: "closed" };
   return { orderable: true };
