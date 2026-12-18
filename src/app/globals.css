@@ -79,6 +79,21 @@ textarea {
   max-width: 55%;
 }
 
+@keyframes gz-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-gz-pop {
+  animation: gz-pop 0.35s ease-out;
+}
+
 .gz-map-pin {
   background: transparent !important;
   border: none !important;

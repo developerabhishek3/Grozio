@@ -52,10 +52,16 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
   useEffect(() => {
     void load();
     const onEv = () => void load();
+    const onOpen = () => {
+      setOpen(true);
+      void load();
+    };
     window.addEventListener("gz:event", onEv);
+    window.addEventListener("gz:open-notifications", onOpen);
     const id = setInterval(() => void load(), 45_000);
     return () => {
       window.removeEventListener("gz:event", onEv);
+      window.removeEventListener("gz:open-notifications", onOpen);
       clearInterval(id);
     };
   }, [load]);

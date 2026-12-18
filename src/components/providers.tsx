@@ -7,7 +7,15 @@ import { LANG_COOKIE, makeT, pick as pickLang, type Lang, type TFn } from "@/lib
 type I18nCtx = { lang: Lang; t: TFn; pick: (en: string, hi?: string | null) => string; setLang: (l: Lang) => void };
 const I18nContext = createContext<I18nCtx | null>(null);
 
-type Toast = { id: number; title: string; body?: string; link?: string; tone?: "info" | "error" | "success" };
+type Toast = {
+  id: number;
+  title: string;
+  body?: string;
+  link?: string;
+  tone?: "info" | "error" | "success";
+  /** Order / assignment alerts stay longer and open order or notification list on tap. */
+  kind?: "order" | "info";
+};
 const ToastContext = createContext<(t: Omit<Toast, "id">) => void>(() => {});
 
 export function Providers({ lang, loggedIn, children }: { lang: Lang; loggedIn: boolean; children: ReactNode }) {
@@ -29,9 +37,25 @@ export function Providers({ lang, loggedIn, children }: { lang: Lang; loggedIn: 
   const [toasts, setToasts] = useState<Toast[]>([]);
   const push = useCallback((t: Omit<Toast, "id">) => {
     const id = Date.now() + Math.random();
-    setToasts((s) => [...s.slice(-3), { ...t, id }]);
-    setTimeout(() => setToasts((s) => s.filter((x) => x.id !== id)), 6000);
+    setToasts((s) => [...s.slice(-2), { ...t, id }]);
+    const ms = t.kind === "order" ? 18_000 : 6_000;
+    setTimeout(() => setToasts((s) => s.filter((x) => x.id !== id)), ms);
   }, []);
+
+  const dismiss = useCallback((id: number) => setToasts((s) => s.filter((x) => x.id !== id)), []);
+
+  const openToast = useCallback(
+    (t: Toast) => {
+      dismiss(t.id);
+      if (t.link) {
+        router.push(t.link);
+        return;
+      }
+      window.dispatchEvent(new CustomEvent("gz:open-notifications"));
+      router.push("/account/notifications");
+    },
+    [dismiss, router],
+  );
 
   return (
     <I18nContext.Provider value={value}>
@@ -39,20 +63,63 @@ export function Providers({ lang, loggedIn, children }: { lang: Lang; loggedIn: 
         {children}
         {loggedIn && <RealtimeListener onEvent={push} />}
         <div className="pointer-events-none fixed inset-x-0 top-3 z-[1000] flex flex-col items-center gap-2 px-3" aria-live="polite">
-          {toasts.map((t) => (
-            <div
-              key={t.id}
-              className={`pointer-events-auto w-full max-w-sm rounded-xl px-4 py-3 text-sm text-white shadow-lg ${t.tone === "error" ? "bg-red-600" : t.tone === "success" ? "bg-brand-green" : "bg-gray-900"}`}
-            >
-              <div className="font-semibold">{t.title}</div>
-              {t.body && <div className="opacity-90">{t.body}</div>}
-              {t.link && (
-                <a className="mt-1 inline-block font-semibold underline" href={t.link}>
-                  Open →
-                </a>
-              )}
-            </div>
-          ))}
+          {toasts.map((t) => {
+            const order = t.kind === "order";
+            return (
+              <div
+                key={t.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => openToast(t)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openToast(t);
+                  }
+                }}
+                className={`pointer-events-auto w-full max-w-md cursor-pointer rounded-2xl px-4 py-3.5 text-sm text-white shadow-2xl ring-2 ring-white/30 transition hover:brightness-110 ${
+                  t.tone === "error"
+                    ? "bg-red-600"
+                    : order || t.tone === "success"
+                      ? "bg-brand-green"
+                      : "bg-gray-900"
+                } ${order ? "animate-gz-pop" : ""}`}
+              >
+                <div className="flex items-start gap-3">
+                  <span className="text-2xl leading-none" aria-hidden>
+                    {order ? "🔔" : "ℹ️"}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-white/80">
+                      {order ? (lang === "hi" ? "नया ऑर्डर अपडेट" : "New order update") : lang === "hi" ? "अलर्ट" : "Alert"}
+                    </div>
+                    <div className="mt-0.5 font-bold leading-snug">{t.title}</div>
+                    {t.body && <div className="mt-0.5 text-sm opacity-95">{t.body}</div>}
+                    <div className="mt-2 text-xs font-bold underline">
+                      {t.link
+                        ? lang === "hi"
+                          ? "ऑर्डर खोलें →"
+                          : "Open order →"
+                        : lang === "hi"
+                          ? "सूचनाएँ खोलें →"
+                          : "Open notifications →"}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Dismiss"
+                    className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-xs font-bold hover:bg-white/30"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      dismiss(t.id);
+                    }}
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </ToastContext.Provider>
     </I18nContext.Provider>
@@ -109,10 +176,26 @@ function RealtimeListener({ onEvent }: { onEvent: (t: Omit<Toast, "id">) => void
         }
         window.dispatchEvent(new CustomEvent("gz:event", { detail: ev }));
         if (ev.title && ev.type !== "rider.location") {
-          onEvent({ title: ev.title, body: ev.body, link: ev.link });
-          if (ev.sound) beep();
+          const isOrder = ev.type.startsWith("order.") || ev.type.startsWith("assignment.") || !!ev.orderId;
+          onEvent({
+            title: ev.title,
+            body: ev.body,
+            link: ev.link,
+            kind: isOrder ? "order" : "info",
+            tone: isOrder ? "success" : "info",
+          });
+          if (ev.sound || isOrder) beep();
           if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-            new Notification(ev.title, { body: ev.body, tag: ev.orderId });
+            const n = new Notification(ev.title, { body: ev.body, tag: ev.orderId ?? ev.type });
+            n.onclick = () => {
+              window.focus();
+              if (ev.link) router.push(ev.link);
+              else {
+                window.dispatchEvent(new CustomEvent("gz:open-notifications"));
+                router.push("/account/notifications");
+              }
+              n.close();
+            };
           }
         }
         if (refreshTimer.current) clearTimeout(refreshTimer.current);
