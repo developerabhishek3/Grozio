@@ -5,11 +5,13 @@ import { db } from "@/lib/db";
 import { pick } from "@/lib/i18n";
 import { getSettings } from "@/server/settings";
 import { getActiveZones, getShopsForLocation, getStoreLocation } from "@/server/store";
+import { NotificationBell } from "@/components/notification-bell";
 import { BottomNav, CartButton, FloatingCartBar, LangToggle, LocationPicker } from "@/components/store/client-bits";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [{ t, lang }, user, settings, loc, zones] = await Promise.all([getT(), getCurrentUser(), getSettings(), getStoreLocation(), getActiveZones()]);
   const addresses = user ? await db.address.findMany({ where: { userId: user.id, deletedAt: null }, orderBy: { isDefault: "desc" }, take: 5 }) : [];
+  const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   const shops = loc ? await getShopsForLocation() : [];
   const serviceable = loc ? shops.some((s) => s.delivery?.serviceable) : null;
   const brand = pick(lang, settings.brand.name, settings.brand.nameHi);
@@ -43,6 +45,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-4 text-sm outline-none focus:border-brand-green" aria-label={t("common.search")} />
           </form>
           <LangToggle />
+          {user && <NotificationBell initialUnread={unread} />}
           {roleHome && (
             <Link href={roleHome} className="hidden rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white md:inline-block">
               {user?.role === "ADMIN" ? t("admin.panel") : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}

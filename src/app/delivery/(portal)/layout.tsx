@@ -6,11 +6,15 @@ import { Alert } from "@/components/ui";
 import { LocationHeartbeat } from "./rider-client";
 
 export default async function DeliveryLayout({ children }: { children: React.ReactNode }) {
-  const { rider } = await getRiderContext();
+  const { rider, user } = await getRiderContext();
   const { t } = await getT();
-  const offers = await db.deliveryAssignment.count({ where: { riderId: rider.id, status: "OFFERED" } });
+  const [offers, unread] = await Promise.all([
+    db.deliveryAssignment.count({ where: { riderId: rider.id, status: "OFFERED" } }),
+    db.notification.count({ where: { userId: user.id, readAt: null } }),
+  ]);
   const nav = [
     { href: "/delivery", label: t("rider.dashboard"), icon: "🛵", badge: offers },
+    { href: "/account/notifications", label: t("common.notifications"), icon: "🔔", badge: unread },
     { href: "/delivery/history", label: t("rider.history"), icon: "📜" },
     { href: "/delivery/earnings", label: t("rider.earnings"), icon: "💰" },
   ];

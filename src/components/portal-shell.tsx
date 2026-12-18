@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { NotificationBell } from "./notification-bell";
 import { LangToggle, LogoutButton } from "./store/client-bits";
 import { useI18n } from "./providers";
 import { cn } from "./ui";
@@ -24,6 +25,7 @@ export function PortalShell({ title, nav, headerExtra, children }: { title: stri
           <span className="hidden rounded bg-gray-900 px-2 py-0.5 text-xs font-bold text-white sm:inline">{title}</span>
           <div className="ml-auto flex items-center gap-2">
             {headerExtra}
+            <NotificationBell />
             <EnableAlerts />
             <LangToggle />
             <LogoutButton />

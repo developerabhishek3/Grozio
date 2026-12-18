@@ -8,12 +8,16 @@ import { Alert, cn } from "@/components/ui";
 import { toggleAccepting } from "@/app/actions/vendor";
 
 export default async function VendorLayout({ children }: { children: React.ReactNode }) {
-  const { shop } = await getVendorContext();
+  const { shop, user } = await getVendorContext();
   const { t, lang } = await getT();
-  const pending = await db.order.count({ where: { shopId: shop.id, status: { in: ["PLACED", "CANCELLATION_REQUESTED"] } } });
+  const [pending, unread] = await Promise.all([
+    db.order.count({ where: { shopId: shop.id, status: { in: ["PLACED", "CANCELLATION_REQUESTED"] } } }),
+    db.notification.count({ where: { userId: user.id, readAt: null } }),
+  ]);
   const nav = [
     { href: "/vendor", label: t("vendor.dashboard"), icon: "📊" },
     { href: "/vendor/orders", label: t("vendor.orders"), icon: "📦", badge: pending },
+    { href: "/account/notifications", label: t("common.notifications"), icon: "🔔", badge: unread },
     { href: "/vendor/products", label: t("vendor.products"), icon: "🏷️" },
     { href: "/vendor/inventory", label: t("vendor.inventory"), icon: "📋" },
     { href: "/vendor/finance", label: t("vendor.finance"), icon: "💰" },

@@ -6,18 +6,20 @@ import { PortalShell } from "@/components/portal-shell";
 export const metadata = { title: { default: "Super Admin", template: "%s · DwaarTak Admin" }, robots: { index: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const { t } = await getT();
-  const [shops, riders, refunds, tickets, overdue] = await Promise.all([
+  const [shops, riders, refunds, tickets, overdue, unread] = await Promise.all([
     db.shop.count({ where: { status: "PENDING" } }),
     db.deliveryProfile.count({ where: { verificationStatus: "PENDING" } }),
     db.refund.count({ where: { status: { in: ["REQUESTED", "FAILED"] } } }),
     db.supportTicket.count({ where: { status: "OPEN" } }),
     db.order.count({ where: { status: { in: ["PLACED", "CANCELLATION_REQUESTED"] }, OR: [{ acceptDeadline: { lt: new Date() } }, { status: "CANCELLATION_REQUESTED" }] } }),
+    db.notification.count({ where: { userId: admin.id, readAt: null } }),
   ]);
   const nav = [
     { href: "/admin", label: t("admin.dashboard"), icon: "📊" },
     { href: "/admin/orders", label: t("admin.orders"), icon: "📦", badge: overdue },
+    { href: "/account/notifications", label: t("common.notifications"), icon: "🔔", badge: unread },
     { href: "/admin/shops", label: t("admin.shops"), icon: "🏪", badge: shops },
     { href: "/admin/delivery", label: t("admin.delivery"), icon: "🛵", badge: riders },
     { href: "/admin/customers", label: t("admin.customers"), icon: "👥" },
