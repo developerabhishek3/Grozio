@@ -1,6 +1,6 @@
 import type { Category, Product, ProductVariant, ShopType } from "@prisma/client";
 import { pick, type Lang, type TFn } from "@/lib/i18n";
-import { ActionForm } from "@/components/action-form";
+import { ActionForm, type ActionResult } from "@/components/action-form";
 import { Card, Field, Input, Select, Textarea } from "@/components/ui";
 import { saveProduct } from "@/app/actions/vendor";
 
@@ -10,16 +10,19 @@ type Props = {
   shopType: ShopType;
   lang: Lang;
   t: TFn;
+  /** Defaults to vendor `saveProduct`. Pass `adminSaveProduct` for Super Admin edits. */
+  action?: (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
+  submitLabel?: string;
 };
 
 const rupees = (p: number | null | undefined) => (p == null ? "" : (p / 100).toFixed(2).replace(/\.00$/, ""));
 
-export function ProductForm({ product, categories, shopType, lang, t }: Props) {
+export function ProductForm({ product, categories, shopType, lang, t, action = saveProduct, submitLabel }: Props) {
   const variants = product?.variants.filter((v) => v.active) ?? [];
   const blankRows = Math.max(1, 3 - variants.length);
   const cats = categories.filter((c) => !c.restricted || shopType === "PHARMACY");
   return (
-    <ActionForm action={saveProduct} submitLabel={t("common.save")} submitClassName="w-full sm:w-auto" className="space-y-4">
+    <ActionForm action={action} submitLabel={submitLabel ?? t("common.save")} submitClassName="w-full sm:w-auto" className="space-y-4">
       {product && <input type="hidden" name="id" value={product.id} />}
       <Card className="grid gap-3 p-4 sm:grid-cols-2">
         <Field label={`${t("common.name")} (English)`} required>

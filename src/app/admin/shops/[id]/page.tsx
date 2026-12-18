@@ -137,10 +137,17 @@ export default async function AdminShop({ params }: { params: Promise<{ id: stri
         <Table head={["Product", "Variants", "Vendor status", "Admin"]}>
           {shop.products.map((p) => (
             <tr key={p.id}>
-              <Td>{p.name}</Td>
+              <Td>
+                <Link href={`/admin/products/${p.id}`} className="font-semibold text-brand-green hover:underline">
+                  {p.name}
+                </Link>
+              </Td>
               <Td className="text-xs">{p.variants.map((v) => `${v.label} ${formatPaise(v.pricePaise)} (${v.stock})`).join(" · ")}</Td>
               <Td>{p.active ? <Badge tone="green">Active</Badge> : <Badge>Hidden</Badge>}</Td>
-              <Td>
+              <Td className="space-y-1">
+                <Link href={`/admin/products/${p.id}`} className="block text-sm font-semibold text-brand-green hover:underline">
+                  Edit price
+                </Link>
                 <ActionForm action={adminToggleProduct} submitLabel={p.adminDisabled ? "Enable" : "Disable"} submitVariant={p.adminDisabled ? "primary" : "danger"}>
                   <input type="hidden" name="id" value={p.id} />
                 </ActionForm>

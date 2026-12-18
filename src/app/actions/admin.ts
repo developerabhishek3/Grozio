@@ -199,7 +199,177 @@ export async function adminToggleProduct(_: ActionResult, fd: FormData): Promise
     await db.product.update({ where: { id: p.id }, data: { adminDisabled: !p.adminDisabled } });
     await log(p.adminDisabled ? "product.admin_enable" : "product.admin_disable", "product", p.id);
     revalidatePath(`/admin/shops/${p.shopId}`);
+    revalidatePath(`/products/${p.id}`);
     return { ok: true };
+  });
+}
+
+/** Super Admin can edit any shop's catalogue (price, stock, name, etc.), including shops with no vendor login. */
+export async function adminSaveProduct(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const { user, log } = await assertAdmin();
+    const productId = id(fd);
+    const existing = await db.product.findUniqueOrThrow({ where: { id: productId }, include: { shop: true } });
+    const p = z
+      .object({
+        name: z.string().min(2).max(120),
+        nameHi: z.string().max(120).optional(),
+        categoryId: z.string().min(1),
+        brand: z.string().max(60).optional(),
+        description: z.string().max(1000).optional(),
+        descriptionHi: z.string().max(1000).optional(),
+        taxRate: z.coerce.number().refine((v) => [0, 5, 12, 18, 28].includes(v), "GST rate must be 0, 5, 12, 18 or 28"),
+        hsnCode: z.string().max(10).optional(),
+        tags: z.string().max(300).optional(),
+        isVeg: z.enum(["", "veg", "nonveg"]),
+        active: z.boolean(),
+        requiresPrescription: z.boolean(),
+      })
+      .parse({
+        name: fdString(fd, "name"),
+        nameHi: fdString(fd, "nameHi"),
+        categoryId: fdString(fd, "categoryId"),
+        brand: fdString(fd, "brand"),
+        description: fdString(fd, "description"),
+        descriptionHi: fdString(fd, "descriptionHi"),
+        taxRate: fdString(fd, "taxRate") ?? "0",
+        hsnCode: fdString(fd, "hsnCode"),
+        tags: fdString(fd, "tags"),
+        isVeg: fdString(fd, "isVeg") ?? "",
+        active: fd.get("active") === "on",
+        requiresPrescription: fd.get("requiresPrescription") === "on",
+      });
+    const category = await db.category.findUnique({ where: { id: p.categoryId } });
+    if (!category || !category.active) return { ok: false, error: "Invalid category" };
+    if (category.restricted && existing.shop.type !== "PHARMACY") {
+      return { ok: false, error: "This category is restricted to verified pharmacies" };
+    }
+
+    const col = (k: string) => fd.getAll(k).map((v) => String(v).trim());
+    const ids = col("v_id");
+    const labels = col("v_label");
+    const rows = labels
+      .map((label, i) => ({
+        id: ids[i] || undefined,
+        label,
+        unit: col("v_unit")[i] || "pc",
+        price: col("v_price")[i],
+        mrp: col("v_mrp")[i],
+        stock: col("v_stock")[i],
+        sku: col("v_sku")[i] || null,
+        low: col("v_low")[i],
+      }))
+      .filter((r) => r.id || r.label);
+    const variants = rows.map((r) =>
+      z
+        .object({
+          id: z.string().optional(),
+          label: z.string().max(40),
+          unit: z.string().max(10),
+          pricePaise: z.number().int().positive("Price is required"),
+          mrpPaise: z.number().int().positive().nullable(),
+          stock: z.number().int().min(0).max(100000),
+          sku: z.string().max(40).nullable(),
+          lowStockThreshold: z.number().int().min(0).max(1000),
+        })
+        .parse({
+          id: r.id,
+          label: r.label,
+          unit: r.unit,
+          pricePaise: r.price ? rupeesToPaise(z.coerce.number().min(0).max(1_000_000).parse(r.price)) : 0,
+          mrpPaise: r.mrp ? rupeesToPaise(z.coerce.number().min(0).max(1_000_000).parse(r.mrp)) : null,
+          stock: Number(r.stock || 0),
+          sku: r.sku,
+          lowStockThreshold: Number(r.low || 5),
+        }),
+    );
+    const live = variants.filter((v) => v.label);
+    if (live.length === 0) return { ok: false, error: "Add at least one variant with a price" };
+    for (const v of live) if (v.mrpPaise && v.mrpPaise < v.pricePaise) return { ok: false, error: `MRP must be ≥ price (${v.label})` };
+
+    const image = fdFile(fd, "image");
+    const imageUrl = image ? publicUrl((await saveUpload(image, "pub")).key) : undefined;
+    const productData = {
+      name: p.name,
+      nameHi: p.nameHi ?? null,
+      categoryId: p.categoryId,
+      brand: p.brand ?? null,
+      description: p.description ?? null,
+      descriptionHi: p.descriptionHi ?? null,
+      taxRateBps: p.taxRate * 100,
+      hsnCode: p.hsnCode ?? null,
+      tags: (p.tags ?? "")
+        .split(",")
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean)
+        .slice(0, 20),
+      isVeg: p.isVeg === "" ? null : p.isVeg === "veg",
+      active: p.active,
+      requiresPrescription: category.restricted ? p.requiresPrescription : false,
+      ...(imageUrl ? { imageUrl } : {}),
+    };
+
+    await db.$transaction(async (tx) => {
+      await tx.product.update({ where: { id: productId }, data: productData });
+      for (const [i, v] of variants.entries()) {
+        if (v.id) {
+          const cur = await tx.productVariant.findFirst({ where: { id: v.id, productId } });
+          if (!cur) throw new OrderError("not_found");
+          if (!v.label) {
+            await tx.productVariant.update({ where: { id: v.id }, data: { active: false } });
+            continue;
+          }
+          await tx.productVariant.update({
+            where: { id: v.id },
+            data: {
+              label: v.label,
+              unit: v.unit,
+              pricePaise: v.pricePaise,
+              mrpPaise: v.mrpPaise,
+              stock: v.stock,
+              sku: v.sku,
+              lowStockThreshold: v.lowStockThreshold,
+              active: true,
+              sortOrder: i,
+            },
+          });
+          if (cur.stock !== v.stock) {
+            await tx.inventoryMovement.create({
+              data: { variantId: v.id, delta: v.stock - cur.stock, reason: "MANUAL", actorId: user.id },
+            });
+          }
+        } else if (v.label) {
+          const nv = await tx.productVariant.create({
+            data: {
+              productId,
+              label: v.label,
+              unit: v.unit,
+              pricePaise: v.pricePaise,
+              mrpPaise: v.mrpPaise,
+              stock: v.stock,
+              sku: v.sku,
+              lowStockThreshold: v.lowStockThreshold,
+              sortOrder: i,
+            },
+          });
+          if (v.stock) {
+            await tx.inventoryMovement.create({
+              data: { variantId: nv.id, delta: v.stock, reason: "MANUAL", actorId: user.id },
+            });
+          }
+        }
+      }
+    });
+
+    await log("product.admin_update", "product", productId, undefined, {
+      name: p.name,
+      prices: live.map((v) => ({ label: v.label, pricePaise: v.pricePaise, stock: v.stock })),
+    });
+    revalidatePath(`/admin/shops/${existing.shopId}`);
+    revalidatePath(`/admin/products/${productId}`);
+    revalidatePath(`/products/${productId}`);
+    revalidatePath(`/shops/${existing.shop.slug}`);
+    return { ok: true, message: "Product updated" };
   });
 }
 

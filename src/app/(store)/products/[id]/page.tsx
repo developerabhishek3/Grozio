@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, { t, lang }] = await Promise.all([params, getT()]);
+  const [{ id }, { t, lang }, user] = await Promise.all([params, getT(), getCurrentUser()]);
   const product = await db.product.findUnique({
     where: { id },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true, category: true },
@@ -25,6 +26,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const sv = shops.find((s) => s.id === product.shopId);
   const orderable = Boolean(sv?.gate.orderable && (sv.delivery?.serviceable ?? true)) && !product.requiresPrescription;
   const name = pick(lang, product.name, product.nameHi);
+  const isAdmin = user?.role === "ADMIN";
   const similar = await db.product.findMany({
     where: { categoryId: product.categoryId, id: { not: product.id }, active: true, adminDisabled: false, shop: { status: "ACTIVE" } },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
@@ -42,6 +44,14 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             {product.category.icon} {pick(lang, product.category.name, product.category.nameHi)}
           </Link>
           <h1 className="mt-1 text-2xl font-black">{name}</h1>
+          {isAdmin && (
+            <Link
+              href={`/admin/products/${product.id}`}
+              className="mt-2 inline-flex rounded-lg bg-yellow-100 px-3 py-1.5 text-sm font-bold text-yellow-900 hover:bg-yellow-200"
+            >
+              ✎ Edit price & details (Admin)
+            </Link>
+          )}
           {product.brand && (
             <div className="text-sm text-gray-600">
               {t("product.brand")}: {product.brand}
