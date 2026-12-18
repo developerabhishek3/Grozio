@@ -1,6 +1,7 @@
 import "server-only";
 import { Prisma, type ShopType } from "@prisma/client";
 import { db } from "@/lib/db";
+import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 
 export type SearchFilters = {
   q: string;
@@ -84,6 +85,10 @@ export async function searchProducts(f: SearchFilters, limit = 60) {
       ${f.townId ? Prisma.sql`AND s."townId" = ${f.townId}` : Prisma.empty}
       ${f.shopType ? Prisma.sql`AND s.type = ${f.shopType}::"ShopType"` : Prisma.empty}
       ${f.categoryId ? Prisma.sql`AND p."categoryId" = ${f.categoryId}` : Prisma.empty}
+      AND NOT (
+        c.slug IN (${Prisma.join(PLATFORM_OWN_STOCK_CATEGORY_SLUGS.map((s) => Prisma.sql`${s}`))})
+        AND s.slug <> ${PLATFORM_SHOP_SLUG}
+      )
       AND ( ${Prisma.join(likeClauses, " OR ")} OR GREATEST(${Prisma.join(simExprs, ", ")}) > 0.25 )
     ORDER BY score DESC
     LIMIT ${limit}`;

@@ -237,6 +237,25 @@ async function main() {
   }
   console.log(`Upserted ${n} own-stock products on DwaarTak Fresh`);
 
+  // Partner kirana must not sell fruits/veg/dairy — those are DwaarTak own stock only.
+  // Do NOT include grocery-staples here (atta/rice stay with partner shops).
+  const exclusiveCatIds = ["fruits-vegetables", "dairy-bread"].map((s) => cats[s]).filter(Boolean);
+  const deactivated = await db.product.updateMany({
+    where: {
+      shopId: { not: shop.id },
+      categoryId: { in: exclusiveCatIds },
+      OR: [{ active: true }, { adminDisabled: false }],
+    },
+    data: { active: false, adminDisabled: true },
+  });
+  console.log(`Deactivated ${deactivated.count} partner product(s) in own-stock categories`);
+
+  // Drop partner shop↔category links for exclusive cats so they don't appear as sellers.
+  const unlinked = await db.shopCategory.deleteMany({
+    where: { shopId: { not: shop.id }, categoryId: { in: exclusiveCatIds } },
+  });
+  console.log(`Removed ${unlinked.count} partner shop-category link(s) for own-stock cats`);
+
   // Any shop without a vendor → DwaarTak operates it (so accept/prepare works).
   const orphaned = await db.shop.updateMany({
     where: { vendorId: null },

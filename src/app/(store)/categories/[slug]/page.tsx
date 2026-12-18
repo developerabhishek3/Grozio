@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { getShopsForLocation } from "@/server/store";
 import { dedupeProductsByName } from "@/lib/catalogue";
+import { isPlatformOwnStockCategory, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { ProductCard } from "@/components/store/cards";
 import { EmptyState, PageHeader, cn } from "@/components/ui";
 
@@ -18,15 +19,24 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   const [category, all] = await Promise.all([db.category.findUnique({ where: { slug } }), db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })]);
   if (!category) notFound();
   const shops = await getShopsForLocation();
+  const platformShop = shops.find((s) => s.slug === PLATFORM_SHOP_SLUG);
+  const ownStock = isPlatformOwnStockCategory(category.slug);
+  // Fruits/veg + dairy: only DwaarTak Fresh (platform own stock), never partner kirana.
+  const shopFilter = sp.shop
+    ? sp.shop
+    : ownStock && platformShop
+      ? platformShop.id
+      : { in: shops.map((s) => s.id) };
   const orderable = new Set(shops.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true)).map((s) => s.id));
+  const preferred = platformShop ? new Set([platformShop.id]) : undefined;
   const productsRaw = await db.product.findMany({
-    where: { categoryId: category.id, active: true, adminDisabled: false, shopId: sp.shop ? sp.shop : { in: shops.map((s) => s.id) } },
+    where: { categoryId: category.id, active: true, adminDisabled: false, shopId: shopFilter },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
     orderBy: [{ soldCount: "desc" }, { name: "asc" }],
     take: 200,
   });
   // Category browse: one card per product name (keeps cheapest / orderable shop). Shop pages keep full catalogues.
-  const products = sp.shop ? productsRaw : dedupeProductsByName(productsRaw, orderable);
+  const products = sp.shop ? productsRaw : dedupeProductsByName(productsRaw, orderable, preferred);
 
   return (
     <div className="flex gap-3">

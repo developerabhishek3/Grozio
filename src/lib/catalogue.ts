@@ -1,3 +1,5 @@
+import { PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
+
 /** Normalize product titles so cross-shop near-duplicates collapse on browse. */
 export function normalizeProductNameKey(name: string): string {
   let s = name.trim().toLowerCase();
@@ -24,6 +26,7 @@ type DedupeProduct = {
   shopId: string;
   soldCount?: number | null;
   variants: { pricePaise: number }[];
+  shop?: { slug?: string | null } | null;
 };
 
 function specificity(name: string): number {
@@ -31,10 +34,19 @@ function specificity(name: string): number {
   return name.replace(/\([^)]*\)/g, "").trim().length;
 }
 
-function scoreBetter(a: DedupeProduct, b: DedupeProduct, orderableShopIds?: Set<string>): boolean {
+function isPlatformShop(p: DedupeProduct, preferredShopIds?: Set<string>): boolean {
+  if (preferredShopIds?.has(p.shopId)) return true;
+  return p.shop?.slug === PLATFORM_SHOP_SLUG;
+}
+
+function scoreBetter(a: DedupeProduct, b: DedupeProduct, orderableShopIds?: Set<string>, preferredShopIds?: Set<string>): boolean {
   const aOrderable = orderableShopIds?.has(a.shopId) ?? true;
   const bOrderable = orderableShopIds?.has(b.shopId) ?? true;
   if (aOrderable !== bOrderable) return aOrderable;
+  // Own-stock (DwaarTak Fresh) always wins ties for milk / veg / fruit duplicates.
+  const aPlat = isPlatformShop(a, preferredShopIds);
+  const bPlat = isPlatformShop(b, preferredShopIds);
+  if (aPlat !== bPlat) return aPlat;
   // Prefer "Tata Tea Gold 250 g" over bare "Tea" when they collapse to the same key.
   const aSpec = specificity(a.name);
   const bSpec = specificity(b.name);
@@ -53,13 +65,14 @@ function scoreBetter(a: DedupeProduct, b: DedupeProduct, orderableShopIds?: Set<
 export function dedupeProductsByName<T extends DedupeProduct>(
   products: T[],
   orderableShopIds?: Set<string>,
+  preferredShopIds?: Set<string>,
 ): T[] {
   const best = new Map<string, T>();
   for (const p of products) {
     const key = normalizeProductNameKey(p.name);
     if (!key) continue;
     const prev = best.get(key);
-    if (!prev || scoreBetter(p, prev, orderableShopIds)) best.set(key, p);
+    if (!prev || scoreBetter(p, prev, orderableShopIds, preferredShopIds)) best.set(key, p);
   }
   const keep = new Set(best.values());
   return products.filter((p) => keep.has(p));
@@ -149,9 +162,10 @@ export function pickEverydayStaples<T extends DedupeProduct>(
   limit: number,
   orderableShopIds?: Set<string>,
   excludeIds?: Set<string>,
+  preferredShopIds?: Set<string>,
 ): T[] {
   const pool = excludeIds?.size ? products.filter((p) => !p.id || !excludeIds.has(p.id)) : products;
-  const unique = dedupeProductsByName(pool, orderableShopIds);
+  const unique = dedupeProductsByName(pool, orderableShopIds, preferredShopIds);
   return [...unique]
     .sort((a, b) => {
       const score = everydayStapleScore(b.name) - everydayStapleScore(a.name);

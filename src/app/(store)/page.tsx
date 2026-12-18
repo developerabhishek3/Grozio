@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation, getStoreLocation } from "@/server/store";
 import { pickEverydayStaples } from "@/lib/catalogue";
+import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { ProductCard, ShopCard } from "@/components/store/cards";
 import { EmptyState } from "@/components/ui";
 
@@ -31,6 +32,14 @@ export default async function HomePage() {
   const groceryShops = byClosest(shops.filter((s) => !FOOD_TYPES.includes(s.type))).slice(0, 6);
   const now = new Date();
 
+  const platformShop = live.find((s) => s.slug === PLATFORM_SHOP_SLUG);
+  const ownStockCatIds = (
+    await db.category.findMany({
+      where: { slug: { in: [...PLATFORM_OWN_STOCK_CATEGORY_SLUGS] } },
+      select: { id: true },
+    })
+  ).map((c) => c.id);
+  // Partner kirana must not surface milk/veg/fruit on home rails — only DwaarTak Fresh.
   const stapleWhere = {
     shopId: { in: liveIds },
     active: true,
@@ -39,6 +48,11 @@ export default async function HomePage() {
     imageUrl: { not: null },
     shop: { type: { notIn: FOOD_TYPES } },
     variants: { some: { active: true, stock: { gt: 0 } } },
+    ...(ownStockCatIds.length && platformShop
+      ? {
+          OR: [{ categoryId: { notIn: ownStockCatIds } }, { shopId: platformShop.id }],
+        }
+      : {}),
   } as const;
 
   const [categories, bannersRaw, staplePool, coupons, recent] = await Promise.all([
@@ -70,12 +84,14 @@ export default async function HomePage() {
       })
     : [];
   const orderableIds = new Set(liveIds);
-  const popularUnique = pickEverydayStaples(staplePool, 12, orderableIds);
+  const preferred = platformShop ? new Set([platformShop.id]) : undefined;
+  const popularUnique = pickEverydayStaples(staplePool, 12, orderableIds, undefined, preferred);
   const recommendedUnique = pickEverydayStaples(
     staplePool,
     6,
     orderableIds,
     new Set(popularUnique.map((p) => p.id)),
+    preferred,
   );
   // Home already has Food Corner tiles — hide duplicate /food promo banners.
   const banners = bannersRaw.filter((b) => b.link !== "/food" && !/food corner|खाना कॉर्नर/i.test(`${b.title} ${b.titleHi ?? ""}`));
