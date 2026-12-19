@@ -11,6 +11,7 @@ import { LiveTrackingMap } from "@/components/live-tracking-map";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, Field, Input, Select } from "@/components/ui";
 import { completeDeliveryAction, respondOffer, riderStep } from "@/app/actions/delivery";
+import { ProofPhotoInput } from "@/components/proof-photo-input";
 
 /** `id` is the order id (notification links point here). */
 export default async function AssignmentPage({ params }: { params: Promise<{ id: string }> }) {
@@ -54,7 +55,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
       )}
       {["CANCELLED", "DECLINED"].includes(a.status) && <Alert tone="red">{pick(lang, "This delivery is no longer assigned to you.", "यह डिलीवरी अब आपको असाइन नहीं है।")}</Alert>}
 
-      {!["CANCELLED", "DECLINED", "FAILED"].includes(a.status) && (
+      {!["CANCELLED", "DECLINED", "FAILED", "COMPLETED"].includes(a.status) && (
         <LiveTrackingMap
           orderId={o.id}
           height={380}
@@ -153,12 +154,14 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
               </label>
             )}
             <Field label={t("rider.proofPhoto")}>
-              <Input type="file" name="proof" accept="image/*" capture="environment" />
+              <ProofPhotoInput />
             </Field>
             {o.otpAttempts > 0 && <p className="text-xs text-red-600">⚠️ {o.otpAttempts}/5</p>}
           </ActionForm>
         </Card>
       )}
+
+      {a.status === "COMPLETED" && <Alert tone="green">✅ {t("status.DELIVERED")}</Alert>}
 
       {accepted && (o.status === "PICKED_UP" || o.status === "OUT_FOR_DELIVERY") && (
         <details className="rounded-xl border bg-white p-4">

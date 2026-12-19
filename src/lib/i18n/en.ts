@@ -56,6 +56,9 @@ export const en = {
   "common.inactive": "Inactive",
   "common.hide": "Hide",
   "common.show": "Show",
+  "common.installApp": "Install DwaarTak",
+  "common.installHint": "Add to home screen for faster orders and delivery updates.",
+  "common.install": "Install",
 
   // nav
   "nav.categories": "Categories",

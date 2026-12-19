@@ -139,9 +139,18 @@ export async function completeDeliveryAction(_: ActionResult, fd: FormData): Pro
     const otp = (fdString(fd, "otp") ?? "").replace(/\D/g, "");
     if (!/^\d{4,6}$/.test(otp)) throw new OrderError("otp_invalid");
     const photo = fdFile(fd, "proof");
-    const proofKey = photo ? (await saveUpload(photo, "priv")).key : null;
+    let proofKey: string | null = null;
+    if (photo) {
+      try {
+        proofKey = (await saveUpload(photo, "priv")).key;
+      } catch (e) {
+        // Delivery OTP is the source of truth — never block completion on a camera photo.
+        console.error("[delivery] proof photo skipped", e);
+      }
+    }
     await completeDelivery(orderId, user.id, otp, fd.get("codCollected") === "on", proofKey);
     revalidatePath("/delivery");
+    revalidatePath(`/delivery/assignments/${orderId}`);
     return { ok: true, message: "✅", redirect: "/delivery?done=1" };
   });
 }

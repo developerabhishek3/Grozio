@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { InstallAppBanner } from "@/components/install-app";
 import { Providers } from "@/components/providers";
 import { ServiceWorker } from "@/components/service-worker";
 import { getLang } from "@/lib/i18n/server";
@@ -14,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
     applicationName: s.brand.name,
     metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
     appleWebApp: { capable: true, title: s.brand.name, statusBarStyle: "default" },
-    icons: { icon: "/icons/icon.svg", apple: "/icons/icon.svg" },
+    icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/icon.svg" }], apple: "/icons/apple-touch-icon.png" },
+    manifest: "/manifest.webmanifest",
   };
 }
 
@@ -31,6 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-full antialiased">
         <Providers lang={lang} loggedIn={Boolean(user)}>
           {children}
+          <InstallAppBanner />
         </Providers>
         <ServiceWorker />
       </body>

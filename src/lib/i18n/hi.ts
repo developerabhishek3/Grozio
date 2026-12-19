@@ -57,6 +57,9 @@ export const hi: Dict = {
   "common.inactive": "निष्क्रिय",
   "common.hide": "छिपाएँ",
   "common.show": "दिखाएँ",
+  "common.installApp": "द्वार तक इंस्टॉल करें",
+  "common.installHint": "तेज़ ऑर्डर और डिलीवरी अपडेट के लिए होम स्क्रीन पर जोड़ें।",
+  "common.install": "इंस्टॉल",
 
   "nav.categories": "श्रेणियाँ",
   "nav.offers": "ऑफ़र",

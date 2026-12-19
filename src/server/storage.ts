@@ -6,7 +6,8 @@ import path from "node:path";
 // Local-disk storage driver. For production, point STORAGE_DIR at a persistent volume
 // or replace these two functions with an S3-compatible client (Supabase Storage, R2, S3).
 const ROOT = process.env.STORAGE_DIR ?? path.join(process.cwd(), "storage");
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 12 * 1024 * 1024;
+const TARGET_BYTES = 900 * 1024;
 
 const SIGNATURES: { mime: string; ext: string; test: (b: Buffer) => boolean }[] = [
   { mime: "image/jpeg", ext: "jpg", test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
@@ -17,13 +18,37 @@ const SIGNATURES: { mime: string; ext: string; test: (b: Buffer) => boolean }[] 
 
 export class UploadError extends Error {}
 
+async function compressImage(buf: Buffer): Promise<{ buf: Buffer; mime: string; ext: string } | null> {
+  try {
+    const sharp = (await import("sharp")).default;
+    let quality = 82;
+    let out = Buffer.from(await sharp(buf, { failOn: "none" }).rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).jpeg({ quality, mozjpeg: true }).toBuffer());
+    while (out.length > TARGET_BYTES && quality > 50) {
+      quality -= 10;
+      out = Buffer.from(await sharp(buf, { failOn: "none" }).rotate().resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true }).jpeg({ quality, mozjpeg: true }).toBuffer());
+    }
+    return { buf: out, mime: "image/jpeg", ext: "jpg" };
+  } catch (e) {
+    console.error("[upload] compress failed", e);
+    return null;
+  }
+}
+
 /** Validates by magic bytes (not the client-supplied type) and stores under pub/ or priv/. */
 export async function saveUpload(file: File, visibility: "pub" | "priv", allowPdf = false): Promise<{ key: string; mime: string }> {
   if (file.size === 0) throw new UploadError("Empty file");
-  if (file.size > MAX_BYTES) throw new UploadError("File larger than 5 MB");
-  const buf = Buffer.from(await file.arrayBuffer());
-  const sig = SIGNATURES.find((s) => s.test(buf));
-  if (!sig || (sig.mime === "application/pdf" && !allowPdf)) throw new UploadError("Unsupported file type");
+  if (file.size > MAX_BYTES) throw new UploadError("File larger than 12 MB");
+  let buf: Buffer = Buffer.from(await file.arrayBuffer());
+  let sig = SIGNATURES.find((s) => s.test(buf));
+  // Phone cameras often send HEIC / huge JPEGs — convert so proof photos always store.
+  if (!sig || (sig.mime.startsWith("image/") && buf.length > TARGET_BYTES)) {
+    const compressed = await compressImage(buf);
+    if (compressed) {
+      buf = compressed.buf;
+      sig = { mime: compressed.mime, ext: compressed.ext, test: () => true };
+    }
+  }
+  if (!sig || (sig.mime === "application/pdf" && !allowPdf)) throw new UploadError("Unsupported file type. Use JPG, PNG or WebP.");
   const key = `${visibility}/${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${sig.ext}`;
   const full = path.join(/* turbopackIgnore: true */ ROOT, key);
   await mkdir(path.dirname(full), { recursive: true });
