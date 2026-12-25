@@ -57,6 +57,7 @@ export default async function FoodCornerPage({
           shopId: { in: liveIds },
           active: true,
           adminDisabled: false,
+          category: { active: true },
           variants: { some: { active: true, stock: { gt: 0 } } },
         },
         include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true, category: true },

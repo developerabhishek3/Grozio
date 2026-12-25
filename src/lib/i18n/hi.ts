@@ -89,7 +89,7 @@ export const hi: Dict = {
   "food.homeTile": "खाना कॉर्नर",
   "food.homeTileHint": "रेस्टोरेंट, मिठाई और बेकरी",
   "food.groceryTile": "किराना और दुकानें",
-  "food.groceryTileHint": "किराना, सब्ज़ी, दवा",
+  "food.groceryTileHint": "किराना, सब्ज़ी, राशन",
 
   "loc.deliverTo": "डिलीवरी यहाँ",
   "loc.select": "लोकेशन चुनें",

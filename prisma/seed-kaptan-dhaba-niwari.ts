@@ -71,10 +71,10 @@ const MENU: Item[] = [
   { name: "Butter Chicken (Dhaba)", nameHi: "बटर चिकन", cat: "restaurant", tags: ["chicken"], tax: 500, veg: false, image: "butter-chicken", variants: [["Half", "plate", 18000, null, 30], ["Full", "plate", 32000, null, 20]] },
 
   // Drinks
-  { name: "Dhaba Masala Chai", nameHi: "मसाला चाय", cat: "beverages", tags: ["chai", "tea"], tax: 500, veg: true, image: "dhaba-chai", variants: [["1 cup", "cup", 1500, null, 120]] },
-  { name: "Sweet Lassi (Dhaba)", nameHi: "मीठी लस्सी", cat: "beverages", tags: ["lassi"], tax: 500, veg: true, image: "chaas", variants: [["1 glass", "glass", 3000, null, 50]] },
-  { name: "Nimbu Pani (Dhaba)", nameHi: "नींबू पानी", cat: "beverages", tags: ["nimbu"], tax: 500, veg: true, image: "nimbu-pani", variants: [["1 glass", "glass", 2000, null, 60]] },
-  { name: "Cold Drink (Dhaba)", nameHi: "कोल्ड ड्रिंक", cat: "beverages", tags: ["soda"], tax: 2800, veg: true, image: "thums-up", variants: [["750 ml", "ml", 4000, null, 40]] },
+  { name: "Dhaba Masala Chai", nameHi: "मसाला चाय", cat: "restaurant", tags: ["chai", "tea"], tax: 500, veg: true, image: "dhaba-chai", variants: [["1 cup", "cup", 1500, null, 120]] },
+  { name: "Sweet Lassi (Dhaba)", nameHi: "मीठी लस्सी", cat: "restaurant", tags: ["lassi"], tax: 500, veg: true, image: "chaas", variants: [["1 glass", "glass", 3000, null, 50]] },
+  { name: "Nimbu Pani (Dhaba)", nameHi: "नींबू पानी", cat: "restaurant", tags: ["nimbu"], tax: 500, veg: true, image: "nimbu-pani", variants: [["1 glass", "glass", 2000, null, 60]] },
+  { name: "Cold Drink (Dhaba)", nameHi: "कोल्ड ड्रिंक", cat: "restaurant", tags: ["soda"], tax: 2800, veg: true, image: "thums-up", variants: [["750 ml", "ml", 4000, null, 40]] },
 ];
 
 function imageUrl(stem: string) {
@@ -169,7 +169,7 @@ async function main() {
     update: { ownerName: "Kaptan Dhaba" },
   });
 
-  const categories = ["restaurant", "beverages"];
+  const categories = ["restaurant"];
   const existing = await db.shop.findUnique({ where: { slug: SLUG } });
   const shopData = {
     slug: SLUG,
@@ -243,6 +243,9 @@ async function main() {
     console.warn("Shared images still present:");
     for (const [img, names] of shared) console.warn(`  ${img}: ${names.join(", ")}`);
   }
+
+  const { retireRemovedCategories } = await import("./retire-removed-categories");
+  await retireRemovedCategories(db);
 
   console.log(`Kaptan Dhaba ready — ${n} dishes. Vendor phone: 7000063622`);
   console.log("Shop page: /shops/kaptan-dhaba · Food Corner: /food");

@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ shop?: string }> }) {
   const [{ slug }, sp, { t, lang }] = await Promise.all([params, searchParams, getT()]);
   const [category, all] = await Promise.all([db.category.findUnique({ where: { slug } }), db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })]);
-  if (!category) notFound();
+  if (!category || !category.active) notFound();
   const shops = await getShopsForLocation();
   const platformShop = shops.find((s) => s.slug === PLATFORM_SHOP_SLUG);
   const ownStock = isPlatformOwnStockCategory(category.slug);

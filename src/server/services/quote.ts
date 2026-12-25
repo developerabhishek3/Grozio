@@ -69,14 +69,14 @@ export async function buildQuote(args: {
   }
   const variants = await db.productVariant.findMany({
     where: { id: { in: [...merged.keys()] } },
-    include: { product: true },
+    include: { product: { include: { category: true } } },
   });
 
   const lines: QuoteLine[] = [];
   for (const v of variants) {
     if (v.product.shopId !== shop.id) continue; // one shop per checkout
     const requestedQty = merged.get(v.id)!;
-    const available = v.active && v.product.active && !v.product.adminDisabled;
+    const available = v.active && v.product.active && !v.product.adminDisabled && v.product.category.active;
     let issue: QuoteLine["issue"] = null;
     let qty = requestedQty;
     if (v.product.requiresPrescription) {

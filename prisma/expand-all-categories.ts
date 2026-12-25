@@ -425,6 +425,8 @@ async function main() {
   for (const c of counts) {
     console.log(`  ${String(c._count.products).padStart(3)}  ${c.slug}`);
   }
+  const { retireRemovedCategories } = await import("./retire-removed-categories");
+  await retireRemovedCategories(db);
 }
 
 main()

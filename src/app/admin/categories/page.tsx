@@ -29,7 +29,7 @@ export default async function AdminCategories() {
   const cats = await db.category.findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: true } } } });
   return (
     <div className="space-y-3">
-      <PageHeader title="Categories" subtitle="Restricted categories (e.g. OTC pharmacy) can only be listed by verified pharmacies." />
+      <PageHeader title="Categories" subtitle="Inactive categories stay hidden from the store. Restricted categories can only be listed by verified pharmacies." />
       <Card className="space-y-2 p-4">
         {cats.map((c) => (
           <Row key={c.id} c={c} count={c._count.products} />

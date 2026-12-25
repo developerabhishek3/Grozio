@@ -42,6 +42,7 @@ export default async function ShopPage({
         shopId: shop.id,
         active: true,
         adminDisabled: false,
+        category: { active: true },
         ...(sp.cat ? { categoryId: sp.cat } : {}),
         ...(sp.q
           ? {

@@ -44,6 +44,7 @@ export default async function HomePage() {
     shopId: { in: liveIds },
     active: true,
     adminDisabled: false,
+    category: { active: true },
     requiresPrescription: false,
     imageUrl: { not: null },
     shop: { type: { notIn: FOOD_TYPES } },
@@ -79,7 +80,7 @@ export default async function HomePage() {
   const catIcon = Object.fromEntries(categories.map((c) => [c.id, c.icon]));
   const orderAgain = recent.length
     ? await db.product.findMany({
-        where: { id: { in: recent.map((r) => r.productId) }, active: true, adminDisabled: false },
+        where: { id: { in: recent.map((r) => r.productId) }, active: true, adminDisabled: false, category: { active: true } },
         include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
       })
     : [];

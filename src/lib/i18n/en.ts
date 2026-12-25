@@ -89,7 +89,7 @@ export const en = {
   "food.homeTile": "Food Corner",
   "food.homeTileHint": "Restaurants, sweets & bakery",
   "food.groceryTile": "Kirana & shops",
-  "food.groceryTileHint": "Grocery, veggies, pharmacy",
+  "food.groceryTileHint": "Grocery, veggies, staples",
 
   // location
   "loc.deliverTo": "Deliver to",

@@ -81,7 +81,7 @@ export async function searchProducts(f: SearchFilters, limit = 60) {
     FROM products p
     JOIN categories c ON c.id = p."categoryId"
     JOIN shops s ON s.id = p."shopId"
-    WHERE p.active AND NOT p."adminDisabled" AND s.status = 'ACTIVE'
+    WHERE p.active AND NOT p."adminDisabled" AND s.status = 'ACTIVE' AND c.active
       ${f.townId ? Prisma.sql`AND s."townId" = ${f.townId}` : Prisma.empty}
       ${f.shopType ? Prisma.sql`AND s.type = ${f.shopType}::"ShopType"` : Prisma.empty}
       ${f.categoryId ? Prisma.sql`AND p."categoryId" = ${f.categoryId}` : Prisma.empty}
@@ -131,6 +131,11 @@ export async function searchShops(q: string, townId?: string) {
     SELECT s.id, GREATEST(similarity(s.name, ${terms[0]}), similarity(coalesce(s."nameHi", ''), ${terms[0]})) AS score
     FROM shops s
     WHERE s.status = 'ACTIVE' ${townId ? Prisma.sql`AND s."townId" = ${townId}` : Prisma.empty}
+      AND EXISTS (
+        SELECT 1 FROM products p
+        JOIN categories c ON c.id = p."categoryId"
+        WHERE p."shopId" = s.id AND p.active AND NOT p."adminDisabled" AND c.active
+      )
       AND (s.name ILIKE ${"%" + terms[0] + "%"} OR s."nameHi" ILIKE ${"%" + terms[0] + "%"} OR similarity(s.name, ${terms[0]}) > 0.25)
     ORDER BY score DESC LIMIT 10`;
   return db.shop.findMany({ where: { id: { in: rows.map((r) => r.id) } } });

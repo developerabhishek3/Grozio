@@ -570,10 +570,10 @@ async function main() {
 
   // Keep shop↔category links in sync with the demo catalogue.
   const shopCats: Record<string, string[]> = {
-    "laxmi-supermart": ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "beverages", "household", "personal-care", "fruits-vegetables", "bakery"],
-    "ramraja-super-mart": ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "beverages", "household", "fruits-vegetables", "bakery"],
-    "rimjhim-general-store": ["snacks", "personal-care", "household", "stationery"],
-    "modi-medical-store": ["pharmacy-otc", "personal-care"],
+    "laxmi-supermart": ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "fruits-vegetables", "bakery"],
+    "ramraja-super-mart": ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "fruits-vegetables", "bakery"],
+    "rimjhim-general-store": ["snacks"],
+    "modi-medical-store": [],
     "kaptan-mishthan-bhandar": ["sweets", "restaurant", "snacks"],
   };
   for (const shop of shops) {
@@ -586,6 +586,9 @@ async function main() {
       });
     }
   }
+
+  const { retireRemovedCategories } = await import("./retire-removed-categories");
+  await retireRemovedCategories(db);
 
   console.log(`Demo catalogue ready (${productCount} product definitions). Test logins (OTP shown on screen in dev):`);
   console.log("  Customer 9000000021 | Riders 9000000011, 9000000012 | Vendors 9000000001…05 | Admin: ADMIN_PHONES");

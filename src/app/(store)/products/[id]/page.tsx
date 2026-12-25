@@ -21,7 +21,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     where: { id },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true, category: true },
   });
-  if (!product || !product.active || product.adminDisabled || product.shop.status !== "ACTIVE") notFound();
+  if (!product || !product.active || product.adminDisabled || !product.category.active || product.shop.status !== "ACTIVE") notFound();
   const shops = await getShopsForLocation();
   const sv = shops.find((s) => s.id === product.shopId);
   const orderable = Boolean(sv?.gate.orderable && (sv.delivery?.serviceable ?? true)) && !product.requiresPrescription;

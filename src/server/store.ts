@@ -24,7 +24,14 @@ export type ShopView = Shop & { gate: ShopGate; delivery: DeliveryQuote | null }
 export const getShopsForLocation = cache(async (): Promise<ShopView[]> => {
   const [settings, loc, zones, town] = await Promise.all([getSettings(), getStoreLocation(), getActiveZones(), getDefaultTown()]);
   if (!town) return [];
-  const shops = await db.shop.findMany({ where: { status: "ACTIVE", townId: town.id }, orderBy: [{ featured: "desc" }, { ratingAvg: "desc" }] });
+  const shops = await db.shop.findMany({
+    where: {
+      status: "ACTIVE",
+      townId: town.id,
+      products: { some: { active: true, adminDisabled: false, category: { active: true } } },
+    },
+    orderBy: [{ featured: "desc" }, { ratingAvg: "desc" }],
+  });
   return shops
     .map((s) => ({ ...s, gate: shopGate(s, settings), delivery: loc ? quoteDelivery(settings, s, loc, zones, s.minOrderPaise) : null }))
     .sort((a, b) => Number(b.gate.orderable) - Number(a.gate.orderable) || Number(b.delivery?.serviceable ?? 0) - Number(a.delivery?.serviceable ?? 0));

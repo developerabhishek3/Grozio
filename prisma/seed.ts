@@ -25,15 +25,15 @@ export const CATEGORIES = [
   { slug: "oil-masala", name: "Oil, Ghee & Masala", nameHi: "तेल, घी और मसाले", icon: "🫙", sortOrder: 2 },
   { slug: "dairy-bread", name: "Dairy & Bread", nameHi: "दूध, दही और ब्रेड", icon: "🥛", sortOrder: 3 },
   { slug: "snacks", name: "Snacks & Namkeen", nameHi: "स्नैक्स और नमकीन", icon: "🍿", sortOrder: 4 },
-  { slug: "beverages", name: "Tea, Coffee & Drinks", nameHi: "चाय, कॉफ़ी और पेय", icon: "🥤", sortOrder: 5 },
+  { slug: "beverages", name: "Tea, Coffee & Drinks", nameHi: "चाय, कॉफ़ी और पेय", icon: "🥤", sortOrder: 5, active: false },
   { slug: "sweets", name: "Sweets & Mithai", nameHi: "मिठाई", icon: "🍬", sortOrder: 6 },
   { slug: "restaurant", name: "Hot Snacks & Food", nameHi: "गरम नाश्ता और खाना", icon: "🥟", sortOrder: 7 },
-  { slug: "personal-care", name: "Personal Care", nameHi: "पर्सनल केयर", icon: "🧴", sortOrder: 8 },
-  { slug: "household", name: "Cleaning & Household", nameHi: "सफ़ाई और घरेलू", icon: "🧹", sortOrder: 9 },
+  { slug: "personal-care", name: "Personal Care", nameHi: "पर्सनल केयर", icon: "🧴", sortOrder: 8, active: false },
+  { slug: "household", name: "Cleaning & Household", nameHi: "सफ़ाई और घरेलू", icon: "🧹", sortOrder: 9, active: false },
   { slug: "fruits-vegetables", name: "Fruits & Vegetables", nameHi: "फल और सब्ज़ियाँ", icon: "🥦", sortOrder: 10 },
-  { slug: "stationery", name: "Stationery", nameHi: "स्टेशनरी", icon: "✏️", sortOrder: 11 },
+  { slug: "stationery", name: "Stationery", nameHi: "स्टेशनरी", icon: "✏️", sortOrder: 11, active: false },
   { slug: "bakery", name: "Bakery", nameHi: "बेकरी", icon: "🍞", sortOrder: 12 },
-  { slug: "pharmacy-otc", name: "Health & Wellness (OTC)", nameHi: "स्वास्थ्य (बिना पर्चे)", icon: "💊", sortOrder: 13, restricted: true },
+  { slug: "pharmacy-otc", name: "Health & Wellness (OTC)", nameHi: "स्वास्थ्य (बिना पर्चे)", icon: "💊", sortOrder: 13, restricted: true, active: false },
 ];
 
 const SHOP_PHOTOS: Record<string, string> = {
@@ -76,7 +76,7 @@ const LEADS: {
     phone: "918120662855",
     zone: "Tigela",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "beverages", "household", "personal-care", "fruits-vegetables", "bakery"],
+    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "fruits-vegetables", "bakery"],
   },
   {
     slug: "ramraja-super-mart",
@@ -90,7 +90,7 @@ const LEADS: {
     phone: "918109987708",
     zone: "Civil Line",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "beverages", "household", "fruits-vegetables", "bakery"],
+    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "fruits-vegetables", "bakery"],
   },
   {
     slug: "rimjhim-general-store",
@@ -103,7 +103,7 @@ const LEADS: {
     phone: "919893065145",
     zone: "Niwari Road",
     commissionBps: 800,
-    categories: ["snacks", "personal-care", "household", "stationery", "bakery"],
+    categories: ["snacks", "bakery"],
   },
   {
     slug: "modi-medical-store",
@@ -116,7 +116,7 @@ const LEADS: {
     phone: "916267289132",
     zone: "Kena",
     commissionBps: 600,
-    categories: ["pharmacy-otc", "personal-care"],
+    categories: [],
   },
   {
     slug: "kaptan-mishthan-bhandar",
@@ -145,7 +145,7 @@ const LEADS: {
     lng: 78.8037,
     zone: "Siddha Toriya",
     commissionBps: 1000,
-    categories: ["sweets", "snacks", "bakery", "dairy-bread", "beverages"],
+    categories: ["sweets", "snacks", "bakery", "dairy-bread", "restaurant"],
   },
   {
     // Public listing: Kaptan Dhaba, Niwari Bhata on Jhansi–Khajuraho highway.
@@ -161,7 +161,7 @@ const LEADS: {
     phone: "917000063622",
     zone: "Niwari Bhata",
     commissionBps: 1000,
-    categories: ["restaurant", "beverages"],
+    categories: ["restaurant"],
   },
   {
     // Town mithai / snack shop listed near Niwari market (Shop No. 02, Rajani Kirana ke paas).
@@ -191,7 +191,7 @@ const LEADS: {
     phone: "919752427268",
     zone: "Kena",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "beverages", "household", "personal-care"],
+    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks"],
   },
   {
     // Kirana / general store listing in Tigela area · phone +91 78694 48243.
@@ -206,7 +206,7 @@ const LEADS: {
     phone: "917869448243",
     zone: "Tigela",
     commissionBps: 800,
-    categories: ["grocery-staples", "oil-masala", "snacks", "beverages", "household", "personal-care"],
+    categories: ["grocery-staples", "oil-masala", "snacks"],
   },
 ];
 
@@ -269,7 +269,11 @@ async function main() {
 
   const catIds: Record<string, string> = {};
   for (const c of CATEGORIES) {
-    const cat = await db.category.upsert({ where: { slug: c.slug }, create: c, update: {} });
+    const cat = await db.category.upsert({
+      where: { slug: c.slug },
+      create: c,
+      update: { name: c.name, nameHi: c.nameHi, icon: c.icon, sortOrder: c.sortOrder, restricted: "restricted" in c ? Boolean(c.restricted) : false, active: "active" in c ? Boolean(c.active) : true },
+    });
     catIds[c.slug] = cat.id;
   }
 
@@ -315,6 +319,9 @@ async function main() {
       update: { role: "ADMIN" },
     });
   }
+
+  const { retireRemovedCategories } = await import("./retire-removed-categories");
+  await retireRemovedCategories(db);
 
   console.log(`Seeded: town ${town.name}, ${ZONES.length} zones (inactive), ${CATEGORIES.length} categories, ${LEADS.length} shop leads, ${adminPhones.length} admin(s).`);
 }

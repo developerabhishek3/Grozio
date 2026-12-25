@@ -21,6 +21,7 @@
     "db:seed-kaptan-dhaba": "tsx prisma/seed-kaptan-dhaba-niwari.ts",
     "db:seed-famous": "tsx prisma/seed-famous-niwari.ts",
     "db:expand-catalogue": "tsx prisma/expand-all-categories.ts",
+    "db:retire-categories": "tsx prisma/retire-removed-categories.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "worker": "tsx scripts/cron-worker.ts",

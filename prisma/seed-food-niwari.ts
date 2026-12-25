@@ -48,7 +48,7 @@ const KITCHENS: Kitchen[] = [
     lat: 25.3518,
     lng: 78.802,
     zone: "Civil Line",
-    categories: ["restaurant", "beverages", "snacks"],
+    categories: ["restaurant", "snacks"],
     menu: [
       { name: "Veg Thali", nameHi: "वेज थाली", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 12000, 14000, 40]] },
       { name: "Dal Tadka + Rice", nameHi: "दाल तड़का राइस", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 9000, null, 40]] },
@@ -60,8 +60,8 @@ const KITCHENS: Kitchen[] = [
       { name: "Veg Fried Rice", nameHi: "वेज फ्राइड राइस", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 10000, null, 35]] },
       { name: "Veg Chowmein", nameHi: "वेज चाउमीन", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 9000, 10000, 35]] },
       { name: "Chilli Paneer", nameHi: "चिली पनीर", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 15000, null, 25]] },
-      { name: "Cold Coffee", nameHi: "कोल्ड कॉफ़ी", cat: "beverages", veg: true, tax: 1800, variants: [["1 glass", "glass", 6000, null, 40]] },
-      { name: "Masala Chai", nameHi: "मसाला चाय", cat: "beverages", veg: true, tax: 500, variants: [["1 cup", "cup", 1500, null, 80]] },
+      { name: "Cold Coffee", nameHi: "कोल्ड कॉफ़ी", cat: "restaurant", veg: true, tax: 1800, variants: [["1 glass", "glass", 6000, null, 40]] },
+      { name: "Masala Chai", nameHi: "मसाला चाय", cat: "restaurant", veg: true, tax: 500, variants: [["1 cup", "cup", 1500, null, 80]] },
     ],
   },
   {
@@ -75,7 +75,7 @@ const KITCHENS: Kitchen[] = [
     lng: 78.7985,
     phone: "919616392316",
     zone: "Niwari Road",
-    categories: ["restaurant", "snacks", "beverages"],
+    categories: ["restaurant", "snacks"],
     menu: [
       { name: "Aloo Tikki Chaat", nameHi: "आलू टिक्की चाट", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 4000, null, 60]] },
       { name: "Bhalla Papdi", nameHi: "भल्ला पापड़ी", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 5000, null, 50]] },
@@ -85,8 +85,8 @@ const KITCHENS: Kitchen[] = [
       { name: "Dahi Bhalle", nameHi: "दही भल्ले", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 5000, null, 40]] },
       { name: "Samosa Chaat", nameHi: "समोसा चाट", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 4500, null, 50]] },
       { name: "Fruit Cream", nameHi: "फ्रूट क्रीम", cat: "restaurant", veg: true, tax: 500, variants: [["1 cup", "cup", 5000, null, 30]] },
-      { name: "Lassi Sweet", nameHi: "मीठी लस्सी", cat: "beverages", veg: true, tax: 500, variants: [["1 glass", "glass", 4000, null, 40]] },
-      { name: "Nimbu Pani", nameHi: "नींबू पानी", cat: "beverages", veg: true, tax: 500, variants: [["1 glass", "glass", 2000, null, 60]] },
+      { name: "Lassi Sweet", nameHi: "मीठी लस्सी", cat: "restaurant", veg: true, tax: 500, variants: [["1 glass", "glass", 4000, null, 40]] },
+      { name: "Nimbu Pani", nameHi: "नींबू पानी", cat: "restaurant", veg: true, tax: 500, variants: [["1 glass", "glass", 2000, null, 60]] },
     ],
   },
   {
@@ -99,7 +99,7 @@ const KITCHENS: Kitchen[] = [
     lat: 25.3525,
     lng: 78.804,
     zone: "Civil Line",
-    categories: ["restaurant", "snacks", "beverages"],
+    categories: ["restaurant", "snacks"],
     menu: [
       { name: "Veg Burger", nameHi: "वेज बर्गर", cat: "restaurant", veg: true, tax: 500, variants: [["1 pc", "pc", 5000, 6000, 50]] },
       { name: "Cheese Burger", nameHi: "चीज़ बर्गर", cat: "restaurant", veg: true, tax: 500, variants: [["1 pc", "pc", 7000, null, 40]] },
@@ -110,7 +110,7 @@ const KITCHENS: Kitchen[] = [
       { name: "Cheese Maggi", nameHi: "चीज़ मैगी", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 5500, null, 40]] },
       { name: "Paneer Roll", nameHi: "पनीर रोल", cat: "restaurant", veg: true, tax: 500, variants: [["1 pc", "pc", 7000, null, 40]] },
       { name: "Veg Momos (Steam)", nameHi: "वेज मोमोज़", cat: "restaurant", veg: true, tax: 500, variants: [["8 pcs", "pcs", 8000, null, 40]] },
-      { name: "Cold Drink", nameHi: "कोल्ड ड्रिंक", cat: "beverages", veg: true, tax: 2800, variants: [["750 ml", "ml", 4000, null, 60]] },
+      { name: "Cold Drink", nameHi: "कोल्ड ड्रिंक", cat: "restaurant", veg: true, tax: 2800, variants: [["750 ml", "ml", 4000, null, 60]] },
     ],
   },
   {
@@ -123,7 +123,7 @@ const KITCHENS: Kitchen[] = [
     lat: 25.356,
     lng: 78.793,
     zone: "Tigela",
-    categories: ["restaurant", "beverages"],
+    categories: ["restaurant"],
     menu: [
       { name: "Chicken Biryani", nameHi: "चिकन बिरयानी", cat: "restaurant", veg: false, tax: 500, variants: [["Full", "plate", 18000, 20000, 30]] },
       { name: "Veg Biryani", nameHi: "वेज बिरयानी", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 12000, null, 35]] },
@@ -145,7 +145,7 @@ const KITCHENS: Kitchen[] = [
     lat: 25.3502,
     lng: 78.7995,
     zone: "Niwari Road",
-    categories: ["restaurant", "beverages"],
+    categories: ["restaurant"],
     menu: [
       { name: "Margherita Pizza", nameHi: "मार्गरिता पिज़्ज़ा", cat: "restaurant", veg: true, tax: 500, variants: [["Regular", "pc", 15000, 18000, 25], ["Large", "pc", 25000, 28000, 15]] },
       { name: "Veg Loaded Pizza", nameHi: "वेज लोडेड पिज़्ज़ा", cat: "restaurant", veg: true, tax: 500, variants: [["Regular", "pc", 18000, null, 20]] },
@@ -154,7 +154,7 @@ const KITCHENS: Kitchen[] = [
       { name: "Pasta White Sauce", nameHi: "पास्ता व्हाइट सॉस", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 14000, null, 25]] },
       { name: "Pasta Red Sauce", nameHi: "पास्ता रेड सॉस", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 13000, null, 25]] },
       { name: "Veg Burger Combo", nameHi: "वेज बर्गर कॉम्बो", cat: "restaurant", veg: true, tax: 500, variants: [["Burger + Fries", "combo", 12000, null, 30]] },
-      { name: "Cold Coffee", nameHi: "कोल्ड कॉफ़ी", cat: "beverages", veg: true, tax: 1800, variants: [["1 glass", "glass", 7000, null, 30]] },
+      { name: "Cold Coffee", nameHi: "कोल्ड कॉफ़ी", cat: "restaurant", veg: true, tax: 1800, variants: [["1 glass", "glass", 7000, null, 30]] },
     ],
   },
   {
@@ -167,7 +167,7 @@ const KITCHENS: Kitchen[] = [
     lng: 78.8015,
     zone: "Civil Line",
     hours: Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, [["09:00", "20:00"]]])),
-    categories: ["restaurant", "beverages"],
+    categories: ["restaurant"],
     menu: [
       { name: "Aloo Paratha", nameHi: "आलू पराठा", cat: "restaurant", veg: true, tax: 500, variants: [["2 pcs", "pcs", 6000, null, 50]] },
       { name: "Gobi Paratha", nameHi: "गोभी पराठा", cat: "restaurant", veg: true, tax: 500, variants: [["2 pcs", "pcs", 7000, null, 40]] },
@@ -176,7 +176,7 @@ const KITCHENS: Kitchen[] = [
       { name: "Idli Sambar", nameHi: "इडली सांभर", cat: "restaurant", veg: true, tax: 500, variants: [["2 pcs", "pcs", 5000, null, 40]] },
       { name: "Masala Dosa", nameHi: "मसाला डोसा", cat: "restaurant", veg: true, tax: 500, variants: [["1 pc", "pc", 8000, null, 35]] },
       { name: "Curd Rice", nameHi: "दही चावल", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 6000, null, 30]] },
-      { name: "Filter Coffee", nameHi: "फ़िल्टर कॉफ़ी", cat: "beverages", veg: true, tax: 500, variants: [["1 cup", "cup", 2500, null, 50]] },
+      { name: "Filter Coffee", nameHi: "फ़िल्टर कॉफ़ी", cat: "restaurant", veg: true, tax: 500, variants: [["1 cup", "cup", 2500, null, 50]] },
     ],
   },
   {
@@ -209,16 +209,16 @@ const KITCHENS: Kitchen[] = [
     lng: 78.8055,
     zone: "Civil Line",
     hours: Object.fromEntries(["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, [["08:30", "22:00"]]])),
-    categories: ["restaurant", "beverages", "bakery"],
+    categories: ["restaurant", "bakery"],
     menu: [
       { name: "Veg Manchurian", nameHi: "वेज मंचूरियन", cat: "restaurant", veg: true, tax: 500, variants: [["Dry", "plate", 12000, null, 30], ["Gravy", "plate", 13000, null, 25]] },
       { name: "Hakka Noodles", nameHi: "हक्का नूडल्स", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 11000, null, 30]] },
       { name: "Spring Roll", nameHi: "स्प्रिंग रोल", cat: "restaurant", veg: true, tax: 500, variants: [["4 pcs", "pcs", 9000, null, 30]] },
       { name: "Paneer Chilli Dry", nameHi: "पनीर चिली ड्राई", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 15000, null, 25]] },
-      { name: "Hot Chocolate", nameHi: "हॉट चॉकलेट", cat: "beverages", veg: true, tax: 1800, variants: [["1 cup", "cup", 8000, null, 30]] },
-      { name: "Lemon Tea", nameHi: "लेमन टी", cat: "beverages", veg: true, tax: 500, variants: [["1 cup", "cup", 3000, null, 40]] },
+      { name: "Hot Chocolate", nameHi: "हॉट चॉकलेट", cat: "restaurant", veg: true, tax: 1800, variants: [["1 cup", "cup", 8000, null, 30]] },
+      { name: "Lemon Tea", nameHi: "लेमन टी", cat: "restaurant", veg: true, tax: 500, variants: [["1 cup", "cup", 3000, null, 40]] },
       { name: "Brownie", nameHi: "ब्राउनी", cat: "bakery", veg: true, tax: 1800, variants: [["1 pc", "pc", 7000, null, 25]] },
-      { name: "Chocolate Shake", nameHi: "चॉकलेट शेक", cat: "beverages", veg: true, tax: 1800, variants: [["1 glass", "glass", 9000, null, 30]] },
+      { name: "Chocolate Shake", nameHi: "चॉकलेट शेक", cat: "restaurant", veg: true, tax: 1800, variants: [["1 glass", "glass", 9000, null, 30]] },
     ],
   },
   {
@@ -231,7 +231,7 @@ const KITCHENS: Kitchen[] = [
     lng: 78.801,
     zone: "Civil Line",
     hours: SWEETS_HOURS,
-    categories: ["bakery", "snacks", "beverages"],
+    categories: ["bakery", "snacks"],
     menu: [
       { name: "Fresh Bread", nameHi: "ताज़ी ब्रेड", cat: "bakery", veg: true, tax: 500, variants: [["400 g", "g", 4000, null, 40]] },
       { name: "Pav Bun", nameHi: "पाव बन", cat: "bakery", veg: true, tax: 500, variants: [["6 pcs", "pcs", 3000, null, 50]] },
@@ -402,6 +402,9 @@ async function main() {
   }
 
   // Do not add a Food Corner promo banner — home already has a Food Corner tile.
+
+  const { retireRemovedCategories } = await import("./retire-removed-categories");
+  await retireRemovedCategories(db);
 
   console.log(`Food Corner ready: ${kitchenCount} kitchens, ${dishCount} dish definitions.`);
   console.log("Open http://localhost:3000/food — filter Restaurants / Sweets / Bakery.");

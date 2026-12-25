@@ -81,7 +81,7 @@ const SHANKAR_MENU: Item[] = [
   { name: "Kachori Sabzi (Shankar)", nameHi: "कचौरी सब्ज़ी", cat: "restaurant", tags: ["kachori"], tax: 500, veg: true, image: "kachori", variants: [["2 pcs", "pcs", 4000, null, 40]] },
   { name: "Poha (Shankar)", nameHi: "पोहा", cat: "restaurant", tags: ["poha"], tax: 500, veg: true, image: "poha-plate", variants: [["1 plate", "plate", 3000, null, 50]] },
   { name: "Mathri Pack (Shankar)", nameHi: "मठरी", cat: "snacks", tags: ["mathri"], tax: 500, veg: true, image: "mathri", variants: [["250 g", "g", 6500, null, 25]] },
-  { name: "Lassi (Shankar)", nameHi: "लस्सी", cat: "beverages", tags: ["lassi"], tax: 500, veg: true, image: "chaas", variants: [["1 glass", "glass", 3000, null, 40]] },
+  { name: "Lassi (Shankar)", nameHi: "लस्सी", cat: "restaurant", tags: ["lassi"], tax: 500, veg: true, image: "chaas", variants: [["1 glass", "glass", 3000, null, 40]] },
 ];
 
 const KHERAPATI_MENU: Item[] = [
@@ -132,7 +132,7 @@ const SHOPS: FamousShop[] = [
     hours: SWEETS_HOURS,
     imageUrl: "/images/shops/shankar-mishthan-bhandar.webp",
     note: "Niwari town mithai & snacks — prices illustrative.",
-    categories: ["sweets", "restaurant", "snacks", "beverages"],
+    categories: ["sweets", "restaurant", "snacks"],
     menu: SHANKAR_MENU,
   },
   {
@@ -154,7 +154,7 @@ const SHOPS: FamousShop[] = [
     hours: MART_HOURS,
     imageUrl: "/images/shops/kherapati-phool-bhandar.webp",
     note: "Kena grocery / general mart — catalogue prices illustrative.",
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "beverages", "household", "personal-care"],
+    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks"],
     menu: KHERAPATI_MENU,
   },
   {
@@ -176,7 +176,7 @@ const SHOPS: FamousShop[] = [
     hours: MART_HOURS,
     imageUrl: "/images/shops/aapna-kirana-store.webp",
     note: "Tigela kirana store — catalogue prices illustrative.",
-    categories: ["grocery-staples", "oil-masala", "snacks", "beverages", "household", "personal-care"],
+    categories: ["grocery-staples", "oil-masala", "snacks"],
     menu: AAPNA_MENU,
   },
 ];
@@ -382,6 +382,9 @@ async function main() {
     shopCount++;
     console.log(`✓ ${shop.name} — ${shop.menu.length} items · /shops/${shop.slug}`);
   }
+
+  const { retireRemovedCategories } = await import("./retire-removed-categories");
+  await retireRemovedCategories(db);
 
   console.log(`Famous Niwari shops ready: ${shopCount} shops, ${itemCount} item definitions.`);
 }

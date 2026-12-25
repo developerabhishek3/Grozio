@@ -86,7 +86,7 @@ const MENU: Item[] = [
   // —— Dairy / ice cream (reviews) ——
   { name: "Ice Cream Cup", nameHi: "आइसक्रीम कप", cat: "dairy-bread", tags: ["ice cream"], tax: 500, veg: true, image: "ice-cream-cup", variants: [["1 cup", "cup", 4000, null, 40], ["Family pack", "pack", 15000, null, 15]] },
   { name: "Ice Cream Cone", nameHi: "आइसक्रीम कोन", cat: "dairy-bread", tags: ["ice cream", "cone"], tax: 500, veg: true, image: "ice-cream-cone", variants: [["1 cone", "pc", 3000, null, 40]] },
-  { name: "Sweet Lassi (Bikaner)", nameHi: "मीठी लस्सी", cat: "beverages", tags: ["lassi"], tax: 500, veg: true, image: "chaas", variants: [["1 glass", "glass", 3000, null, 40]] },
+  { name: "Sweet Lassi (Bikaner)", nameHi: "मीठी लस्सी", cat: "restaurant", tags: ["lassi"], tax: 500, veg: true, image: "chaas", variants: [["1 glass", "glass", 3000, null, 40]] },
   { name: "Rabri Glass", nameHi: "रबड़ी", cat: "dairy-bread", tags: ["rabri"], tax: 500, veg: true, image: "rabri-glass", variants: [["1 glass", "glass", 5000, null, 25]] },
 ];
 
@@ -184,7 +184,7 @@ async function main() {
     update: { ownerName: "Abhay (Bikaner Misthan Bhandar)" },
   });
 
-  const categories = ["sweets", "snacks", "bakery", "dairy-bread", "beverages"];
+  const categories = ["sweets", "snacks", "bakery", "dairy-bread", "restaurant"];
   const existing = await db.shop.findUnique({ where: { slug: SLUG } });
   const shop =
     existing ??
@@ -261,6 +261,9 @@ async function main() {
     await upsertItem(shop.id, cats, item);
     n++;
   }
+
+  const { retireRemovedCategories } = await import("./retire-removed-categories");
+  await retireRemovedCategories(db);
 
   console.log(`Bikaner Misthan Bhandar ready — ${n} products. Vendor OTP login: 9000000040`);
   console.log("Shop page: /shops/bikaner-misthan-bhandar");
