@@ -18,7 +18,7 @@ const schema = z.object({
  */
 export async function POST(req: Request) {
   return handle(async () => {
-    const user = await assertRole(["CUSTOMER", "ADMIN", "VENDOR", "DELIVERY"]);
+    const user = await assertRole(["CUSTOMER", "ADMIN", "SUBADMIN", "VENDOR", "DELIVERY"]);
     const body = schema.parse(await req.json());
     const payment = await db.payment.findUnique({ where: { gatewayOrderId: body.razorpay_order_id }, include: { order: true } });
     if (!payment || payment.order.customerId !== user.id) return Response.json({ error: "Not found" }, { status: 404 });

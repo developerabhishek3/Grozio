@@ -51,6 +51,11 @@ export default async function AdminOrder({ params }: { params: Promise<{ id: str
             <Link href={`/invoice/${o.id}`} className="text-brand-green">
               invoice
             </Link>
+            {o.placedAt && (
+              <Link href={`/subadmin/orders/${o.id}`} className="text-brand-green">
+                vendor contacts & call log
+              </Link>
+            )}
           </span>
         }
       />

@@ -15,7 +15,7 @@ import { getSettings } from "@/server/settings";
 import { FOOD_TYPES } from "@/server/shop-availability";
 import { publicUrl, saveUpload } from "@/server/storage";
 import { getDefaultTown } from "@/server/store";
-import { OrderError, resolveCancelRequest, transitionOrder } from "@/server/services/orders";
+import { OrderError } from "@/server/services/orders";
 import { assertVendorShop, hoursFromForm, parseCsv, slugify } from "@/server/vendor";
 
 const SHOP_TYPES = ["GROCERY", "GENERAL", "SWEETS", "RESTAURANT", "PHARMACY", "BAKERY", "FRUITS_VEGETABLES", "STATIONERY", "OTHER"] as const;
@@ -388,33 +388,15 @@ export async function importProductsCsv(_: ActionResult, fd: FormData): Promise<
 
 // ------------------------------------------------------------------ orders
 
-const REJECT_REASONS: Record<string, string> = {
-  OUT_OF_STOCK: "Items out of stock",
-  SHOP_CLOSING: "Shop closing",
-  TOO_BUSY: "Shop too busy",
-  OTHER: "Rejected by shop",
-};
-
-export async function vendorOrderAction(_: ActionResult, fd: FormData): Promise<ActionResult> {
+/** Retained for vendor pages opened before order processing moved to subadmins. */
+export async function vendorOrderAction(): Promise<ActionResult> {
   return runAction(async () => {
-    const { user, shop } = await assertVendorShop();
-    const orderId = fdString(fd, "orderId")!;
-    const op = fdString(fd, "op");
-    const order = await db.order.findFirst({ where: { id: orderId, shopId: shop.id } });
-    if (!order) throw new OrderError("not_found");
-    if (op === "accept") await transitionOrder(orderId, "ACCEPTED", "VENDOR", user.id);
-    else if (op === "reject") {
-      const code = fdString(fd, "reason") ?? "OTHER";
-      const note = fdString(fd, "note")?.slice(0, 200);
-      await transitionOrder(orderId, "REJECTED", "VENDOR", user.id, { reason: [REJECT_REASONS[code] ?? REJECT_REASONS.OTHER, note].filter(Boolean).join(" — ") });
-    } else if (op === "preparing") await transitionOrder(orderId, "PREPARING", "VENDOR", user.id);
-    else if (op === "ready") await transitionOrder(orderId, "READY_FOR_PICKUP", "VENDOR", user.id);
-    else if (op === "approveCancel") await resolveCancelRequest(orderId, true, "VENDOR", user.id);
-    else if (op === "declineCancel") await resolveCancelRequest(orderId, false, "VENDOR", user.id);
-    else throw new OrderError("invalid_transition");
-    revalidatePath("/vendor/orders");
-    revalidatePath("/vendor");
-    return { ok: true, message: "✓" };
+    await assertVendorShop();
+    const { getLang } = await import("@/lib/i18n/server");
+    return {
+      ok: false,
+      error: (await getLang()) === "hi" ? "ऑर्डर अब सब-एडमिन द्वारा प्रोसेस किए जाते हैं" : "Orders are now processed by the subadmin",
+    };
   });
 }
 

@@ -12,7 +12,7 @@ export async function GET() {
       ok: true,
       db: "up",
       sms: env.smsProvider,
-      smsOtpReady: env.smsProvider === "console" || smsOtpConfigured(),
+      smsOtpReady: smsOtpConfigured(),
       at: new Date().toISOString(),
     });
   } catch {

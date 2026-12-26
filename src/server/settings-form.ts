@@ -25,8 +25,7 @@ export const SETTINGS_FORM: { [K in keyof PlatformSettings]: { title: string; fi
       { key: "closeTime", label: "Service closes", type: "time" },
       { key: "deliveryPromiseMin", label: "Delivery promise — min (minutes)", type: "int" },
       { key: "deliveryPromiseMax", label: "Delivery promise — max (minutes)", type: "int" },
-      { key: "defaultAcceptanceTimeoutSec", label: "Default vendor acceptance timeout (seconds)", type: "int" },
-      { key: "autoCancelAfterSec", label: "Auto-cancel after deadline passes (seconds)", type: "int" },
+      { key: "defaultAcceptanceTimeoutSec", label: "Default time before alerting subadmins about unaccepted orders (seconds)", type: "int" },
       { key: "autoAssignRiders", label: "Automatic rider assignment", type: "bool" },
       { key: "riderOfferTimeoutSec", label: "Rider offer timeout (seconds)", type: "int" },
       { key: "pendingPaymentExpiryMin", label: "Unpaid online order expiry (minutes)", type: "int" },
@@ -68,7 +67,7 @@ export const SETTINGS_FORM: { [K in keyof PlatformSettings]: { title: string; fi
   notifications: {
     title: "Notifications",
     fields: [
-      { key: "smsVendorNewOrder", label: "SMS vendors on new orders", type: "bool" },
+      { key: "smsVendorNewOrder", label: "SMS subadmins on new orders", type: "bool" },
       { key: "whatsappCustomerUpdates", label: "WhatsApp order updates (opted-in customers)", type: "bool" },
       { key: "adminAlertPhones", label: "Admin alert phones (comma separated)", type: "phones" },
     ],

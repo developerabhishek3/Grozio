@@ -58,7 +58,7 @@ export function AdminShopForm({ shop, zones, center }: { shop?: Shop; zones: Ser
         <Field label="Prep time (min)">
           <Input name="prepTimeMinutes" type="number" defaultValue={shop?.prepTimeMinutes ?? 15} />
         </Field>
-        <Field label="Acceptance timeout (sec)">
+        <Field label="Unaccepted order alert (sec)">
           <Input name="acceptanceTimeoutSec" type="number" defaultValue={shop?.acceptanceTimeoutSec ?? 180} />
         </Field>
         <Field label="GSTIN">

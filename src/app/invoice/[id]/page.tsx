@@ -17,7 +17,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
     include: { items: true, shop: { include: { vendor: true } }, payments: { orderBy: { createdAt: "desc" }, take: 1 }, customer: true },
   });
   if (!order) notFound();
-  const allowed = user.role === "ADMIN" || order.customerId === user.id || order.shop.vendor?.userId === user.id;
+  const allowed = user.role === "ADMIN" || user.role === "SUBADMIN" || order.customerId === user.id || order.shop.vendor?.userId === user.id;
   if (!allowed) notFound();
   const s = await getSettings();
   const addr = order.addressSnapshot as Record<string, string | null>;

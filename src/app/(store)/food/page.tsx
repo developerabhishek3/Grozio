@@ -5,6 +5,8 @@ import { pick } from "@/lib/i18n";
 import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation } from "@/server/store";
 import { ProductCard, ShopCard } from "@/components/store/cards";
+import { HScroll } from "@/components/h-scroll";
+import { ChopatiSection } from "@/components/store/chopati-section";
 import { EmptyState, PageHeader, cn } from "@/components/ui";
 
 const FOOD_FILTERS = [
@@ -74,7 +76,7 @@ export default async function FoodCornerPage({
     return s ? `/food?${s}` : "/food";
   };
   const chip = (active: boolean) =>
-    cn("whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold", active ? "border-orange-500 bg-orange-50 text-orange-800" : "border-gray-200 bg-white");
+    cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-xs font-semibold", active ? "border-orange-500 bg-orange-50 text-orange-800" : "border-gray-200 bg-white");
 
   return (
     <div className="space-y-6">
@@ -89,9 +91,13 @@ export default async function FoodCornerPage({
         </div>
       </div>
 
+      {(!sp.type || sp.type === "RESTAURANT") && (
+        <ChopatiSection shops={sp.open === "1" ? shops.filter((s) => s.gate.orderable) : shops} lang={lang} t={t} />
+      )}
+
       <PageHeader title={t("food.nearby")} subtitle={pick(lang, `${shops.length} kitchens & sweet shops`, `${shops.length} किचन और मिठाई दुकानें`)} />
 
-      <div className="scrollbar-none -mx-3 flex gap-2 overflow-x-auto px-3 md:mx-0 md:px-0">
+      <HScroll className="-mx-3 flex gap-2 px-3 md:mx-0 md:px-0">
         {FOOD_FILTERS.map((f) => (
           <Link key={f.id || "all"} href={qs({ type: f.id || undefined, sort: sp.sort, open: sp.open })} className={chip((sp.type ?? "") === f.id)}>
             {lang === "hi" ? f.hi : f.en}
@@ -107,7 +113,7 @@ export default async function FoodCornerPage({
         <Link href={qs({ sort: sp.sort === "rating" ? undefined : "rating" })} className={chip(sp.sort === "rating")}>
           ⭐ {t("search.sort.rating")}
         </Link>
-      </div>
+      </HScroll>
 
       {shops.length === 0 ? (
         <EmptyState icon="🍽️" title={t("food.empty")}>

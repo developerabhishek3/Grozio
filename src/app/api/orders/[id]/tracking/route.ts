@@ -37,7 +37,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
 
     const isCustomer = u.role === "CUSTOMER" && order.customerId === u.id;
     const isRider = u.role === "DELIVERY" && order.rider?.userId === u.id;
-    const isAdmin = u.role === "ADMIN";
+    const isAdmin = u.role === "ADMIN" || u.role === "SUBADMIN";
     if (!isCustomer && !isRider && !isAdmin) return NextResponse.json({ ok: false, error: "Forbidden" }, { status: 403 });
 
     const phase =

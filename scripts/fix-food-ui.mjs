@@ -118,6 +118,7 @@ const SHOP_COVERS = {
   "cafe-no-mads-niwari": "/images/shops/nomads.jpg",
   "niwari-bakery-house": "/images/shops/bakery-cover.jpg",
   "kaptan-mishthan-bhandar": "/images/shops/kaptan-mishthan-bhandar.webp",
+  "deepak-dhaba": "/images/shops/restaurant-cover.jpg",
 };
 
 async function main() {

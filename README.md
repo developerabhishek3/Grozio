@@ -11,7 +11,7 @@ from the Super Admin panel (remotely, from Indore). Installable as a PWA; no app
 | Delivery portal | `/delivery` (register at `/delivery/register`) | Riders |
 | Super Admin | `/admin` | Numbers listed in `ADMIN_PHONES` |
 
-Stack: Next.js 16 (App Router, server actions) · PostgreSQL + Prisma · Razorpay · MSG91 SMS OTP ·
+Stack: Next.js 16 (App Router, server actions) · PostgreSQL + Prisma · Razorpay · Firebase Phone Authentication ·
 WhatsApp Cloud API (optional) · Server-Sent Events over Postgres `LISTEN/NOTIFY` for real-time updates ·
 Maps: set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` for Google Maps + Directions (Zomato/Blinkit-style).
 Without the key, free Leaflet + OSM is used.
@@ -22,7 +22,7 @@ Requires Node 20+ and PostgreSQL 14+.
 
 ```bash
 cp .env.example .env          # then set DATABASE_URL, SESSION_SECRET, ADMIN_PHONES
-# local testing: PAYMENT_PROVIDER="mock" and SMS_PROVIDER="console"
+# local testing: PAYMENT_PROVIDER="mock"
 npm install
 npm run db:migrate            # schema, indexes, CHECK constraints, append-only triggers
 npm run db:seed               # settings, categories, Niwari zone, the 5 shops as LEADS (inactive)
@@ -31,8 +31,8 @@ npm run dev                   # http://localhost:3000
 npm run worker                # second terminal: runs scheduled jobs every minute
 ```
 
-With `SMS_PROVIDER="console"` the OTP is printed in the server log and shown on the login screen (dev only).
-Demo logins after `db:seed-demo`: customer `9000000021`, riders `9000000011`/`9000000012`,
+Login sends a real OTP by SMS through Firebase Phone Authentication. Configure Firebase as described below.
+Demo accounts after `db:seed-demo`: customer `9000000021`, riders `9000000011`/`9000000012`,
 vendors `9000000001`…`05`, admin = your `ADMIN_PHONES` number.
 
 ### Checks
@@ -62,8 +62,7 @@ Netlify / static hosts will not work (needs Node + Postgres + cron). For a free 
    npm run db:seed
    ALLOW_TEST_PROVIDERS=true npm run db:seed-demo
    ```
-5. Open `https://<service>.onrender.com` — OTP appears on the login screen
-   (`ALLOW_TEST_PROVIDERS` + `SMS_PROVIDER=console`). Use demo phones from above, or your admin number.
+5. Open `https://<service>.onrender.com` and log in with the OTP sent by SMS to your admin number.
 6. Free tier sleeps after idle; first request may take ~30–60s. Uploaded files under
    `/tmp` are wiped on redeploy — fine for testing.
 
@@ -77,13 +76,13 @@ turn off `ALLOW_TEST_PROVIDERS`, and follow the go-live checklist below.
    connections (use the direct / session-mode URL, not a transaction pooler).
    Managed Postgres in Mumbai (`ap-south-1`) keeps latency low. Enable daily backups.
 2. **Environment** — fill `.env.example` on the host. `NODE_ENV=production` automatically disables
-   the mock gateway, on-screen OTPs and the demo seed.
+   the mock gateway and the demo seed.
 3. **Database** — `npm run db:migrate && npm run db:seed`. Do **not** run `db:seed-demo` in production.
 4. **Razorpay** — complete KYC, set the live keys, and add the webhook
    `https://<your-domain>/api/webhooks/razorpay` with events `payment.captured`, `payment.failed`,
    `payment.authorized`, `refund.processed`, `refund.failed`. Orders are confirmed only by
    server-side signature verification or the webhook — never by the browser redirect.
-5. **SMS** — register DLT templates with MSG91 (OTP template uses `##otp##`; alert template uses `##var1##`).
+5. **SMS** — enable Firebase Phone Authentication for India and add the live domains to Firebase authorized domains. Remove any Firebase test phone numbers before launch.
 6. **Scheduler** — call `POST /api/cron/tick` every minute with header
    `Authorization: Bearer $CRON_SECRET` (host cron, `npm run worker` as a background worker, or GitHub Actions).
    It reconciles or expires unpaid online orders with the gateway, alerts the vendor and owner about
@@ -108,22 +107,35 @@ turn off `ALLOW_TEST_PROVIDERS`, and follow the go-live checklist below.
 - Vendors see only their own shop; riders only their assignments; customers only their orders.
 - Bank account numbers and ID numbers are stored masked; card data is never stored.
 
-## SMS OTP (MSG91) setup
+## SMS OTP (Firebase) setup
 
-1. Create an [MSG91](https://msg91.com/) account and complete DLT / sender-ID registration (required in India).
-2. Dashboard → **OTP** → **Templates** → add a template whose body includes `##OTP##`.
-3. Copy **Authkey** and the OTP **template id**.
-4. Set on the server (local `.env` and Render → Environment):
+1. Create a project in the [Firebase console](https://console.firebase.google.com/) and link a Cloud Billing account (Blaze plan).
+2. Open **Security → Authentication → Sign-in method** and enable **Phone**.
+3. In **Authentication → Settings → SMS region policy**, choose **Allow** and select only **India**.
+4. In **Authentication → Settings → Authorized domains**, add `dwaartak.in`, `www.dwaartak.in` if used, and the Render domain if used. For local testing, add `127.0.0.1`.
+5. In **Project settings → General → Your apps**, add a **Web app** and copy its Firebase configuration.
+6. Copy that configuration to the clipboard and run the following from the `grozio` folder on macOS:
 
 ```bash
-SMS_PROVIDER=msg91
-MSG91_AUTH_KEY=your_authkey
-MSG91_OTP_TEMPLATE_ID=your_otp_template_id
-# MSG91_OTP_UNICODE=1   # only if the template is Hindi / non-English
+npm run setup:firebase -- --clipboard
 ```
 
-5. Redeploy / restart. Login OTP is sent to the phone; on-screen “dev OTP” only appears when `SMS_PROVIDER=console` in test mode.
-6. Check `GET /api/health` → `smsOtpReady: true`.
+Alternatively, set these variables manually in local `.env` and Render → Environment:
+
+```bash
+SMS_PROVIDER=firebase
+FIREBASE_API_KEY=your_firebase_web_api_key
+FIREBASE_PROJECT_ID=your_firebase_project_id
+```
+
+`FIREBASE_APP_ID` and `FIREBASE_AUTH_DOMAIN` are optional. The server verifies Firebase ID tokens with Google's public signing keys, so a Firebase service account is not required.
+
+7. Restart the local server and open [http://127.0.0.1:3000/login](http://127.0.0.1:3000/login). Firebase restricts real phone authentication on `localhost`; use `127.0.0.1` for local testing.
+8. Check `GET /api/health` → `smsOtpReady: true`.
+
+The browser sends and confirms the OTP through Firebase with reCAPTCHA. The server checks the signed token, phone number, and authentication time, then creates the existing DwaarTak session and preserves user roles. Each login challenge expires after 5 minutes and can be used once.
+
+MSG91 remains available as an optional legacy login provider by setting `SMS_PROVIDER=msg91` with `MSG91_AUTH_KEY` and `MSG91_OTP_TEMPLATE_ID`. Optional order-alert SMS still use MSG91 when configured.
 
 ## Google Maps setup
 

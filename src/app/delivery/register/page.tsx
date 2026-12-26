@@ -15,7 +15,7 @@ export default async function RiderRegisterPage() {
   const user = await requireUser("/delivery/register");
   const { t, lang } = await getT();
   if (await db.deliveryProfile.count({ where: { userId: user.id } })) redirect("/delivery");
-  const blocked = user.role === "VENDOR" || user.role === "ADMIN";
+  const blocked = user.role === "VENDOR" || user.role === "ADMIN" || user.role === "SUBADMIN";
   return (
     <div className="mx-auto max-w-2xl p-4">
       <div className="mb-4 flex items-center justify-between">

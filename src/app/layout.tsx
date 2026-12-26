@@ -31,9 +31,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} className="h-full">
       <body className="min-h-full antialiased">
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dtInstallPrompt=e;});window.addEventListener('appinstalled',function(){window.__dtInstallPrompt=null;});`,
+          }}
+        />
         <Providers lang={lang} loggedIn={Boolean(user)}>
-          {children}
           <InstallAppBanner />
+          {children}
         </Providers>
         <ServiceWorker />
       </body>

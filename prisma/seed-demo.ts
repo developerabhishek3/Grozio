@@ -439,7 +439,11 @@ async function main() {
   if (shops.length === 0) throw new Error("Run `npm run db:seed` first");
   const cats = Object.fromEntries((await db.category.findMany()).map((c) => [c.slug, c.id]));
 
-  await db.serviceZone.updateMany({ data: { active: true, radiusKm: 2.5 } });
+  {
+    const { replaceNiwariZones } = await import("./seed-zones-niwari");
+    const niwari = await db.town.findFirst({ where: { name: "Niwari" } });
+    if (niwari) await replaceNiwariZones(db, niwari.id, { activate: true });
+  }
   await db.setting.upsert({
     where: { key: "operations" },
     create: { key: "operations", value: { foodEnabled: true, autoAssignRiders: false } },
@@ -539,7 +543,7 @@ async function main() {
         contactName: "Test Customer",
         contactPhone: "919000000021",
         house: "25",
-        locality: "Civil Line",
+        locality: "Tulsipuram",
         landmark: "Near Police Station",
         lat: 25.3528,
         lng: 78.8025,

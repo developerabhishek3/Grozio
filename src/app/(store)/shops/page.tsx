@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getT } from "@/lib/i18n/server";
 import { getShopsForLocation } from "@/server/store";
 import { ShopCard } from "@/components/store/cards";
+import { HScroll } from "@/components/h-scroll";
 import { EmptyState, PageHeader, cn } from "@/components/ui";
 
 const TYPES = ["GROCERY", "GENERAL", "SWEETS", "RESTAURANT", "BAKERY", "PHARMACY"] as const;
@@ -25,12 +26,12 @@ export default async function ShopsPage({ searchParams }: { searchParams: Promis
   if (sp.type) shops = shops.filter((s) => s.type === sp.type);
   if (sp.sort === "rating") shops = [...shops].sort((a, b) => b.ratingAvg - a.ratingAvg);
   if (sp.sort === "eta") shops = [...shops].sort((a, b) => (a.delivery?.serviceable ? a.delivery.etaMinutes : 999) - (b.delivery?.serviceable ? b.delivery.etaMinutes : 999));
-  const chip = (active: boolean) => cn("whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold", active ? "border-brand-green bg-green-50 text-brand-green" : "border-gray-200 bg-white");
+  const chip = (active: boolean) => cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-xs font-semibold", active ? "border-brand-green bg-green-50 text-brand-green" : "border-gray-200 bg-white");
 
   return (
     <div>
       <PageHeader title={t("nav.shops")} />
-      <div className="scrollbar-none mb-4 flex gap-2 overflow-x-auto">
+      <HScroll className="mb-4 flex gap-2">
         <Link href="/shops" className={chip(!sp.type)}>
           {t("common.all")}
         </Link>
@@ -46,7 +47,7 @@ export default async function ShopsPage({ searchParams }: { searchParams: Promis
         <Link href={`/shops?${sp.type ? `type=${sp.type}&` : ""}sort=eta`} className={chip(sp.sort === "eta")}>
           ⏱ {t("search.sort.eta")}
         </Link>
-      </div>
+      </HScroll>
       {shops.length === 0 ? (
         <EmptyState icon="🏪" title={t("home.noShops")} />
       ) : (

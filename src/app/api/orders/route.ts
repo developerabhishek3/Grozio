@@ -19,7 +19,7 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   return handle(async () => {
-    const user = await assertRole(["CUSTOMER", "ADMIN", "VENDOR", "DELIVERY"]);
+    const user = await assertRole(["CUSTOMER", "ADMIN", "SUBADMIN", "VENDOR", "DELIVERY"]);
     if (!rateLimit(`order:${user.id}`, 10, 60_000).ok) throw new OrderError("rate_limited");
     const body = schema.parse(await req.json());
     if (body.paymentMethod === "ONLINE" && !onlinePaymentsConfigured()) throw new OrderError("gateway_unavailable");

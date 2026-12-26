@@ -21,7 +21,7 @@ export async function runScheduledJobs() {
     }
   };
 
-  // 1. Vendor acceptance timeout → alert vendor + Super Admin.
+  // 1. Acceptance timeout → alert subadmins + Super Admin.
   await step("acceptanceAlerts", async () => {
     const overdue = await db.order.findMany({
       where: { status: "PLACED", acceptDeadline: { lt: now }, adminAlertedAt: null },
@@ -34,15 +34,9 @@ export async function runScheduledJobs() {
     return overdue.length;
   });
 
-  // 2. Still unaccepted after the grace period → cancel (and auto-refund if prepaid).
-  await step("acceptanceAutoCancel", async () => {
-    const cutoff = new Date(now.getTime() - settings.operations.autoCancelAfterSec * 1000);
-    const stale = await db.order.findMany({ where: { status: "PLACED", acceptDeadline: { lt: cutoff } }, select: { id: true } });
-    for (const o of stale) {
-      await transitionOrder(o.id, "CANCELLED", "SYSTEM", null, { reason: "Shop did not accept the order in time" }).catch(() => {});
-    }
-    return stale.length;
-  });
+  // 2. Subadmins call vendors before processing orders. Keep unaccepted orders in their queue
+  // after the overdue alert so they can accept, reject, or cancel manually.
+  report.acceptanceAutoCancel = 0;
 
   // 3. Rider offers that weren't answered → expire and try the next rider.
   await step("riderOfferTimeout", async () => {

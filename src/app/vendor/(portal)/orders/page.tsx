@@ -6,11 +6,8 @@ import { pick } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
 import { formatDateTime } from "@/lib/time";
 import { getVendorContext } from "@/server/vendor";
-import { ActionForm } from "@/components/action-form";
-import { AcceptCountdown } from "@/components/countdown";
 import { StatusBadge } from "@/components/status-badge";
-import { Badge, Card, EmptyState, PageHeader, Select, Input, cn } from "@/components/ui";
-import { vendorOrderAction } from "@/app/actions/vendor";
+import { Badge, Card, EmptyState, PageHeader, cn } from "@/components/ui";
 
 const TABS: Record<string, OrderStatus[] | null> = {
   new: ["PLACED", "CANCELLATION_REQUESTED"],
@@ -39,7 +36,10 @@ export default async function VendorOrders({ searchParams }: { searchParams: Pro
 
   return (
     <div>
-      <PageHeader title={t("vendor.orders")} />
+      <PageHeader
+        title={t("vendor.orders")}
+        subtitle={pick(lang, "DwaarTak processes these orders and will call you to confirm details. You can view the latest status here.", "DwaarTak इन ऑर्डर को प्रोसेस करता है और जानकारी की पुष्टि के लिए आपको कॉल करेगा। आप यहाँ नवीनतम स्थिति देख सकते हैं।")}
+      />
       <div className="mb-4 flex gap-2">
         {Object.keys(TABS).map((k, i) => (
           <Link key={k} href={`/vendor/orders?tab=${k}`} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold", tab === k && !sp.focus ? "bg-brand-green text-white" : "border bg-white")}>
@@ -61,7 +61,6 @@ export default async function VendorOrders({ searchParams }: { searchParams: Pro
                     <span className="ml-2 text-xs text-gray-500">{formatDateTime(o.placedAt, lang)}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    {o.status === "PLACED" && o.acceptDeadline && <AcceptCountdown deadline={o.acceptDeadline.toISOString()} />}
                     <StatusBadge status={o.status} label={t(`status.${o.status}`)} />
                   </div>
                 </div>
@@ -109,7 +108,6 @@ export default async function VendorOrders({ searchParams }: { searchParams: Pro
                   {o.status === "CANCELLATION_REQUESTED" && <div className="font-semibold text-red-700">↩ {o.cancelReason}</div>}
                   {(o.rejectReason || (o.status === "CANCELLED" && o.cancelReason)) && <div className="text-red-700">{o.rejectReason ?? o.cancelReason}</div>}
                 </div>
-                <OrderButtons orderId={o.id} status={o.status} t={t} />
               </Card>
             );
           })}
@@ -117,44 +115,4 @@ export default async function VendorOrders({ searchParams }: { searchParams: Pro
       )}
     </div>
   );
-}
-
-function OrderButtons({ orderId, status, t }: { orderId: string; status: OrderStatus; t: Awaited<ReturnType<typeof getT>>["t"] }) {
-  const op = (name: string, label: string, variant: "primary" | "danger" | "secondary" | "yellow" = "primary", confirm?: string) => (
-    <ActionForm action={vendorOrderAction} submitLabel={label} submitVariant={variant} confirm={confirm}>
-      <input type="hidden" name="orderId" value={orderId} />
-      <input type="hidden" name="op" value={name} />
-    </ActionForm>
-  );
-  if (status === "PLACED")
-    return (
-      <div className="mt-3 space-y-2">
-        <div className="flex gap-2">{op("accept", `✓ ${t("vendor.accept")}`)}</div>
-        <details className="rounded-lg border p-2">
-          <summary className="cursor-pointer text-sm font-semibold text-red-700">✕ {t("vendor.reject")}</summary>
-          <ActionForm action={vendorOrderAction} submitLabel={t("vendor.reject")} submitVariant="danger" className="mt-2 flex flex-wrap gap-2">
-            <input type="hidden" name="orderId" value={orderId} />
-            <input type="hidden" name="op" value="reject" />
-            <Select name="reason" className="w-auto" aria-label={t("vendor.rejectReason")}>
-              {(["OUT_OF_STOCK", "SHOP_CLOSING", "TOO_BUSY", "OTHER"] as const).map((r) => (
-                <option key={r} value={r}>
-                  {t(`vendor.reason.${r}`)}
-                </option>
-              ))}
-            </Select>
-            <Input name="note" placeholder="…" maxLength={200} className="w-40" />
-          </ActionForm>
-        </details>
-      </div>
-    );
-  if (status === "ACCEPTED") return <div className="mt-3">{op("preparing", `👨‍🍳 ${t("vendor.markPreparing")}`)}</div>;
-  if (status === "PREPARING") return <div className="mt-3">{op("ready", `📦 ${t("vendor.markReady")}`, "yellow")}</div>;
-  if (status === "CANCELLATION_REQUESTED")
-    return (
-      <div className="mt-3 flex gap-2">
-        {op("approveCancel", t("vendor.approveCancel"), "danger")}
-        {op("declineCancel", t("vendor.declineCancel"), "secondary")}
-      </div>
-    );
-  return null;
 }

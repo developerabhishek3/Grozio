@@ -34,7 +34,7 @@ export default async function VendorRegisterPage() {
     if (p?.shops.length) redirect("/vendor");
   }
   // ADMIN may still open a test shop; role stays ADMIN (see registerVendor). Delivery partners cannot.
-  const blocked = user.role === "DELIVERY";
+  const blocked = user.role === "DELIVERY" || user.role === "SUBADMIN";
   const [town, categories] = await Promise.all([getDefaultTown(), db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })]);
 
   return (

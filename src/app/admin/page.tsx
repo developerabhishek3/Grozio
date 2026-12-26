@@ -5,6 +5,7 @@ import { formatDateTime, startOfIstDay, startOfIstMonth } from "@/lib/time";
 import { onlinePaymentsConfigured, env } from "@/lib/env";
 import { ACTIVE_STATUSES } from "@/server/order-state";
 import { getSettings } from "@/server/settings";
+import { smsOtpConfigured } from "@/server/messaging";
 import { ActionForm } from "@/components/action-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, PageHeader, Stat, Table, Td } from "@/components/ui";
@@ -58,6 +59,7 @@ export default async function AdminDashboard() {
         }
       />
       {!onlinePaymentsConfigured() && <Alert tone="yellow">Online payments are not configured (Razorpay keys missing){env.paymentProvider === "mock" && env.testMode ? " — the mock gateway is active for testing." : "."} COD only in production.</Alert>}
+      {!smsOtpConfigured() && <Alert tone="yellow">SMS login is unavailable. Configure SMS_PROVIDER=firebase, FIREBASE_API_KEY, and FIREBASE_PROJECT_ID on the server.</Alert>}
       {!settings.brand.supportPhone && <Alert tone="yellow">Support phone not set — Settings → Brand & support.</Alert>}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

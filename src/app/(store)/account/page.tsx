@@ -20,6 +20,7 @@ export default async function AccountPage() {
   const user = await db.user.findUniqueOrThrow({ where: { id: u.id } });
   const unread = await db.notification.count({ where: { userId: u.id, readAt: null } });
   const links = [
+    ...(user.role === "SUBADMIN" ? [{ href: "/subadmin", label: "Subadmin", icon: "📞" }] : []),
     { href: "/orders", label: t("orders.title"), icon: "📦" },
     { href: "/account/addresses", label: t("account.addresses"), icon: "📍" },
     { href: "/account/notifications", label: `${t("common.notifications")}${unread ? ` (${unread})` : ""}`, icon: "🔔" },

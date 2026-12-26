@@ -10,7 +10,7 @@ import { fdString, runAction } from "@/server/action-utils";
 import { customerCancel, OrderError } from "@/server/services/orders";
 import { notifyAdmins } from "@/server/notify";
 
-const ANY = ["CUSTOMER", "VENDOR", "DELIVERY", "ADMIN"] as const;
+const ANY = ["CUSTOMER", "VENDOR", "DELIVERY", "SUBADMIN", "ADMIN"] as const;
 
 const addressSchema = z.object({
   label: z.enum(["HOME", "OFFICE", "OTHER"]),

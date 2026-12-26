@@ -19,6 +19,9 @@
     "db:ensure-dwaartak": "tsx prisma/ensure-dwaartak-store.ts",
     "db:seed-bikaner": "tsx prisma/seed-bikaner-niwari.ts",
     "db:seed-kaptan-dhaba": "tsx prisma/seed-kaptan-dhaba-niwari.ts",
+    "db:seed-chopati": "tsx prisma/seed-chopati-niwari.ts",
+    "db:seed-zones": "tsx prisma/seed-zones-niwari.ts",
+    "db:seed-printed-menus": "tsx prisma/seed-printed-menus.ts",
     "db:seed-famous": "tsx prisma/seed-famous-niwari.ts",
     "db:expand-catalogue": "tsx prisma/expand-all-categories.ts",
     "db:retire-categories": "tsx prisma/retire-removed-categories.ts",
@@ -26,11 +29,13 @@
     "test": "vitest run",
     "worker": "tsx scripts/cron-worker.ts",
     "postinstall": "prisma generate",
-    "test:e2e": "node scripts/e2e-smoke.mjs"
+    "test:e2e": "node scripts/e2e-smoke.mjs",
+    "setup:firebase": "node scripts/setup-firebase.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",
     "@tailwindcss/turbopack": "4.3.3",
+    "firebase": "^13.5.1",
     "jose": "^6.3.1",
     "leaflet": "^1.9.4",
     "next": "16.5.1",

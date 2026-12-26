@@ -1,21 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/providers";
 import { Button, Field, Input } from "@/components/ui";
+import { createFirebasePhoneClient, firebaseErrorCode, loadFirebase } from "@/lib/firebase-phone";
 
-export function LoginForm({ next, refCode }: { next?: string; refCode?: string }) {
-  const { t } = useI18n();
+export function LoginForm({ next, refCode, firebase = false }: { next?: string; refCode?: string; firebase?: boolean }) {
+  const { t, lang } = useI18n();
   const router = useRouter();
   const [step, setStep] = useState<"phone" | "otp">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [err, setErr] = useState<string | null>(null);
-  const [devCode, setDevCode] = useState<string | null>(null);
+  const [expiresAt, setExpiresAt] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
+  const firebaseClient = useRef<ReturnType<typeof createFirebasePhoneClient> | null>(null);
+  const recaptchaContainer = useRef<HTMLDivElement>(null);
+  const sending = useRef(false);
+
+  useEffect(() => {
+    if (!firebase) return;
+    void loadFirebase().catch(() => {});
+    return () => {
+      firebaseClient.current?.reset();
+      firebaseClient.current = null;
+    };
+  }, [firebase]);
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
@@ -24,36 +38,153 @@ export function LoginForm({ next, refCode }: { next?: string; refCode?: string }
     return () => clearTimeout(id);
   }, [cooldown]);
 
+  useEffect(() => {
+    if (step !== "otp") return;
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [step]);
+
+  const remaining = expiresAt === null ? 0 : Math.max(0, Math.ceil((expiresAt - now) / 1000));
+
+  function showFirebaseError(error: unknown, fallback: string) {
+    const code = firebaseErrorCode(error);
+    const hi = lang === "hi";
+    switch (code) {
+      case "auth/invalid-verification-code":
+      case "auth/missing-verification-code":
+        setErr(t("auth.invalidOtp"));
+        break;
+      case "auth/code-expired":
+      case "auth/session-expired":
+        setErr(t("auth.expiredOtp"));
+        break;
+      case "auth/invalid-phone-number":
+        setErr(t("auth.invalidPhone"));
+        break;
+      case "auth/too-many-requests":
+        setErr(t("auth.rateLimited"));
+        break;
+      case "auth/quota-exceeded":
+        setErr(t("auth.smsFailed"));
+        break;
+      case "auth/user-disabled":
+        setErr(t("auth.blocked"));
+        break;
+      case "auth/captcha-check-failed":
+        setErr(hi ? "सुरक्षा जाँच पूरी नहीं हुई। कृपया फिर कोशिश करें।" : "Security check failed. Please try again.");
+        break;
+      case "auth/billing-not-enabled":
+        if (process.env.NODE_ENV === "development") {
+          console.warn("[firebase] Billing is not enabled.");
+          setErr("Firebase billing is not enabled. Upgrade the Firebase project to the Blaze plan, then try again.");
+        } else {
+          setErr(t("auth.smsNotConfigured"));
+        }
+        break;
+      case "auth/unauthorized-domain":
+      case "auth/invalid-app-credential":
+      case "auth/operation-not-allowed":
+      case "auth/invalid-api-key":
+      case "auth/api-key-not-valid.-please-pass-a-valid-api-key.":
+        console.error("[firebase] Login configuration error:", code);
+        setErr(t("auth.smsNotConfigured"));
+        break;
+      default:
+        if (code) console.error("[firebase] Login error:", code);
+        setErr(fallback);
+    }
+  }
+
   async function send() {
+    if (busy || sending.current) return;
+    sending.current = true;
     setErr(null);
     setBusy(true);
-    const res = await fetch("/api/auth/otp/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone }) });
-    const j = await res.json();
-    setBusy(false);
-    if (!res.ok) {
-      setErr(j.error ?? t("common.error"));
-      if (j.retryAfterSec && j.retryAfterSec < 120) setCooldown(j.retryAfterSec);
-      return;
+    let firebaseStarted = false;
+    try {
+      const res = await fetch("/api/auth/otp/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone }) });
+      const j = await res.json();
+      if (!res.ok) {
+        setErr(j.error ?? t("common.error"));
+        if (j.retryAfterSec && j.retryAfterSec < 120) setCooldown(j.retryAfterSec);
+        return;
+      }
+      if (j.provider === "firebase") {
+        firebaseStarted = true;
+        if (!firebaseClient.current) firebaseClient.current = createFirebasePhoneClient();
+        if (!recaptchaContainer.current) throw new Error("Login form is unavailable");
+        await firebaseClient.current.send(j.firebase, j.phone, j.challengeId, recaptchaContainer.current, lang);
+      }
+      const current = Date.now();
+      setNow(current);
+      setExpiresAt(current + (j.expiresInSec ?? 300) * 1000);
+      setCode("");
+      setStep("otp");
+      setCooldown(30);
+    } catch (error) {
+      if (firebaseStarted) {
+        firebaseClient.current?.reset();
+        setStep("phone");
+        setCode("");
+        setExpiresAt(null);
+        setCooldown(30);
+        showFirebaseError(error, t("auth.smsFailed"));
+      } else {
+        setErr(t("common.error"));
+      }
+    } finally {
+      sending.current = false;
+      setBusy(false);
     }
-    setDevCode(j.devCode ?? null);
-    setStep("otp");
-    setCooldown(30);
   }
 
   async function verify() {
+    if (busy || sending.current) return;
+    sending.current = true;
     setErr(null);
     setBusy(true);
-    const res = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, code, name: name || undefined, next, ref: refCode }) });
-    const j = await res.json();
-    setBusy(false);
-    if (!res.ok) return setErr(j.error ?? t("common.error"));
-    router.push(j.redirect);
-    router.refresh();
+    let confirming = false;
+    try {
+      let proof: { code: string } | { idToken: string; challengeId: string } = { code };
+      if (firebase) {
+        confirming = true;
+        if (!firebaseClient.current) throw Object.assign(new Error("expired"), { code: "auth/code-expired" });
+        proof = await firebaseClient.current.confirm(code);
+        confirming = false;
+      }
+      const res = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, ...proof, name: name || undefined, next, ref: refCode }) });
+      const j = await res.json();
+      if (!res.ok) {
+        setErr(j.error ?? t("common.error"));
+        return;
+      }
+      firebaseClient.current?.reset();
+      router.push(j.redirect);
+      router.refresh();
+    } catch (error) {
+      if (confirming) showFirebaseError(error, t("common.error"));
+      else setErr(t("common.error"));
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
   }
 
   return (
     <div className="mx-auto max-w-sm rounded-2xl bg-white p-6 shadow-sm">
-      <h1 className="text-xl font-black">{t("auth.title")}</h1>
+      <div className="mb-4 flex items-center gap-2.5">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local app icon */}
+        <img src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
+        <span className="text-xl font-black tracking-tight">
+          <span className="text-brand-yellow-dark">{lang === "hi" ? "द्वार" : "Dwaar"}</span>
+          <span className="text-brand-green">{lang === "hi" ? " तक" : "Tak"}</span>
+        </span>
+      </div>
+      <h1 className="text-xl font-black">
+        {step === "otp"
+          ? lang === "hi" ? "अपना द्वार तक लॉगिन OTP डालें" : "Enter your DwaarTak login OTP"
+          : lang === "hi" ? "द्वार तक पर लॉग इन या साइन अप करें" : "Log in or sign up to DwaarTak"}
+      </h1>
       {step === "phone" ? (
         <form
           className="mt-4 space-y-4"
@@ -62,7 +193,9 @@ export function LoginForm({ next, refCode }: { next?: string; refCode?: string }
             send();
           }}
         >
-          <p className="text-sm text-gray-600">{t("auth.subtitle")}</p>
+          <p className="text-sm text-gray-600">
+            {lang === "hi" ? "द्वार तक लॉगिन OTP पाने के लिए अपना मोबाइल नंबर डालें।" : "Enter your mobile number to get your DwaarTak login OTP."}
+          </p>
           <Field label={t("common.phone")}>
             <div className="flex">
               <span className="inline-flex items-center rounded-l-lg border border-r-0 border-gray-300 bg-gray-50 px-3 text-sm">+91</span>
@@ -91,19 +224,35 @@ export function LoginForm({ next, refCode }: { next?: string; refCode?: string }
             verify();
           }}
         >
-          <p className="text-sm text-gray-600">{t("auth.enterOtp", { phone: `+91 ${phone}` })}</p>
-          {devCode && <p className="rounded-lg bg-yellow-50 px-3 py-2 font-mono text-sm">{t("auth.devOtp", { code: devCode })}</p>}
-          <Field label="OTP">
+          <p className="text-sm text-gray-600">{t("auth.enterOtp", { phone: `+91\u00a0${phone}` })}</p>
+          <div className="rounded-xl border border-brand-yellow/50 bg-brand-yellow/15 p-3 text-sm leading-5 text-brand-ink">
+            {firebase && typeof window !== "undefined" && ["dwaartak.in", "www.dwaartak.in"].includes(window.location.hostname) ? (
+              <p>
+                {lang === "hi"
+                  ? `${window.location.hostname} का नाम वाले SMS में अपना द्वार तक लॉगिन OTP देखें।`
+                  : `Look for the SMS mentioning ${window.location.hostname} to find your DwaarTak login OTP.`}
+              </p>
+            ) : (
+              <p>{lang === "hi" ? "यह OTP आपके द्वार तक खाते में लॉग इन करने के लिए है।" : "Use this OTP to log in to your DwaarTak account."}</p>
+            )}
+            <p className="mt-1 font-semibold">{lang === "hi" ? "यह OTP किसी के साथ साझा न करें।" : "Do not share this OTP with anyone."}</p>
+          </div>
+          <p className={remaining > 0 ? "text-xs text-gray-500" : "text-sm font-medium text-red-600"}>
+            {remaining > 0
+              ? `${lang === "hi" ? "OTP की वैधता" : "OTP expires in"} ${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`
+              : t("auth.expiredOtp")}
+          </p>
+          <Field label={lang === "hi" ? "द्वार तक OTP" : "DwaarTak OTP"}>
             <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus className="text-center text-2xl tracking-[0.5em]" />
           </Field>
           <Field label={t("auth.yourName")} hint={t("common.optional")}>
             <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
           </Field>
-          <Button type="submit" className="w-full" size="lg" disabled={busy || code.length !== 6}>
+          <Button type="submit" className="w-full" size="lg" disabled={busy || code.length !== 6 || remaining === 0}>
             {t("auth.verify")}
           </Button>
           <div className="flex justify-between text-sm">
-            <button type="button" className="font-semibold text-brand-green" onClick={() => setStep("phone")}>
+            <button type="button" className="font-semibold text-brand-green" disabled={busy} onClick={() => { firebaseClient.current?.reset(); setStep("phone"); setCode(""); setErr(null); setExpiresAt(null); }}>
               {t("auth.changeNumber")}
             </button>
             <button type="button" className="font-semibold text-brand-green disabled:text-gray-400" disabled={cooldown > 0 || busy} onClick={send}>
@@ -112,6 +261,7 @@ export function LoginForm({ next, refCode }: { next?: string; refCode?: string }
           </div>
         </form>
       )}
+      <div ref={recaptchaContainer} />
       {err && (
         <p className="mt-3 text-sm font-medium text-red-600" role="alert">
           {err}

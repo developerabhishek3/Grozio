@@ -5,10 +5,10 @@
 # After first deploy:
 #   1. Set ADMIN_PHONES in the dashboard to your WhatsApp/mobile (91XXXXXXXXXX)
 #   2. Shell → npm run db:seed && ALLOW_TEST_PROVIDERS=true npm run db:seed-demo
-#   3. Open the .onrender.com URL and log in (OTP shown on screen while SMS_PROVIDER=console)
+#   3. Open the .onrender.com URL and log in (log in with the OTP sent by SMS)
 #
-# Before real launch: remove ALLOW_TEST_PROVIDERS, set Razorpay + MSG91
-# (SMS_PROVIDER=msg91, MSG91_AUTH_KEY, MSG91_OTP_TEMPLATE_ID), add a
+# Before real launch: remove ALLOW_TEST_PROVIDERS, set Razorpay + Firebase
+# (FIREBASE_API_KEY, FIREBASE_PROJECT_ID), add a
 # persistent disk for STORAGE_DIR, and run a separate Background Worker.
 
 databases:
@@ -26,7 +26,7 @@ services:
     rootDir: .
     # Free plan: run migrations in build (preDeployCommand is paid-only).
     # npm ci must install build tooling even when NODE_ENV=production.
-    buildCommand: NPM_CONFIG_PRODUCTION=false npm ci && npx prisma generate && npx prisma migrate deploy && npm run build
+    buildCommand: NPM_CONFIG_PRODUCTION=false npm ci && npx prisma generate && npx prisma migrate deploy && npm run build && npx tsx prisma/release-20261226.ts
     startCommand: npm run start:staging
     healthCheckPath: /api/health
     envVars:
@@ -39,7 +39,11 @@ services:
       - key: PAYMENT_PROVIDER
         value: mock
       - key: SMS_PROVIDER
-        value: console
+        value: firebase
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
       - key: STORAGE_DIR
         value: /tmp/dwaartak-storage
       - key: DATABASE_URL

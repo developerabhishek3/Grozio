@@ -1,6 +1,7 @@
 import type { Shop, ShopType } from "@prisma/client";
 import { PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { istParts } from "@/lib/time";
+import { CHOPATI_SLUG, isChopatiLive } from "@/lib/chopati";
 import { isOpenAt } from "./pricing";
 import type { PlatformSettings } from "./settings-defaults";
 
@@ -24,6 +25,7 @@ export function shopGate(
   if (!shop.isAcceptingOrders) return { orderable: false, reason: "paused" };
   // Platform own-stock hub is always open (milk / veg / fruit 24×7).
   if (shop.slug === PLATFORM_SHOP_SLUG) return { orderable: true };
+  if (shop.slug === CHOPATI_SLUG && !isChopatiLive(now)) return { orderable: false, reason: "closed" };
   const p = istParts(now);
   if (!isOpenAt(shop.openingHours, p.weekday, p.hhmm)) return { orderable: false, reason: "closed" };
   return { orderable: true };

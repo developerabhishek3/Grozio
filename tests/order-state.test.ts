@@ -4,13 +4,21 @@ import { allowedNext, canTransition, customerCancelMode } from "@/server/order-s
 describe("order state machine", () => {
   it("follows the happy path with the right actors", () => {
     expect(canTransition("PENDING_PAYMENT", "PLACED", "SYSTEM")).toBe(true);
-    expect(canTransition("PLACED", "ACCEPTED", "VENDOR")).toBe(true);
-    expect(canTransition("ACCEPTED", "PREPARING", "VENDOR")).toBe(true);
-    expect(canTransition("PREPARING", "READY_FOR_PICKUP", "VENDOR")).toBe(true);
+    expect(canTransition("PLACED", "ACCEPTED", "SUBADMIN")).toBe(true);
+    expect(canTransition("ACCEPTED", "PREPARING", "SUBADMIN")).toBe(true);
+    expect(canTransition("PREPARING", "READY_FOR_PICKUP", "SUBADMIN")).toBe(true);
     expect(canTransition("READY_FOR_PICKUP", "RIDER_ASSIGNED", "SYSTEM")).toBe(true);
     expect(canTransition("RIDER_ASSIGNED", "PICKED_UP", "DELIVERY")).toBe(true);
     expect(canTransition("PICKED_UP", "OUT_FOR_DELIVERY", "DELIVERY")).toBe(true);
     expect(canTransition("OUT_FOR_DELIVERY", "DELIVERED", "DELIVERY")).toBe(true);
+  });
+
+  it("prevents vendors from processing orders", () => {
+    for (const status of ["PLACED", "ACCEPTED", "PREPARING", "READY_FOR_PICKUP", "CANCELLATION_REQUESTED"] as const) {
+      expect(allowedNext(status, "VENDOR")).toEqual([]);
+    }
+    expect(canTransition("PLACED", "ACCEPTED", "ADMIN")).toBe(true);
+    expect(canTransition("CANCELLED", "REFUND_INITIATED", "SUBADMIN")).toBe(false);
   });
 
   it("blocks skipped or unauthorised transitions", () => {

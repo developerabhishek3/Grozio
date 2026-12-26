@@ -9,7 +9,11 @@ import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation } from "@/server/store";
 import { ProductCard } from "@/components/store/cards";
 import { StoreImage } from "@/components/store/store-image";
+import { HScroll } from "@/components/h-scroll";
 import { Alert, Badge, EmptyState, cn } from "@/components/ui";
+import { CHOPATI_CATEGORIES, CHOPATI_SLUG, isChopatiLive } from "@/lib/chopati";
+import { ChopatiStatus } from "@/components/store/chopati-section";
+import { ChopatiRefresh } from "@/components/store/chopati-refresh";
 
 export async function generateMetadata({
   params,
@@ -25,7 +29,7 @@ export default async function ShopPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ cat?: string; q?: string }>;
+  searchParams: Promise<{ cat?: string; q?: string; section?: string }>;
 }) {
   const [{ slug }, sp, { t, lang }] = await Promise.all([
     params,
@@ -44,6 +48,9 @@ export default async function ShopPage({
         adminDisabled: false,
         category: { active: true },
         ...(sp.cat ? { categoryId: sp.cat } : {}),
+        ...(slug === CHOPATI_SLUG && CHOPATI_CATEGORIES.some((c) => c.id === sp.section)
+          ? { tags: { has: `chopati:${sp.section}` } }
+          : {}),
         ...(sp.q
           ? {
               OR: [
@@ -58,7 +65,10 @@ export default async function ShopPage({
         variants: { where: { active: true }, orderBy: { sortOrder: "asc" } },
         category: true,
       },
-      orderBy: [{ category: { sortOrder: "asc" } }, { soldCount: "desc" }],
+      orderBy:
+        slug === CHOPATI_SLUG
+          ? [{ createdAt: "asc" }]
+          : [{ category: { sortOrder: "asc" } }, { soldCount: "desc" }],
     }),
     db.review.findMany({
       where: { shopId: shop.id, hidden: false, comment: { not: null } },
@@ -129,6 +139,12 @@ export default async function ShopPage({
             </span>
           )}
         </div>
+        {slug === CHOPATI_SLUG && (
+          <div className="mt-3">
+            <ChopatiRefresh initialLive={isChopatiLive()} />
+            <ChopatiStatus shop={shop} lang={lang} />
+          </div>
+        )}
         <div className="mt-3 space-y-2">
           {!shop.gate.orderable && (
             <Alert tone="red">
@@ -153,12 +169,39 @@ export default async function ShopPage({
           className="h-10 w-full rounded-lg border border-gray-200 bg-white px-3 text-sm"
         />
       </form>
-      {cats.length > 1 && (
-        <div className="scrollbar-none mt-3 flex gap-2 overflow-x-auto">
+      {slug === CHOPATI_SLUG && (
+        <HScroll className="mt-3 flex gap-2 pb-1">
           <Link
             href={`/shops/${shop.slug}`}
             className={cn(
-              "whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold",
+              "inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3 text-xs font-semibold",
+              !CHOPATI_CATEGORIES.some((c) => c.id === sp.section)
+                ? "border-orange-700 bg-orange-700 text-white"
+                : "bg-white",
+            )}
+          >
+            {t("shop.allMenu")}
+          </Link>
+          {CHOPATI_CATEGORIES.map((c) => (
+            <Link
+              key={c.id}
+              href={`/shops/${shop.slug}?section=${c.id}`}
+              className={cn(
+                "inline-flex min-h-11 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-3 text-xs font-semibold",
+                sp.section === c.id ? "border-orange-700 bg-orange-700 text-white" : "bg-white",
+              )}
+            >
+              <span aria-hidden>{c.icon}</span> {pick(lang, c.en, c.hi)}
+            </Link>
+          ))}
+        </HScroll>
+      )}
+      {cats.length > 1 && (
+        <HScroll className="mt-3 flex gap-2">
+          <Link
+            href={`/shops/${shop.slug}`}
+            className={cn(
+              "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-xs font-semibold",
               !sp.cat
                 ? "border-brand-green bg-green-50 text-brand-green"
                 : "bg-white",
@@ -171,7 +214,7 @@ export default async function ShopPage({
               key={c.id}
               href={`/shops/${shop.slug}?cat=${c.id}`}
               className={cn(
-                "whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold",
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-xs font-semibold",
                 sp.cat === c.id
                   ? "border-brand-green bg-green-50 text-brand-green"
                   : "bg-white",
@@ -180,7 +223,7 @@ export default async function ShopPage({
               {c.icon} {pick(lang, c.name, c.nameHi)}
             </Link>
           ))}
-        </div>
+        </HScroll>
       )}
 
       <div className="mt-4">

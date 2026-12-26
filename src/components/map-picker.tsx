@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode, type RefObject } from "rea
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, Marker as LMarker } from "leaflet";
 import { useI18n } from "@/components/providers";
-import { addStreetBasemap } from "@/lib/map-basemap";
+import { addStreetBasemap, leafletMapOptions } from "@/lib/map-basemap";
 import { googleMapsBrowserKey, loadGoogleMaps, type GMap, type GMarker } from "@/lib/google-maps";
 
 const NIWARI = { lat: 25.3505, lng: 78.8005 };
@@ -279,11 +279,7 @@ function LeafletMapPicker({ name = "", initial, onChange, height = 320, readOnly
       const L = (await import("leaflet")).default;
       if (cancelled || !el.current || mapRef.current) return;
       const start = initial ?? NIWARI;
-      const map = L.map(el.current, {
-        zoomControl: false,
-        attributionControl: true,
-        scrollWheelZoom: true,
-      }).setView([start.lat, start.lng], initial ? 17 : 15);
+      const map = L.map(el.current, leafletMapOptions("picker")).setView([start.lat, start.lng], initial ? 17 : 15);
 
       addStreetBasemap(L, map);
       L.control.zoom({ position: "topright" }).addTo(map);

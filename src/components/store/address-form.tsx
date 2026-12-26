@@ -22,7 +22,7 @@ export function AddressForm({ address, defaultName, defaultPhone, returnTo }: { 
           <Input name="house" required defaultValue={address?.house} maxLength={80} />
         </Field>
         <Field label={t("addr.locality")} required>
-          <Input name="locality" required defaultValue={address?.locality} maxLength={120} placeholder="Civil Line / Tigela / Kena…" />
+          <Input name="locality" required defaultValue={address?.locality} maxLength={120} placeholder="Police Colony / Tulsipuram / Talpura Mohalla…" />
         </Field>
         <Field label={t("addr.landmark")}>
           <Input name="landmark" defaultValue={address?.landmark ?? ""} maxLength={120} />

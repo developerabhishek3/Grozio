@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Firebase phone authentication supports local testing through 127.0.0.1.
+  allowedDevOrigins: ["127.0.0.1"],
   // Every page in this app depends on per-request session/language cookies,
   // so we render dynamically instead of using Cache Components.
   cacheComponents: false,

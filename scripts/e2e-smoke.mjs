@@ -8,6 +8,8 @@
 import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
+import { localTestLogin } from "./local-test-login.mjs";
+import { processAsSubadmin } from "./subadmin-test-helper.mjs";
 
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const ORIGIN = new URL(BASE).origin;
@@ -54,21 +56,7 @@ async function api(path, { method = "GET", body, cookie } = {}) {
 }
 
 async function login(phone, name) {
-  let s = await api("/api/auth/otp/send", { method: "POST", body: { phone } });
-  if (s.json?.retryAfterSec) {
-    await new Promise((r) => setTimeout(r, (s.json.retryAfterSec + 1) * 1000));
-    s = await api("/api/auth/otp/send", { method: "POST", body: { phone } });
-  }
-  if (!s.json?.devCode) throw new Error(`OTP send failed for ${phone}: ${s.text}`);
-  const res = await fetch(BASE + "/api/auth/otp/verify", {
-    method: "POST",
-    headers: { origin: ORIGIN, "content-type": "application/json" },
-    body: JSON.stringify({ phone, code: s.json.devCode, name }),
-  });
-  const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-  const json = await res.json();
-  if (!cookie.includes("gz_session=")) throw new Error(`login failed for ${phone}: ${JSON.stringify(json)}`);
-  return { cookie, user: json };
+  return localTestLogin(db, BASE, phone, name);
 }
 
 async function page(path, cookie) {
@@ -197,8 +185,13 @@ async function main() {
 
   const otherShop = await page(`/orders/${orderId}`, otherVendor.cookie);
   check("another vendor cannot view this order", otherShop.status !== 200 || !otherShop.html.includes(cod.json.orderNo), otherShop.status);
-  const deny = await action("vendorOrderAction", { orderId, op: "accept" }, otherVendor.cookie, "/vendor/orders");
-  check("another vendor cannot accept this order", !deny.ok, deny.error);
+  const { getTestSubadmin } = await import("./subadmin-test-helper.mjs");
+  const sub = await getTestSubadmin(db, login);
+  await page(`/subadmin/orders/${orderId}`, sub.cookie);
+  for (const [who, account] of [["another vendor", otherVendor], ["the order's vendor", vendor], ["customer", customer]]) {
+    const deny = await action("subadminOrderAction", { orderId, op: "accept", from: "PLACED" }, account.cookie, "/account");
+    check(`${who} cannot accept this order`, !deny.ok, deny.error);
+  }
 
   section("Realtime (SSE)");
   const sseCtrl = new AbortController();
@@ -217,10 +210,10 @@ async function main() {
     } catch {}
   })();
 
-  section("Vendor: accept → preparing → ready");
+  section("Subadmin: accept → preparing → ready");
   for (const op of ["accept", "preparing", "ready"]) {
-    const r = await action("vendorOrderAction", { orderId, op }, vendor.cookie, "/vendor/orders");
-    check(`vendor ${op}`, r.ok, r.error ?? r.text.slice(0, 200));
+    const r = await processAsSubadmin({ db, login, action, page }, orderId, op);
+    check(`subadmin ${op}`, r.ok, r.error ?? r.text.slice(0, 200));
   }
   await new Promise((r) => setTimeout(r, 1500));
   check("customer received realtime status events", sseEvents.join("").includes(orderId) || sseEvents.join("").includes("order"), sseEvents.join("").slice(0, 200));
@@ -270,7 +263,7 @@ async function main() {
   await db.setting.upsert({ where: { key: "operations" }, create: { key: "operations", value: { autoAssignRiders: true } }, update: { value: { ...(ops?.value ?? {}), autoAssignRiders: true } } });
   try {
     const auto = await api("/api/orders", { method: "POST", cookie: customer.cookie, body: { shopId: shop.id, items, addressId: address.id, paymentMethod: "COD", idempotencyKey: randomUUID().replace(/-/g, "") } });
-    for (const op of ["accept", "ready"]) await action("vendorOrderAction", { orderId: auto.json.orderId, op }, vendor.cookie, "/vendor/orders");
+    for (const op of ["accept", "preparing", "ready"]) await processAsSubadmin({ db, login, action, page }, auto.json.orderId, op);
     await new Promise((r) => setTimeout(r, 1000));
     const offer = await db.deliveryAssignment.findFirst({ where: { orderId: auto.json.orderId, status: "OFFERED" } });
     check("ready order auto-offered to an online rider", offer?.mode === "AUTO", offer);
@@ -289,16 +282,16 @@ async function main() {
   section("Online order (mock gateway) → reject → auto refund");
   const onl = await api("/api/orders", { method: "POST", cookie: customer.cookie, body: { shopId: shop.id, items: [{ variantId: variant.id, qty: 1 }], addressId: address.id, paymentMethod: "ONLINE", idempotencyKey: randomUUID().replace(/-/g, "") } });
   check("online order created in PENDING_PAYMENT", onl.json?.status === "PENDING_PAYMENT" && onl.json?.checkout?.gatewayOrderId, onl.text);
-  const earlyAccept = await action("vendorOrderAction", { orderId: onl.json.orderId, op: "accept" }, vendor.cookie, "/vendor/orders");
-  check("vendor cannot accept an unpaid order", !earlyAccept.ok);
+  const earlyAccept = await processAsSubadmin({ db, login, action, page }, onl.json.orderId, "accept");
+  check("subadmin cannot accept an unpaid order", !earlyAccept.ok);
   const pay = await api("/api/payments/mock", { method: "POST", cookie: customer.cookie, body: { gatewayOrderId: onl.json.checkout.gatewayOrderId, outcome: "success" } });
   check("mock payment captured server-side", pay.json?.ok === true, pay.text);
   const paid = await db.order.findUniqueOrThrow({ where: { id: onl.json.orderId } });
   check("paid order moves to PLACED", paid.status === "PLACED" && paid.paymentStatus === "CAPTURED", paid.status + "/" + paid.paymentStatus);
   const replay = await api("/api/payments/mock", { method: "POST", cookie: customer.cookie, body: { gatewayOrderId: onl.json.checkout.gatewayOrderId, outcome: "success" } });
   check("replayed capture is idempotent", replay.json?.outcome !== "confirmed" || replay.json?.ok, replay.json);
-  const rej = await action("vendorOrderAction", { orderId: onl.json.orderId, op: "reject", reason: "OUT_OF_STOCK" }, vendor.cookie, "/vendor/orders");
-  check("vendor rejects paid order", rej.ok, rej.error);
+  const rej = await processAsSubadmin({ db, login, action, page }, onl.json.orderId, "reject", { reason: "Items out of stock" });
+  check("subadmin rejects paid order", rej.ok, rej.error);
   await new Promise((r) => setTimeout(r, 500));
   const refunded = await db.order.findUniqueOrThrow({ where: { id: onl.json.orderId }, include: { refunds: true } });
   check("rejection triggers a refund", refunded.refunds.length === 1 && ["REFUNDED", "REFUND_INITIATED"].includes(refunded.status), { status: refunded.status, refunds: refunded.refunds.map((r) => r.status) });

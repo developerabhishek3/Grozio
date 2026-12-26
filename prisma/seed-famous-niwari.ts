@@ -233,24 +233,8 @@ async function upsertItem(shopId: string, cats: Record<string, string>, p: Item)
 }
 
 async function ensureZone(townId: string, shop: FamousShop) {
-  let zone = await db.serviceZone.findFirst({ where: { townId, name: shop.zone } });
-  if (!zone) {
-    zone = await db.serviceZone.create({
-      data: {
-        townId,
-        name: shop.zone,
-        nameHi: shop.zoneHi ?? shop.zone,
-        anchorNote: `Anchor: ${shop.name}`,
-        centerLat: shop.zoneLat ?? shop.lat,
-        centerLng: shop.zoneLng ?? shop.lng,
-        radiusKm: shop.zone === "Jayora Mora" ? 5 : 3,
-        active: true,
-      },
-    });
-  } else {
-    await db.serviceZone.update({ where: { id: zone.id }, data: { active: true } });
-  }
-  return zone;
+  const { resolveNiwariZone, zoneForSeedShop } = await import("./seed-zones-niwari");
+  return resolveNiwariZone(db, townId, zoneForSeedShop(shop.slug, shop.zone));
 }
 
 async function main() {

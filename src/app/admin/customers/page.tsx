@@ -9,7 +9,7 @@ export const metadata = { title: "Customers" };
 
 export default async function AdminCustomers({ searchParams }: { searchParams: Promise<{ q?: string; role?: string }> }) {
   const sp = await searchParams;
-  const where: Prisma.UserWhereInput = { role: (["CUSTOMER", "VENDOR", "DELIVERY", "ADMIN"].includes(sp.role ?? "") ? sp.role : "CUSTOMER") as Role };
+  const where: Prisma.UserWhereInput = { role: (["CUSTOMER", "VENDOR", "DELIVERY", "SUBADMIN", "ADMIN"].includes(sp.role ?? "") ? sp.role : "CUSTOMER") as Role };
   if (sp.q) where.OR = [{ phone: { contains: sp.q.replace(/\D/g, "") || sp.q } }, { name: { contains: sp.q, mode: "insensitive" } }];
   const users = await db.user.findMany({
     where,
@@ -25,7 +25,7 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
       <form className="mb-3 flex gap-2">
         <Input name="q" defaultValue={sp.q} placeholder="Phone or name" className="max-w-xs" />
         <Select name="role" defaultValue={sp.role ?? "CUSTOMER"} className="w-40">
-          {["CUSTOMER", "VENDOR", "DELIVERY", "ADMIN"].map((r) => (
+          {["CUSTOMER", "VENDOR", "DELIVERY", "SUBADMIN", "ADMIN"].map((r) => (
             <option key={r}>{r}</option>
           ))}
         </Select>

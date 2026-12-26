@@ -154,23 +154,8 @@ async function main() {
   if (!town) throw new Error("Run npm run db:seed first (Niwari town missing)");
 
   const cats = Object.fromEntries((await db.category.findMany()).map((c) => [c.slug, c.id]));
-  let zone = await db.serviceZone.findFirst({ where: { townId: town.id, name: "Siddha Toriya" } });
-  if (!zone) {
-    zone = await db.serviceZone.create({
-      data: {
-        townId: town.id,
-        name: "Siddha Toriya",
-        nameHi: "सिद्ध तोरिया",
-        anchorNote: "Anchor: Bikaner Misthan Bhandar",
-        centerLat: 25.3449,
-        centerLng: 78.8037,
-        radiusKm: 2.5,
-        active: true,
-      },
-    });
-  } else {
-    await db.serviceZone.update({ where: { id: zone.id }, data: { active: true, radiusKm: 2.5 } });
-  }
+  const { resolveNiwariZone } = await import("./seed-zones-niwari");
+  const zone = await resolveNiwariZone(db, town.id, "Siddha Toriya");
 
   const phone = "919000000040";
   const user = await db.user.upsert({

@@ -40,7 +40,7 @@ function ShopCartCard({ sc, loggedIn }: { sc: ShopCart; loggedIn: boolean }) {
         <Link href={`/shops/${sc.shopSlug}`} className="font-bold">
           🏪 {pick(sc.shopName, sc.shopNameHi)}
         </Link>
-        <button className="text-xs font-semibold text-red-600" onClick={() => clearShop(sc.shopId)}>
+        <button type="button" className="min-h-11 px-2 text-xs font-semibold text-red-600" onClick={() => clearShop(sc.shopId)}>
           {t("common.clear")}
         </button>
       </div>
@@ -61,12 +61,12 @@ function ShopCartCard({ sc, loggedIn }: { sc: ShopCart; loggedIn: boolean }) {
                   </div>
                 )}
               </div>
-              <div className="inline-flex h-8 items-center rounded-lg bg-brand-green font-bold text-white">
-                <button className="px-2.5" aria-label="Decrease" onClick={() => updateLineQty(sc.shopId, l.variantId, l.qty - 1)}>
+              <div className="inline-flex h-11 items-center rounded-lg bg-brand-green font-bold text-white">
+                <button type="button" className="h-full min-w-11 px-2.5" aria-label="Decrease" onClick={() => updateLineQty(sc.shopId, l.variantId, l.qty - 1)}>
                   −
                 </button>
                 <span>{l.qty}</span>
-                <button className="px-2.5" aria-label="Increase" disabled={ql ? l.qty >= ql.stock : false} onClick={() => updateLineQty(sc.shopId, l.variantId, l.qty + 1)}>
+                <button type="button" className="h-full min-w-11 px-2.5" aria-label="Increase" disabled={ql ? l.qty >= ql.stock : false} onClick={() => updateLineQty(sc.shopId, l.variantId, l.qty + 1)}>
                   +
                 </button>
               </div>

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, Marker as LMarker, Polyline } from "leaflet";
 import { useI18n } from "@/components/providers";
-import { addSatelliteBasemap, addStreetBasemap } from "@/lib/map-basemap";
+import { addSatelliteBasemap, addStreetBasemap, bindCoarseMapPan, leafletMapOptions } from "@/lib/map-basemap";
 import {
   googleMapsBrowserKey,
   loadGoogleMaps,
@@ -181,14 +181,14 @@ function TrackingChrome({
             <button
               type="button"
               onClick={() => setMode("street")}
-              className={cn("px-2.5 py-1", mode === "street" ? "bg-brand-green text-white" : "text-gray-600 hover:bg-gray-50")}
+              className={cn("min-h-11 px-3 py-1", mode === "street" ? "bg-brand-green text-white" : "text-gray-600 hover:bg-gray-50")}
             >
               {lang === "hi" ? "सड़क" : "Map"}
             </button>
             <button
               type="button"
               onClick={() => setMode("satellite")}
-              className={cn("px-2.5 py-1", mode === "satellite" ? "bg-brand-green text-white" : "text-gray-600 hover:bg-gray-50")}
+              className={cn("min-h-11 px-3 py-1", mode === "satellite" ? "bg-brand-green text-white" : "text-gray-600 hover:bg-gray-50")}
             >
               {lang === "hi" ? "सैटेलाइट" : "Satellite"}
             </button>
@@ -273,7 +273,7 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
           zoomControl: true,
           zoomControlOptions: { position: gmaps.ControlPosition.RIGHT_TOP },
           clickableIcons: true,
-          gestureHandling: "greedy",
+          gestureHandling: window.matchMedia("(pointer: coarse)").matches ? "cooperative" : "greedy",
           styles: [], // default Google look
         });
         mapRef.current = map;
@@ -428,14 +428,16 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
   useEffect(() => {
     let cancelled = false;
     let resizeObs: ResizeObserver | null = null;
+    let unbindPan: (() => void) | null = null;
     (async () => {
       const L = (await import("leaflet")).default;
       if (cancelled || !el.current || mapRef.current) return;
       LRef.current = L;
       const start = initial?.shop ?? { lat: 25.3505, lng: 78.8005 };
-      const map = L.map(el.current, { zoomControl: false, attributionControl: true, scrollWheelZoom: true }).setView([start.lat, start.lng], 15);
+      const map = L.map(el.current, leafletMapOptions("track")).setView([start.lat, start.lng], 15);
       addStreetBasemap(L, map);
       L.control.zoom({ position: "topright" }).addTo(map);
+      unbindPan = bindCoarseMapPan(map);
       map.on("zoomstart movestart", (e) => {
         if (programmaticMoveRef.current) return;
         if (!(e as { originalEvent?: Event }).originalEvent) return;
@@ -457,6 +459,7 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
     })().catch((err) => console.error("[live-map] init failed", err));
     return () => {
       cancelled = true;
+      unbindPan?.();
       resizeObs?.disconnect();
       setMapReady(false);
       mapRef.current?.remove();

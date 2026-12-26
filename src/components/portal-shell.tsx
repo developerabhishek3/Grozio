@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { NotificationBell } from "./notification-bell";
 import { LangToggle, LogoutButton } from "./store/client-bits";
 import { useI18n } from "./providers";
+import { HScroll } from "./h-scroll";
 import { cn } from "./ui";
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number };
@@ -17,28 +18,28 @@ export function PortalShell({ title, nav, headerExtra, children }: { title: stri
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-40 border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-3 py-2">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
           <Link href="/" className="text-lg font-black">
             <span className="text-brand-yellow-dark">Dwaar</span>
             <span className="text-brand-green">Tak</span>
           </Link>
           <span className="hidden rounded bg-gray-900 px-2 py-0.5 text-xs font-bold text-white sm:inline">{title}</span>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
             {headerExtra}
             <NotificationBell />
             <EnableAlerts />
             <LangToggle />
-            <LogoutButton />
+            <LogoutButton className="whitespace-nowrap" />
           </div>
         </div>
-        <nav className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-2 pb-1 md:hidden">
+        <HScroll className="mx-auto flex max-w-7xl gap-1 px-2 pb-1 md:hidden">
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className={cn("whitespace-nowrap rounded-full px-3 py-1 text-sm", active(n.href) ? "bg-brand-green text-white" : "text-gray-700")}>
+            <Link key={n.href} href={n.href} className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-sm", active(n.href) ? "bg-brand-green text-white" : "text-gray-700")}>
               {n.icon} {n.label}
               {!!n.badge && <span className="ml-1 rounded-full bg-red-600 px-1.5 text-xs text-white">{n.badge}</span>}
             </Link>
           ))}
-        </nav>
+        </HScroll>
       </header>
       <div className="mx-auto flex max-w-7xl gap-4 px-3 py-4">
         <aside className="hidden w-52 shrink-0 md:block">
@@ -80,7 +81,7 @@ function EnableAlerts() {
         } catch {}
         setState((await Notification.requestPermission()) as "granted" | "default" | "denied");
       }}
-      className="rounded-lg bg-brand-yellow px-2 py-1 text-xs font-semibold"
+          className="whitespace-nowrap rounded-lg bg-brand-yellow px-2 py-1 text-xs font-semibold"
     >
       🔔 {t("vendor.enableNotifications")}
     </button>

@@ -7,7 +7,7 @@ import { handle } from "@/server/http";
 /** Re-opens checkout for an unpaid order (Razorpay allows several attempts per gateway order). */
 export async function POST(req: Request) {
   return handle(async () => {
-    const user = await assertRole(["CUSTOMER", "ADMIN", "VENDOR", "DELIVERY"]);
+    const user = await assertRole(["CUSTOMER", "ADMIN", "SUBADMIN", "VENDOR", "DELIVERY"]);
     const { orderId } = z.object({ orderId: z.string() }).parse(await req.json());
     const order = await db.order.findFirst({
       where: { id: orderId, customerId: user.id, status: { in: ["PENDING_PAYMENT", "PAYMENT_FAILED"] } },

@@ -10,7 +10,7 @@ import { handle } from "@/server/http";
 export async function POST(req: Request) {
   return handle(async () => {
     if (!isMock()) return Response.json({ error: "Not available" }, { status: 404 });
-    const user = await assertRole(["CUSTOMER", "ADMIN", "VENDOR", "DELIVERY"]);
+    const user = await assertRole(["CUSTOMER", "ADMIN", "SUBADMIN", "VENDOR", "DELIVERY"]);
     const body = z.object({ gatewayOrderId: z.string().startsWith("mock_order_"), outcome: z.enum(["success", "failure"]) }).parse(await req.json());
     const payment = await db.payment.findUnique({ where: { gatewayOrderId: body.gatewayOrderId }, include: { order: true } });
     if (!payment || payment.order.customerId !== user.id) return Response.json({ error: "Not found" }, { status: 404 });

@@ -40,7 +40,7 @@ function loadAdminPhones(): string[] {
   }
 }
 
-/** Hosted staging only — never set on the real live store. Enables mock pay + on-screen OTP. */
+/** Hosted staging only — never set on the real live store. Enables mock payments. */
 const allowTestProviders = process.env.ALLOW_TEST_PROVIDERS === "true";
 const isProd = process.env.NODE_ENV === "production";
 
@@ -61,8 +61,12 @@ export const env = {
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET ?? "",
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET ?? "",
 
-  // SMS OTP: "msg91" for real SMS; "console" logs / may show OTP on login in testMode.
-  smsProvider: (process.env.SMS_PROVIDER ?? "console") as "msg91" | "console",
+  // Login OTP is always sent as a real SMS.
+  smsProvider: (process.env.SMS_PROVIDER ?? "firebase") as "firebase" | "msg91" | "console",
+  firebaseApiKey: process.env.FIREBASE_API_KEY ?? "",
+  firebaseProjectId: process.env.FIREBASE_PROJECT_ID ?? "",
+  firebaseAppId: process.env.FIREBASE_APP_ID ?? "",
+  firebaseAuthDomain: process.env.FIREBASE_AUTH_DOMAIN ?? "",
   msg91AuthKey: process.env.MSG91_AUTH_KEY ?? "",
   /** MSG91 OTP section template id (must contain ##OTP##). */
   msg91OtpTemplateId: process.env.MSG91_OTP_TEMPLATE_ID ?? "",

@@ -15,13 +15,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const shops = loc ? await getShopsForLocation() : [];
   const serviceable = loc ? shops.some((s) => s.delivery?.serviceable) : null;
   const brand = pick(lang, settings.brand.name, settings.brand.nameHi);
-  const roleHome = user?.role === "ADMIN" ? "/admin" : user?.role === "VENDOR" ? "/vendor" : user?.role === "DELIVERY" ? "/delivery" : null;
+  const roleHome = user?.role === "ADMIN" ? "/admin" : user?.role === "SUBADMIN" ? "/subadmin" : user?.role === "VENDOR" ? "/vendor" : user?.role === "DELIVERY" ? "/delivery" : null;
 
   return (
-    <div className="flex min-h-screen flex-col pb-20 md:pb-0">
+    <div className="flex min-h-screen flex-col pb-[4.75rem] md:pb-0">
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-3 py-2 md:gap-6 md:px-4">
-          <Link href="/" className="shrink-0 text-xl font-black tracking-tight md:text-2xl">
+          <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-xl font-black tracking-tight md:text-2xl">
             {(() => {
               const [a, b] =
                 brand === "DwaarTak" ? (["Dwaar", "Tak"] as const) : brand === "द्वार तक" ? (["द्वार", " तक"] as const) : ([brand.slice(0, Math.ceil(brand.length / 2)), brand.slice(Math.ceil(brand.length / 2))] as const);
@@ -48,7 +48,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           {user && <NotificationBell initialUnread={unread} />}
           {roleHome && (
             <Link href={roleHome} className="hidden rounded-lg bg-gray-900 px-3 py-2 text-xs font-bold text-white md:inline-block">
-              {user?.role === "ADMIN" ? t("admin.panel") : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
+              {user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
             </Link>
           )}
           <Link href={user ? "/account" : "/login"} className="hidden text-sm font-semibold md:inline">
@@ -57,7 +57,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           <CartButton />
         </div>
         <form action="/search" className="px-3 pb-2 md:hidden" role="search">
-          <input name="q" placeholder={t("home.searchPlaceholder")} className="h-10 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 text-sm outline-none focus:border-brand-green" aria-label={t("common.search")} />
+          <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 text-base outline-none focus:border-brand-green" aria-label={t("common.search")} />
         </form>
       </header>
 
@@ -70,15 +70,15 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <p className="mt-1 text-gray-600">{pick(lang, settings.brand.tagline, settings.brand.taglineHi)}</p>
           </div>
           <nav className="flex flex-col gap-1.5">
-            <Link href="/about">{t("page.about")}</Link>
-            <Link href="/contact">{t("page.contact")}</Link>
-            <Link href="/faq">{t("page.faq")}</Link>
+            <Link href="/about" className="inline-flex min-h-11 items-center">{t("page.about")}</Link>
+            <Link href="/contact" className="inline-flex min-h-11 items-center">{t("page.contact")}</Link>
+            <Link href="/faq" className="inline-flex min-h-11 items-center">{t("page.faq")}</Link>
           </nav>
           <nav className="flex flex-col gap-1.5">
-            <Link href="/terms">{t("page.terms")}</Link>
-            <Link href="/privacy">{t("page.privacy")}</Link>
-            <Link href="/refund-policy">{t("page.refund")}</Link>
-            <Link href="/credits">{t("page.credits")}</Link>
+            <Link href="/terms" className="inline-flex min-h-11 items-center">{t("page.terms")}</Link>
+            <Link href="/privacy" className="inline-flex min-h-11 items-center">{t("page.privacy")}</Link>
+            <Link href="/refund-policy" className="inline-flex min-h-11 items-center">{t("page.refund")}</Link>
+            <Link href="/credits" className="inline-flex min-h-11 items-center">{t("page.credits")}</Link>
           </nav>
           <nav className="flex flex-col gap-1.5">
             <Link href="/vendor/register" className="font-semibold text-brand-green">

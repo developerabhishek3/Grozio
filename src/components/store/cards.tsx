@@ -46,7 +46,7 @@ export function ProductCard({
           {off > 0 && <div className="text-[11px] text-gray-400 line-through">{formatPaise(v.mrpPaise)}</div>}
         </div>
         {product.variants.length > 1 ? (
-          <Link href={`/products/${product.id}`} className="rounded-lg border border-brand-green px-2 py-1 text-xs font-bold text-brand-green">
+          <Link href={`/products/${product.id}`} className="inline-flex min-h-11 items-center rounded-lg border border-brand-green px-2.5 text-xs font-bold text-brand-green">
             {product.variants.length} {lang === "hi" ? "विकल्प" : "options"}
           </Link>
         ) : (

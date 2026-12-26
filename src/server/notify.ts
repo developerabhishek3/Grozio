@@ -26,7 +26,7 @@ export type OrderEvent =
 
 // PRD §7.4 notification matrix.
 const MATRIX: Record<OrderEvent, { customer: boolean; vendor: boolean; rider: boolean; admin: boolean }> = {
-  new: { customer: true, vendor: true, rider: false, admin: true },
+  new: { customer: true, vendor: false, rider: false, admin: true },
   accepted: { customer: true, vendor: true, rider: false, admin: true },
   rejected: { customer: true, vendor: true, rider: false, admin: true },
   preparing: { customer: true, vendor: false, rider: true, admin: false },
@@ -37,10 +37,10 @@ const MATRIX: Record<OrderEvent, { customer: boolean; vendor: boolean; rider: bo
   delivered: { customer: true, vendor: true, rider: true, admin: true },
   delivery_failed: { customer: true, vendor: true, rider: true, admin: true },
   payment_failed: { customer: true, vendor: false, rider: false, admin: true },
-  cancel_requested: { customer: true, vendor: true, rider: false, admin: true },
+  cancel_requested: { customer: true, vendor: false, rider: false, admin: true },
   cancelled: { customer: true, vendor: true, rider: true, admin: true },
   refund: { customer: true, vendor: false, rider: false, admin: true },
-  unaccepted_alert: { customer: false, vendor: true, rider: false, admin: true },
+  unaccepted_alert: { customer: false, vendor: false, rider: false, admin: true },
 };
 
 const EVENT_STATUS_KEY: Record<OrderEvent, Parameters<ReturnType<typeof makeT>>[0]> = {
@@ -82,7 +82,13 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
     });
     if (!order) return;
     const m = MATRIX[event];
-    const recipients: { id: string; lang: string; role: "customer" | "vendor" | "rider" | "admin" }[] = [];
+    const recipients: { id: string; lang: string; role: "customer" | "vendor" | "rider" | "admin" | "subadmin" }[] = [];
+    // Query directly so newly added or removed subadmins take effect immediately.
+    const subadmins = await db.user.findMany({
+      where: { role: "SUBADMIN", status: "ACTIVE" },
+      select: { id: true, lang: true, phone: true },
+    });
+    for (const a of subadmins) recipients.push({ id: a.id, lang: a.lang, role: "subadmin" });
     if (m.customer) recipients.push({ ...order.customer, role: "customer" });
     const vendorUser = order.shop.vendor?.user;
     if (m.vendor && vendorUser) recipients.push({ ...vendorUser, role: "vendor" });
@@ -95,7 +101,9 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
       .map((r) => {
         const t = makeT((r.lang as Lang) ?? "en");
         const link =
-          r.role === "customer"
+          r.role === "subadmin"
+            ? `/subadmin/orders/${order.id}`
+            : r.role === "customer"
             ? `/orders/${order.id}`
             : r.role === "vendor"
               ? `/vendor/orders?focus=${order.id}`
@@ -122,7 +130,7 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
           title: r.title,
           body: r.body,
           link: r.link,
-          sound: event === "new" || event === "unaccepted_alert" || event === "rider_assigned",
+          sound: event === "new" || event === "unaccepted_alert" || event === "rider_assigned" || event === "cancel_requested",
         }),
       ),
     );
@@ -130,12 +138,12 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
     // Out-of-band alerts: critical events must not depend on an open browser tab.
     const settings = await getSettings();
     if (event === "new" && settings.notifications.smsVendorNewOrder && env.msg91AlertTemplateId) {
-      const phone = vendorUser?.phone ?? order.shop.contactPhone;
-      if (phone) void sendSms(phone, env.msg91AlertTemplateId, { var1: `New order #${order.orderNo}` });
+      const phones = subadmins.length ? subadmins.map((a) => a.phone) : settings.notifications.adminAlertPhones;
+      for (const phone of new Set(phones)) void sendSms(phone, env.msg91AlertTemplateId, { var1: `New order #${order.orderNo}` });
     }
     if (event === "unaccepted_alert" && env.msg91AlertTemplateId) {
-      for (const p of settings.notifications.adminAlertPhones)
-        void sendSms(p, env.msg91AlertTemplateId, { var1: `Order #${order.orderNo} not accepted by ${order.shop.name}` });
+      for (const p of new Set([...settings.notifications.adminAlertPhones, ...subadmins.map((a) => a.phone)]))
+        void sendSms(p, env.msg91AlertTemplateId, { var1: `Order #${order.orderNo} awaiting acceptance for ${order.shop.name}` });
     }
     if (settings.notifications.whatsappCustomerUpdates && order.customer.whatsappOptIn && m.customer) {
       const t = makeT((order.customer.lang as Lang) ?? "en");

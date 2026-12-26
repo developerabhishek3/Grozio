@@ -19,6 +19,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const nav = [
     { href: "/admin", label: t("admin.dashboard"), icon: "📊" },
     { href: "/admin/orders", label: t("admin.orders"), icon: "📦", badge: overdue },
+    { href: "/admin/subadmins", label: "Subadmins", icon: "🧑‍💼" },
+    { href: "/subadmin", label: "Order processing", icon: "📞" },
     { href: "/account/notifications", label: t("common.notifications"), icon: "🔔", badge: unread },
     { href: "/admin/shops", label: t("admin.shops"), icon: "🏪", badge: shops },
     { href: "/admin/delivery", label: t("admin.delivery"), icon: "🛵", badge: riders },

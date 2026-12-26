@@ -8,6 +8,8 @@ import { getShopsForLocation, getStoreLocation } from "@/server/store";
 import { pickEverydayStaples } from "@/lib/catalogue";
 import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { ProductCard, ShopCard } from "@/components/store/cards";
+import { HScroll } from "@/components/h-scroll";
+import { ChopatiSection } from "@/components/store/chopati-section";
 import { EmptyState } from "@/components/ui";
 
 export default async function HomePage() {
@@ -122,15 +124,17 @@ export default async function HomePage() {
         </Link>
       </section>
 
+      <ChopatiSection shops={shops} lang={lang} t={t} />
+
       {banners.length > 0 && (
-        <div className="scrollbar-none -mx-3 flex snap-x gap-3 overflow-x-auto px-3 md:mx-0 md:grid md:grid-cols-2 md:px-0">
+        <HScroll className="-mx-3 flex snap-x gap-3 px-3 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0">
           {banners.map((b) => (
             <Link key={b.id} href={b.link ?? "/"} className="min-w-[85%] snap-start rounded-2xl p-5 md:min-w-0" style={{ background: b.bgColor, color: b.bgColor.toLowerCase() === "#f8cb46" ? "#1c1c1c" : "#fff" }}>
               <div className="text-xl font-black md:text-2xl">{pick(lang, b.title, b.titleHi)}</div>
               {b.subtitle && <div className="mt-1 text-sm font-medium opacity-90">{pick(lang, b.subtitle, b.subtitleHi)}</div>}
             </Link>
           ))}
-        </div>
+        </HScroll>
       )}
 
       {loc && live.length === 0 && <EmptyState icon="📍" title={t("loc.notServiceable")}>{t("home.noShops")}</EmptyState>}
@@ -139,7 +143,7 @@ export default async function HomePage() {
         <section>
           <div className="mb-3 flex items-center justify-between">
             <h2 className="text-lg font-bold">{t("food.nearby")}</h2>
-            <Link href="/food" className="text-sm font-semibold text-orange-700">
+            <Link href="/food" className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-orange-700">
               {t("common.all")} →
             </Link>
           </div>
@@ -179,21 +183,21 @@ export default async function HomePage() {
       {coupons.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">{t("home.offers")}</h2>
-          <div className="scrollbar-none flex gap-3 overflow-x-auto">
+          <HScroll className="flex gap-3">
             {coupons.map((c) => (
               <Link key={c.id} href="/offers" className="min-w-60 rounded-xl border-2 border-dashed border-brand-green bg-green-50 p-3">
                 <div className="font-mono text-sm font-black text-brand-green">{c.code}</div>
                 <div className="mt-1 text-sm">{pick(lang, c.description, c.descriptionHi)}</div>
               </Link>
             ))}
-          </div>
+          </HScroll>
         </section>
       )}
 
       <section>
         <div className="mb-3 flex items-center justify-between">
           <h2 className="text-lg font-bold">{t("home.popularShops")}</h2>
-          <Link href="/shops" className="text-sm font-semibold text-brand-green">
+          <Link href="/shops" className="inline-flex min-h-11 items-center px-1 text-sm font-semibold text-brand-green">
             {t("common.all")} →
           </Link>
         </div>

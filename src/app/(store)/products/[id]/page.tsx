@@ -9,6 +9,9 @@ import { getShopsForLocation } from "@/server/store";
 import { AddToCart } from "@/components/store/client-bits";
 import { ProductCard, ProductImage } from "@/components/store/cards";
 import { Alert, Badge } from "@/components/ui";
+import { CHOPATI_SLUG, isChopatiLive } from "@/lib/chopati";
+import { ChopatiStatus } from "@/components/store/chopati-section";
+import { ChopatiRefresh } from "@/components/store/chopati-refresh";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const p = await db.product.findUnique({ where: { id: (await params).id }, include: { shop: true } });
@@ -44,6 +47,12 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             {product.category.icon} {pick(lang, product.category.name, product.category.nameHi)}
           </Link>
           <h1 className="mt-1 text-2xl font-black">{name}</h1>
+          {sv && product.shop.slug === CHOPATI_SLUG && (
+            <div className="mt-2">
+              <ChopatiRefresh initialLive={isChopatiLive()} />
+              <ChopatiStatus shop={sv} lang={lang} />
+            </div>
+          )}
           {isAdmin && (
             <Link
               href={`/admin/products/${product.id}`}

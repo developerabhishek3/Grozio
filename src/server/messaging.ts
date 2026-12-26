@@ -1,29 +1,20 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { firebaseClientConfig } from "./firebase-auth";
 
-/** True when MSG91 auth + OTP template are set and SMS_PROVIDER=msg91. */
+/** True when the selected real SMS login provider is configured. */
 export function smsOtpConfigured() {
+  if (env.smsProvider === "firebase") return firebaseClientConfig() !== null;
   return env.smsProvider === "msg91" && Boolean(env.msg91AuthKey && env.msg91OtpTemplateId);
 }
 
 /**
  * Login OTP via MSG91 SendOTP API (DLT template with ##OTP##).
  * Docs: https://docs.msg91.com/otp/sendotp
- *
- * SMS_PROVIDER=console → log only (and may expose OTP on login screen in testMode).
  */
 export async function sendOtpSms(phone: string, otp: string): Promise<boolean> {
-  if (env.smsProvider === "console" || !env.msg91AuthKey) {
-    if (!env.testMode && env.smsProvider === "msg91") {
-      console.error("[sms] MSG91 not configured; OTP not sent", { phone });
-      return false;
-    }
-    console.info(`[sms:console] OTP to=${phone} code=${otp}`);
-    return true;
-  }
-
-  if (!env.msg91OtpTemplateId) {
-    console.error("[sms] MSG91_OTP_TEMPLATE_ID is missing");
+  if (!smsOtpConfigured()) {
+    console.error("[sms] Real OTP SMS is not configured; OTP not sent");
     return false;
   }
 
@@ -46,21 +37,22 @@ export async function sendOtpSms(phone: string, otp: string): Promise<boolean> {
       },
       body: JSON.stringify({}),
       signal: AbortSignal.timeout(12_000),
+      cache: "no-store",
     });
     const body = await res.text();
-    let parsed: { type?: string; message?: string } = {};
+    let parsed: { type?: string } | null = null;
     try {
-      parsed = JSON.parse(body) as { type?: string; message?: string };
+      parsed = JSON.parse(body) as { type?: string };
     } catch {
-      /* non-JSON */
+      /* An unexpected response is not a successful send. */
     }
-    if (!res.ok || (parsed.type && parsed.type !== "success")) {
-      console.error("[sms] MSG91 OTP error", res.status, body);
+    if (!res.ok || parsed?.type !== "success") {
+      console.error("[sms] MSG91 OTP error", { status: res.status, type: parsed?.type ?? "unexpected_response" });
       return false;
     }
     return true;
   } catch (e) {
-    console.error("[sms] MSG91 OTP request failed", e);
+    console.error("[sms] MSG91 OTP request failed", e instanceof Error ? e.name : "unknown error");
     return false;
   }
 }

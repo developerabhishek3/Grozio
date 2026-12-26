@@ -105,19 +105,22 @@ async function riderAssignment(orderId: string, riderUserId: string) {
   return a;
 }
 
-export async function confirmPickup(orderId: string, riderUserId: string) {
+/** A subadmin or Super Admin updating delivery after speaking with the rider. */
+export type DeliveryOperator = { id: string; role: "SUBADMIN" | "ADMIN" };
+
+export async function confirmPickup(orderId: string, riderUserId: string, operator?: DeliveryOperator) {
   const a = await riderAssignment(orderId, riderUserId);
-  await transitionOrder(orderId, "PICKED_UP", "DELIVERY", riderUserId);
+  await transitionOrder(orderId, "PICKED_UP", operator?.role ?? "DELIVERY", operator?.id ?? riderUserId);
   await db.deliveryAssignment.update({ where: { id: a.id }, data: { status: "PICKED_UP", pickedUpAt: new Date() } });
 }
 
-export async function startDelivery(orderId: string, riderUserId: string) {
+export async function startDelivery(orderId: string, riderUserId: string, operator?: DeliveryOperator) {
   await riderAssignment(orderId, riderUserId);
-  await transitionOrder(orderId, "OUT_FOR_DELIVERY", "DELIVERY", riderUserId);
+  await transitionOrder(orderId, "OUT_FOR_DELIVERY", operator?.role ?? "DELIVERY", operator?.id ?? riderUserId);
 }
 
 /** PRD: an order can be marked delivered only after the customer's OTP is verified. */
-export async function completeDelivery(orderId: string, riderUserId: string, otp: string, codCollected: boolean, proofPhotoKey?: string | null) {
+export async function completeDelivery(orderId: string, riderUserId: string, otp: string, codCollected: boolean, proofPhotoKey?: string | null, operator?: DeliveryOperator) {
   const a = await riderAssignment(orderId, riderUserId);
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
   if (order.status !== "OUT_FOR_DELIVERY") throw new OrderError("invalid_transition");
@@ -138,7 +141,7 @@ export async function completeDelivery(orderId: string, riderUserId: string, otp
         await tx.paymentEvent.create({ data: { paymentId: p.id, type: "cod_collected", fromStatus: p.status, toStatus: "CAPTURED", source: "rider", payload: { riderId: a.riderId, amount: order.totalPaise } } });
       }
     }
-    await transitionOrder(orderId, "DELIVERED", "DELIVERY", riderUserId, { note: "OTP verified" }, tx);
+    await transitionOrder(orderId, "DELIVERED", operator?.role ?? "DELIVERY", operator?.id ?? riderUserId, { note: "OTP verified" }, tx);
     await tx.deliveryAssignment.update({ where: { id: a.id }, data: { status: "COMPLETED", completedAt: new Date(), proofPhotoKey: proofPhotoKey ?? null } });
     await tx.product.updateMany({ where: { id: { in: (await tx.orderItem.findMany({ where: { orderId }, select: { productId: true } })).map((i) => i.productId) } }, data: { soldCount: { increment: 1 } } });
     await postDeliveredOrder(tx, orderId);
@@ -148,9 +151,9 @@ export async function completeDelivery(orderId: string, riderUserId: string, otp
   await creditReferralIfFirstOrder(order.customerId);
 }
 
-export async function failDelivery(orderId: string, riderUserId: string, reason: string) {
+export async function failDelivery(orderId: string, riderUserId: string, reason: string, operator?: DeliveryOperator) {
   const a = await riderAssignment(orderId, riderUserId);
-  await transitionOrder(orderId, "DELIVERY_FAILED", "DELIVERY", riderUserId, { reason });
+  await transitionOrder(orderId, "DELIVERY_FAILED", operator?.role ?? "DELIVERY", operator?.id ?? riderUserId, { reason });
   await db.deliveryAssignment.update({ where: { id: a.id }, data: { status: "FAILED", failReason: reason, completedAt: new Date() } });
 }
 

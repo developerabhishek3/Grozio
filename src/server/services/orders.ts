@@ -292,7 +292,7 @@ function assertQuoteOk(q: Quote) {
   if (q.couponIssue) throw new OrderError(`coupon_${q.couponIssue}`);
 }
 
-type TransitionOpts = { note?: string; reason?: string; skipNotify?: boolean };
+type TransitionOpts = { note?: string; reason?: string; skipNotify?: boolean; expectedFrom?: OrderStatus };
 
 /**
  * The only way an order's status changes. Enforces the state machine and uses a conditional
@@ -309,6 +309,7 @@ export async function transitionOrder(
   const run = async (tx: Tx) => {
     const order = await tx.order.findUnique({ where: { id: orderId } });
     if (!order) throw new OrderError("not_found");
+    if (opts.expectedFrom && order.status !== opts.expectedFrom) throw new OrderError("concurrent_update");
     if (!canTransition(order.status, to, actor)) throw new OrderError("invalid_transition", `${order.status} → ${to} not allowed for ${actor}`);
 
     const now = new Date();
@@ -370,7 +371,7 @@ export async function afterTransition(orderId: string, from: OrderStatus, to: Or
 
   if (to === "CANCELLED" || to === "REJECTED") {
     const { autoRefundIfPrepaid } = await import("./refunds");
-    await autoRefundIfPrepaid(orderId, to === "REJECTED" ? "Rejected by shop" : opts.reason ?? "Order cancelled");
+    await autoRefundIfPrepaid(orderId, to === "REJECTED" ? "Order rejected" : opts.reason ?? "Order cancelled");
   }
   if (to === "ACCEPTED") {
     const settings = await getSettings();
@@ -396,8 +397,8 @@ export async function customerCancel(orderId: string, customerId: string, reason
   throw new OrderError("cannot_cancel");
 }
 
-/** Vendor/admin decision on a pending cancellation request. */
-export async function resolveCancelRequest(orderId: string, approve: boolean, actor: "VENDOR" | "ADMIN", actorId: string) {
+/** Subadmin/admin decision on a pending cancellation request. */
+export async function resolveCancelRequest(orderId: string, approve: boolean, actor: "SUBADMIN" | "ADMIN", actorId: string) {
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
   if (order.status !== "CANCELLATION_REQUESTED") throw new OrderError("invalid_transition");
   if (approve) return transitionOrder(orderId, "CANCELLED", actor, actorId, { reason: order.cancelReason ?? "Cancellation approved" });

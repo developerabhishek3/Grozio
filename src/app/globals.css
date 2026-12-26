@@ -16,21 +16,37 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  height: 100%;
 }
 
 body {
   background: var(--color-surface);
   color: var(--color-brand-ink);
   font-family: var(--font-sans);
+  min-height: 100%;
+  min-height: 100dvh;
 }
 
-/* Bigger tap targets and readable text on low-end Android screens */
+/* Fast taps, no 300ms delay, no accidental double-tap zoom on controls */
 button,
 a,
 input,
 select,
-textarea {
+textarea,
+summary,
+[role="button"] {
   touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(12, 131, 47, 0.16);
+}
+
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+img,
+svg {
+  -webkit-user-drag: none;
 }
 
 input,
@@ -44,11 +60,23 @@ textarea {
   outline-offset: 2px;
 }
 
-.scrollbar-none::-webkit-scrollbar {
+.scrollbar-none::-webkit-scrollbar,
+.scroll-x::-webkit-scrollbar {
   display: none;
 }
-.scrollbar-none {
+.scrollbar-none,
+.scroll-x {
   scrollbar-width: none;
+}
+
+/* Finger-friendly horizontal rows (chips, banners, portal tabs) */
+.scroll-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  scroll-snap-type: x proximity;
 }
 
 .leaflet-container {
@@ -65,10 +93,10 @@ textarea {
 }
 
 .gz-map .leaflet-control-zoom a {
-  width: 36px !important;
-  height: 36px !important;
-  line-height: 36px !important;
-  font-size: 18px !important;
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  font-size: 20px !important;
   color: #111 !important;
   border-bottom-color: #eee !important;
 }

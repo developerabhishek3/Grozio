@@ -7,6 +7,7 @@ import { getShopsForLocation } from "@/server/store";
 import { dedupeProductsByName } from "@/lib/catalogue";
 import { isPlatformOwnStockCategory, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { ProductCard } from "@/components/store/cards";
+import { HScroll } from "@/components/h-scroll";
 import { EmptyState, PageHeader, cn } from "@/components/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -49,13 +50,13 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       </aside>
       <div className="min-w-0 flex-1">
         <PageHeader title={`${category.icon} ${pick(lang, category.name, category.nameHi)}`} subtitle={`${products.length} ${t("common.items")}`} />
-        <div className="scrollbar-none -mx-3 mb-3 flex gap-2 overflow-x-auto px-3 md:hidden">
+        <HScroll className="-mx-3 mb-3 flex gap-2 px-3 md:hidden">
           {all.map((c) => (
-            <Link key={c.id} href={`/categories/${c.slug}`} className={cn("whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold", c.id === category.id ? "border-brand-green bg-green-50 text-brand-green" : "border-gray-200 bg-white")}>
+            <Link key={c.id} href={`/categories/${c.slug}`} className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-xs font-semibold", c.id === category.id ? "border-brand-green bg-green-50 text-brand-green" : "border-gray-200 bg-white")}>
               {c.icon} {pick(lang, c.name, c.nameHi)}
             </Link>
           ))}
-        </div>
+        </HScroll>
         {products.length === 0 ? (
           <EmptyState title={t("common.none")} />
         ) : (

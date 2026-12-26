@@ -7,6 +7,8 @@
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
+import { localTestLogin } from "./local-test-login.mjs";
+import { processAsSubadmin } from "./subadmin-test-helper.mjs";
 import sharp from "sharp";
 
 const BASE = process.env.BASE ?? "http://localhost:3100";
@@ -51,22 +53,7 @@ async function api(path, { method = "GET", body, cookie } = {}) {
 }
 
 async function login(phone, name) {
-  await db.otpCode.deleteMany({ where: { phone: { startsWith: "91" } } }).catch(() => {});
-  let s = await api("/api/auth/otp/send", { method: "POST", body: { phone } });
-  if (s.json?.retryAfterSec) {
-    await new Promise((r) => setTimeout(r, (s.json.retryAfterSec + 1) * 1000));
-    s = await api("/api/auth/otp/send", { method: "POST", body: { phone } });
-  }
-  if (!s.json?.devCode) throw new Error(`OTP send failed for ${phone}: ${s.text}`);
-  const res = await fetch(BASE + "/api/auth/otp/verify", {
-    method: "POST",
-    headers: { origin: ORIGIN, "content-type": "application/json" },
-    body: JSON.stringify({ phone, code: s.json.devCode, name }),
-  });
-  const cookie = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
-  const json = await res.json();
-  if (!cookie.includes("gz_session=")) throw new Error(`login failed for ${phone}: ${JSON.stringify(json)}`);
-  return { cookie, user: json };
+  return localTestLogin(db, BASE, phone, name);
 }
 
 function actionId(name) {
@@ -150,8 +137,8 @@ async function main() {
 
   await page("/vendor/orders", vendor.cookie);
   for (const op of ["accept", "preparing", "ready"]) {
-    const r = await action("vendorOrderAction", { orderId, op }, vendor.cookie, "/vendor/orders");
-    check(`vendor ${op}`, r.ok, r.error ?? r.text.slice(0, 180));
+    const r = await processAsSubadmin({ db, login, action, page }, orderId, op);
+    check(`subadmin ${op}`, r.ok, r.error ?? r.text.slice(0, 180));
   }
 
   await page("/delivery", rider.cookie);

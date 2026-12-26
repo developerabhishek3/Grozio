@@ -115,9 +115,9 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
     minOrderPaise: 9900,
     maxItemQty: 20,
     cancellationPolicy:
-      "Orders can be cancelled free of charge until the shop accepts them. After acceptance, cancellation requests are reviewed. Orders cannot be cancelled after pickup.",
+      "Orders can be cancelled free of charge until DwaarTak accepts them. After acceptance, cancellation requests are reviewed. Orders cannot be cancelled after pickup.",
     cancellationPolicyHi:
-      "दुकान द्वारा स्वीकार किए जाने तक ऑर्डर मुफ्त में रद्द किया जा सकता है। स्वीकार होने के बाद रद्द करने के अनुरोध की समीक्षा की जाती है। पिकअप के बाद ऑर्डर रद्द नहीं किया जा सकता।",
+      "DwaarTak द्वारा स्वीकार किए जाने तक ऑर्डर मुफ्त में रद्द किया जा सकता है। स्वीकार होने के बाद रद्द करने के अनुरोध की समीक्षा की जाती है। पिकअप के बाद ऑर्डर रद्द नहीं किया जा सकता।",
   },
   tax: { platformGstin: "", invoicePrefix: "DT", deliveryFeeGstBps: 0 },
   notifications: { smsVendorNewOrder: true, whatsappCustomerUpdates: false, adminAlertPhones: [] },

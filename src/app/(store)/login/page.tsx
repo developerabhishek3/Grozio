@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
+import { env } from "@/lib/env";
 import { LoginForm } from "./login-form";
 
 export async function generateMetadata() {
@@ -14,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (user) redirect(sp.next && sp.next.startsWith("/") && !sp.next.startsWith("//") ? sp.next : "/");
   return (
     <div className="py-6">
-      <LoginForm next={sp.next} refCode={sp.ref} />
+      <LoginForm next={sp.next} refCode={sp.ref} firebase={env.smsProvider === "firebase"} />
     </div>
   );
 }

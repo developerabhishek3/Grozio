@@ -4,9 +4,11 @@ import { clientIp } from "@/lib/auth/session";
 import { normalizeIndianMobile } from "@/lib/phone";
 import { getLang } from "@/lib/i18n/server";
 import { makeT } from "@/lib/i18n";
-import { env } from "@/lib/env";
 import { smsOtpConfigured } from "@/server/messaging";
 import { sendLoginOtp } from "@/server/otp";
+import { env } from "@/lib/env";
+import { firebaseClientConfig } from "@/server/firebase-auth";
+import { startFirebaseLogin } from "@/server/firebase-otp";
 import { handle, limitByIp } from "@/server/http";
 
 export async function POST(req: Request) {
@@ -17,22 +19,36 @@ export async function POST(req: Request) {
     const normalized = normalizeIndianMobile(phone);
     if (!normalized) return NextResponse.json({ error: t("auth.invalidPhone") }, { status: 400 });
 
-    // Live MSG91 mode without keys → clear error (don't pretend console worked).
-    if (env.smsProvider === "msg91" && !smsOtpConfigured()) {
+    // Fail closed when real SMS delivery is not configured.
+    if (!smsOtpConfigured()) {
       return NextResponse.json({ error: t("auth.smsNotConfigured") }, { status: 503 });
     }
 
-    const r = await sendLoginOtp(normalized, await clientIp());
+    const ip = await clientIp();
+    const r: Awaited<ReturnType<typeof startFirebaseLogin>> =
+      env.smsProvider === "firebase" ? await startFirebaseLogin(normalized, ip) : await sendLoginOtp(normalized, ip);
     if (!r.ok) {
-      const status = r.error === "sms_failed" ? 502 : 429;
+      const status = r.error === "not_configured" ? 503 : r.error === "sms_failed" ? 502 : 429;
       const msg =
-        r.error === "sms_failed"
+        r.error === "not_configured"
+          ? t("auth.smsNotConfigured")
+          : r.error === "sms_failed"
           ? t("auth.smsFailed")
           : r.error === "cooldown"
             ? t("auth.resendIn", { s: r.retryAfterSec ?? 30 })
             : t("auth.rateLimited");
       return NextResponse.json({ error: msg, retryAfterSec: r.retryAfterSec }, { status });
     }
-    return { ok: true, phone: normalized, devCode: r.devCode };
+    const firebase = firebaseClientConfig();
+    return NextResponse.json(
+      {
+        ok: true,
+        phone: normalized,
+        expiresInSec: 300,
+        provider: env.smsProvider,
+        ...(firebase ? { firebase, challengeId: r.challengeId } : {}),
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
   });
 }

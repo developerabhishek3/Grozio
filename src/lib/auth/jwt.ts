@@ -4,7 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 export const SESSION_COOKIE = "gz_session";
 export const SESSION_TTL_DAYS = 30;
 
-export type Role = "CUSTOMER" | "VENDOR" | "DELIVERY" | "ADMIN";
+export type Role = "CUSTOMER" | "VENDOR" | "DELIVERY" | "SUBADMIN" | "ADMIN";
 export type SessionClaims = { sid: string; uid: string; role: Role };
 
 function key() {

@@ -8,9 +8,11 @@ import { getLang } from "@/lib/i18n/server";
 import { makeT } from "@/lib/i18n";
 import { env } from "@/lib/env";
 import { verifyLoginOtp } from "@/server/otp";
+import { FirebaseUnavailableError, firebaseClientConfig } from "@/server/firebase-auth";
+import { verifyFirebaseLogin } from "@/server/firebase-otp";
 import { handle, limitByIp } from "@/server/http";
 
-const ROLE_HOME = { CUSTOMER: "/", VENDOR: "/vendor", DELIVERY: "/delivery", ADMIN: "/admin" } as const;
+const ROLE_HOME = { CUSTOMER: "/", VENDOR: "/vendor", DELIVERY: "/delivery", SUBADMIN: "/subadmin", ADMIN: "/admin" } as const;
 
 function safeNext(next: string | undefined) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
@@ -22,12 +24,27 @@ export async function POST(req: Request) {
     const lang = await getLang();
     const t = makeT(lang);
     const body = z
-      .object({ phone: z.string().max(20), code: z.string().regex(/^\d{6}$/), name: z.string().max(80).optional(), next: z.string().max(300).optional(), ref: z.string().max(20).optional() })
+      .object({ phone: z.string().max(20), code: z.string().regex(/^\d{6}$/).optional(), idToken: z.string().min(1).max(10000).optional(), challengeId: z.string().min(1).max(100).optional(), name: z.string().max(80).optional(), next: z.string().max(300).optional(), ref: z.string().max(20).optional() })
       .parse(await req.json());
     const phone = normalizeIndianMobile(body.phone);
     if (!phone) return NextResponse.json({ error: t("auth.invalidPhone") }, { status: 400 });
 
-    const result = await verifyLoginOtp(phone, body.code);
+    let result: Awaited<ReturnType<typeof verifyLoginOtp>> = "invalid";
+    if (env.smsProvider === "firebase") {
+      if (!firebaseClientConfig()) return NextResponse.json({ error: t("auth.smsNotConfigured") }, { status: 503 });
+      if (body.idToken && body.challengeId) {
+        try {
+          result = await verifyFirebaseLogin(phone, body.challengeId, body.idToken);
+        } catch (e) {
+          if (e instanceof FirebaseUnavailableError) {
+            return NextResponse.json({ error: t("common.error") }, { status: 503 });
+          }
+          throw e;
+        }
+      }
+    } else if (env.smsProvider === "msg91" && body.code) {
+      result = await verifyLoginOtp(phone, body.code);
+    }
     if (result !== "ok") {
       const msg = result === "invalid" ? t("auth.invalidOtp") : result === "locked" ? t("auth.locked") : t("auth.expiredOtp");
       return NextResponse.json({ error: msg }, { status: 400 });

@@ -49,20 +49,8 @@ const KITCHENS: Kitchen[] = [
     lng: 78.802,
     zone: "Civil Line",
     categories: ["restaurant", "snacks"],
-    menu: [
-      { name: "Veg Thali", nameHi: "वेज थाली", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 12000, 14000, 40]] },
-      { name: "Dal Tadka + Rice", nameHi: "दाल तड़का राइस", cat: "restaurant", veg: true, tax: 500, variants: [["1 plate", "plate", 9000, null, 40]] },
-      { name: "Paneer Butter Masala", nameHi: "पनीर बटर मसाला", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 16000, 18000, 30]] },
-      { name: "Shahi Paneer", nameHi: "शाही पनीर", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 17000, null, 25]] },
-      { name: "Mix Veg", nameHi: "मिक्स वेज", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 11000, null, 30]] },
-      { name: "Butter Naan", nameHi: "बटर नान", cat: "restaurant", veg: true, tax: 500, variants: [["1 pc", "pc", 3500, null, 80]] },
-      { name: "Tandoori Roti", nameHi: "तंदूरी रोटी", cat: "restaurant", veg: true, tax: 500, variants: [["1 pc", "pc", 1500, null, 100]] },
-      { name: "Veg Fried Rice", nameHi: "वेज फ्राइड राइस", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 10000, null, 35]] },
-      { name: "Veg Chowmein", nameHi: "वेज चाउमीन", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 9000, 10000, 35]] },
-      { name: "Chilli Paneer", nameHi: "चिली पनीर", cat: "restaurant", veg: true, tax: 500, variants: [["Full", "plate", 15000, null, 25]] },
-      { name: "Cold Coffee", nameHi: "कोल्ड कॉफ़ी", cat: "restaurant", veg: true, tax: 1800, variants: [["1 glass", "glass", 6000, null, 40]] },
-      { name: "Masala Chai", nameHi: "मसाला चाय", cat: "restaurant", veg: true, tax: 500, variants: [["1 cup", "cup", 1500, null, 80]] },
-    ],
+    // Full printed card is applied by seed-printed-menus.ts after kitchens exist.
+    menu: [],
   },
   {
     slug: "preeti-chat-bhandar",
@@ -298,9 +286,8 @@ async function main() {
   if (!town) throw new Error("Run npm run db:seed first (Niwari town missing)");
 
   const cats = Object.fromEntries((await db.category.findMany()).map((c) => [c.slug, c.id]));
-  const zones = Object.fromEntries((await db.serviceZone.findMany({ where: { townId: town.id } })).map((z) => [z.name, z.id]));
-
-  await db.serviceZone.updateMany({ where: { townId: town.id }, data: { active: true, radiusKm: 3 } });
+  const { replaceNiwariZones, zoneForSeedShop } = await import("./seed-zones-niwari");
+  const zones = await replaceNiwariZones(db, town.id, { activate: true });
   await db.setting.upsert({
     where: { key: "operations" },
     create: { key: "operations", value: { foodEnabled: true, pharmacyEnabled: true, autoAssignRiders: false } },
@@ -340,7 +327,7 @@ async function main() {
           nameHi: k.nameHi,
           type: k.type,
           townId: town.id,
-          zoneId: zones[k.zone] ?? null,
+          zoneId: zones[zoneForSeedShop(k.slug, k.zone)] ?? null,
           vendorId: vp.id,
           addressLine: k.addressLine,
           landmark: k.landmark,
@@ -402,6 +389,12 @@ async function main() {
   }
 
   // Do not add a Food Corner promo banner — home already has a Food Corner tile.
+
+  const { seedPrintedMenus } = await import("./seed-printed-menus");
+  await seedPrintedMenus(db);
+
+  const { seedChopati } = await import("./seed-chopati-niwari");
+  await seedChopati(db);
 
   const { retireRemovedCategories } = await import("./retire-removed-categories");
   await retireRemovedCategories(db);

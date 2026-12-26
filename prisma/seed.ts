@@ -7,6 +7,7 @@
  */
 import { PrismaClient, type ShopType } from "@prisma/client";
 import { DEFAULT_SETTINGS } from "../src/server/settings-defaults";
+import { NIWARI_ZONES, replaceNiwariZones, zoneForSeedShop } from "./seed-zones-niwari";
 
 const db = new PrismaClient();
 
@@ -210,16 +211,6 @@ const LEADS: {
   },
 ];
 
-const ZONES = [
-  { name: "Civil Line", nameHi: "सिविल लाइन", lat: 25.3522, lng: 78.8032, note: "Anchor: Ramraja Super Mart" },
-  { name: "Tigela", nameHi: "तिगेला", lat: 25.3565, lng: 78.7925, note: "Anchor: Laxmi Supermart" },
-  { name: "Niwari Road", nameHi: "निवाड़ी रोड", lat: 25.3495, lng: 78.8004, note: "Anchor: Rimjhim General Store" },
-  { name: "Kena", nameHi: "केना", lat: 25.3448, lng: 78.8081, note: "Anchor: Modi Medical Store" },
-  { name: "NH 39 corridor", nameHi: "एनएच 39 कॉरिडोर", lat: 25.3598, lng: 78.7968, note: "Anchor: Kaptan Mishthan Bhandar" },
-  { name: "Siddha Toriya", nameHi: "सिद्ध तोरिया", lat: 25.3449, lng: 78.8037, note: "Anchor: Bikaner Misthan Bhandar" },
-  { name: "Niwari Bhata", nameHi: "निवाड़ी भटा", lat: 25.378, lng: 78.7776, note: "Anchor: Kaptan Dhaba" },
-];
-
 async function main() {
   for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
     await db.setting.upsert({ where: { key }, create: { key, value: value as object }, update: {} });
@@ -256,16 +247,7 @@ async function main() {
       data: { name: "Niwari", nameHi: "निवाड़ी", district: "Niwari", state: "Madhya Pradesh", pinCodes: ["472442"], centerLat: 25.3505, centerLng: 78.8005 },
     }));
 
-  const zoneIds: Record<string, string> = {};
-  for (const z of ZONES) {
-    const existing = await db.serviceZone.findFirst({ where: { townId: town.id, name: z.name } });
-    const zone =
-      existing ??
-      (await db.serviceZone.create({
-        data: { townId: town.id, name: z.name, nameHi: z.nameHi, anchorNote: z.note, centerLat: z.lat, centerLng: z.lng, radiusKm: 1.5, active: false },
-      }));
-    zoneIds[z.name] = zone.id;
-  }
+  const zoneIds = await replaceNiwariZones(db, town.id, { preserveActive: true });
 
   const catIds: Record<string, string> = {};
   for (const c of CATEGORIES) {
@@ -287,7 +269,7 @@ async function main() {
         nameHi: l.nameHi,
         type: l.type,
         townId: town.id,
-        zoneId: zoneIds[l.zone],
+        zoneId: zoneIds[zoneForSeedShop(l.slug, l.zone)],
         addressLine: l.addressLine,
         landmark: l.landmark,
         lat: l.lat,
@@ -323,7 +305,7 @@ async function main() {
   const { retireRemovedCategories } = await import("./retire-removed-categories");
   await retireRemovedCategories(db);
 
-  console.log(`Seeded: town ${town.name}, ${ZONES.length} zones (inactive), ${CATEGORIES.length} categories, ${LEADS.length} shop leads, ${adminPhones.length} admin(s).`);
+  console.log(`Seeded: town ${town.name}, ${NIWARI_ZONES.length} zones, ${CATEGORIES.length} categories, ${LEADS.length} shop leads, ${adminPhones.length} admin(s).`);
 }
 
 main()

@@ -3,7 +3,7 @@ import { SESSION_COOKIE, verifySession } from "@/lib/auth/jwt";
 
 /** Paths that require a logged-in session. Role checks happen in layouts (DB), not here —
  *  the JWT role can lag after shop/rider register or ADMIN_PHONES promotion in another tab. */
-const AUTH_PREFIXES = ["/admin", "/vendor", "/delivery", "/account", "/orders", "/checkout"];
+const AUTH_PREFIXES = ["/admin", "/subadmin", "/vendor", "/delivery", "/account", "/orders", "/checkout"];
 
 const PUBLIC_WHEN_LOGGED_OUT = ["/vendor/register", "/delivery/register"];
 
