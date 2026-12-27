@@ -33,6 +33,15 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=()" },
         ],
       },
+      ...[
+        "admin", "subadmin", "vendor", "delivery", "account", "orders",
+        "checkout", "cart", "login", "search", "invoice", "forbidden", "api",
+      ].flatMap((path) =>
+        [`/${path}`, `/${path}/:path*`].map((source) => ({
+          source,
+          headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        })),
+      ),
     ];
   },
 };

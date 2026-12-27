@@ -5,6 +5,7 @@
  * Usage: npx tsx prisma/expand-all-categories.ts
  */
 import { existsSync } from "fs";
+import { isRemovedShop } from "../src/lib/removed-shops";
 import { join } from "path";
 import { PrismaClient } from "@prisma/client";
 
@@ -258,10 +259,10 @@ export const EXTRAS: Record<string, P[]> = {
     { name: "Croissant", nameHi: "क्रॉइसॉन्ट", cat: "bakery", tags: ["croissant"], tax: 1800, variants: [["1 pc", "pc", 4500, null, 20]] },
     { name: "Donut", nameHi: "डोनट", cat: "bakery", tags: ["donut"], tax: 1800, variants: [["1 pc", "pc", 5000, null, 20]] },
     // Extra produce
-    { name: "Watermelon", nameHi: "तरबूज", cat: "fruits-vegetables", tags: ["tarbuj"], variants: [["1 pc", "pc", 6000, null, 15]] },
-    { name: "Pineapple", nameHi: "अनानास", cat: "fruits-vegetables", tags: ["ananas"], variants: [["1 pc", "pc", 7000, null, 15]] },
-    { name: "Chickoo", nameHi: "चीकू", cat: "fruits-vegetables", tags: ["chikoo", "sapota"], variants: [["1 kg", "kg", 8000, null, 20]] },
-    { name: "Muskmelon", nameHi: "खरबूजा", cat: "fruits-vegetables", tags: ["kharbooja"], variants: [["1 pc", "pc", 5000, null, 15]] },
+    { name: "Watermelon", nameHi: "तरबूज", cat: "fruits", tags: ["tarbuj"], variants: [["1 pc", "pc", 6000, null, 15]] },
+    { name: "Pineapple", nameHi: "अनानास", cat: "fruits", tags: ["ananas"], variants: [["1 pc", "pc", 7000, null, 15]] },
+    { name: "Chickoo", nameHi: "चीकू", cat: "fruits", tags: ["chikoo", "sapota"], variants: [["1 kg", "kg", 8000, null, 20]] },
+    { name: "Muskmelon", nameHi: "खरबूजा", cat: "fruits", tags: ["kharbooja"], variants: [["1 pc", "pc", 5000, null, 15]] },
   ],
   "ramraja-super-mart": [
     { name: "Wheat Daliya", nameHi: "गेहूं दलिया", cat: "grocery-staples", tags: ["daliya"], variants: [["500 g", "g", 4000, 4500, 25]] },
@@ -281,7 +282,7 @@ export const EXTRAS: Record<string, P[]> = {
     { name: "Dish Scrub Pad", nameHi: "बर्तन स्क्रबर", cat: "household", tags: ["scrub"], tax: 1800, variants: [["Pack of 6", "pack", 3500, 4000, 30]] },
     { name: "Fruit Cake", nameHi: "फ्रूट केक", cat: "bakery", tags: ["fruit cake"], tax: 1800, variants: [["250 g", "g", 12000, 14000, 12]] },
     { name: "Bread Stick", nameHi: "ब्रेड स्टिक", cat: "bakery", tags: ["breadstick"], tax: 500, variants: [["150 g", "g", 4500, 5000, 20]] },
-    { name: "Kiwi", nameHi: "कीवी", cat: "fruits-vegetables", tags: ["kiwi"], variants: [["3 pcs", "pcs", 9000, null, 15]] },
+    { name: "Kiwi", nameHi: "कीवी", cat: "fruits", tags: ["kiwi"], variants: [["3 pcs", "pcs", 9000, null, 15]] },
   ],
   "rimjhim-general-store": [
     // Personal care
@@ -401,6 +402,7 @@ async function main() {
 
   let n = 0;
   for (const shop of shops) {
+    if (isRemovedShop(shop.slug)) continue;
     for (const p of EXTRAS[shop.slug] ?? []) {
       if (!cats[p.cat]) throw new Error(`Unknown category ${p.cat} for ${p.name}`);
       await upsertProduct(shop.id, cats, p);

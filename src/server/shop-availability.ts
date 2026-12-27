@@ -1,5 +1,6 @@
 import type { Shop, ShopType } from "@prisma/client";
 import { PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
+import { isRemovedShop } from "@/lib/removed-shops";
 import { istParts } from "@/lib/time";
 import { CHOPATI_SLUG, isChopatiLive } from "@/lib/chopati";
 import { isOpenAt } from "./pricing";
@@ -17,7 +18,7 @@ export function shopGate(
   settings: PlatformSettings,
   now = new Date(),
 ): ShopGate {
-  if (shop.status !== "ACTIVE") return { orderable: false, reason: "inactive" };
+  if (shop.status !== "ACTIVE" || isRemovedShop(shop.slug)) return { orderable: false, reason: "inactive" };
   if (shop.type === "PHARMACY" && !(settings.operations.pharmacyEnabled && shop.complianceVerified))
     return { orderable: false, reason: "compliance" };
   if (FOOD_TYPES.includes(shop.type) && !(settings.operations.foodEnabled && shop.complianceVerified))

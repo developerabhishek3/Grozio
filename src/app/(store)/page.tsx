@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { pageMetadata, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/seo";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
@@ -11,6 +12,10 @@ import { ProductCard, ShopCard } from "@/components/store/cards";
 import { HScroll } from "@/components/h-scroll";
 import { ChopatiSection } from "@/components/store/chopati-section";
 import { EmptyState } from "@/components/ui";
+
+export function generateMetadata() {
+  return pageMetadata({ title: SITE_TITLE, description: SITE_DESCRIPTION, path: "/", absoluteTitle: true });
+}
 
 export default async function HomePage() {
   const [{ t, lang }, user, loc] = await Promise.all([getT(), getCurrentUser(), getStoreLocation()]);
@@ -101,6 +106,16 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-7">
+      <section>
+        <h1 className="text-xl font-black tracking-tight md:text-3xl">
+          {lang === "hi" ? "द्वार तक — निवाड़ी में घर तक डिलीवरी" : "DwaarTak — Home delivery in Niwari"}
+        </h1>
+        <p className="mt-1 text-sm text-gray-600">
+          {lang === "hi"
+            ? "खाना, मिठाई, किराना और रोज़मर्रा का सामान ऑनलाइन ऑर्डर करें।"
+            : "Order food, sweets, groceries and daily essentials to your door."}
+        </p>
+      </section>
       <section className="grid grid-cols-2 gap-3">
         <Link
           href="/food"
@@ -113,7 +128,7 @@ export default async function HomePage() {
           <div className="mt-1 text-[11px] font-medium text-white/90 md:text-xs">{t("food.homeTileHint")}</div>
         </Link>
         <Link
-          href="/shops"
+          href="/shops/dwaartak-fresh"
           className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-green to-emerald-600 p-4 text-white shadow-sm transition hover:brightness-105"
         >
           <div className="text-3xl" aria-hidden>
@@ -147,7 +162,7 @@ export default async function HomePage() {
               {t("common.all")} →
             </Link>
           </div>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             {foodShops.map((s) => (
               <ShopCard key={s.id} shop={s} lang={lang} t={t} />
             ))}
@@ -204,7 +219,7 @@ export default async function HomePage() {
         {groceryShops.length === 0 ? (
           <EmptyState icon="🏪" title={t("home.noShops")} />
         ) : (
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             {groceryShops.map((s) => (
               <ShopCard key={s.id} shop={s} lang={lang} t={t} />
             ))}
@@ -233,6 +248,23 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <section className="rounded-2xl bg-white p-5">
+        <h2 className="text-lg font-bold">
+          {lang === "hi" ? "द्वार तक के बारे में" : "About DwaarTak"}
+        </h2>
+        <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-600">
+          {lang === "hi"
+            ? "द्वार तक (DwaarTak) निवाड़ी, मध्य प्रदेश में भोजन, मिठाई और किराने की होम डिलीवरी सेवा है। स्थानीय रेस्टोरेंट और मिठाई की दुकानों से ऑर्डर करें, या द्वार तक की अपनी दुकान से किराना और रोज़मर्रा का सामान मँगाएँ।"
+            : "DwaarTak is a home delivery service in Niwari, Madhya Pradesh. Order meals and sweets from local restaurants and sweet shops, and buy groceries, fresh produce and daily essentials from DwaarTak's own store."}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-brand-green">
+          <Link href="/food">{lang === "hi" ? "खाना ऑर्डर करें" : "Order food"}</Link>
+          <Link href="/shops/dwaartak-fresh">{lang === "hi" ? "किराना ख़रीदें" : "Shop groceries"}</Link>
+          <Link href="/shops">{lang === "hi" ? "सभी दुकानें" : "All shops"}</Link>
+          <Link href="/about">{lang === "hi" ? "हमारे बारे में" : "About us"}</Link>
+        </div>
+      </section>
     </div>
   );
 }

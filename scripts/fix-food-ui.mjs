@@ -109,16 +109,7 @@ const DISH_IMAGES = {
 /** Unique cover per kitchen slug. */
 const SHOP_COVERS = {
   "orchha-kitchen-cafe": "/images/shops/orchha.jpg",
-  "preeti-chat-bhandar": "/images/shops/chaat-cover.jpg",
-  "royal-fast-food-niwari": "/images/shops/royal.jpg",
   "avadh-foods-niwari": "/images/shops/avadh.jpg",
-  "indiana-restaurant-niwari": "/images/shops/indiana.jpg",
-  "bhola-restaurant-niwari": "/images/shops/bhola.jpg",
-  "bundeli-restaurant-niwari": "/images/shops/bundeli.jpg",
-  "cafe-no-mads-niwari": "/images/shops/nomads.jpg",
-  "niwari-bakery-house": "/images/shops/bakery-cover.jpg",
-  "kaptan-mishthan-bhandar": "/images/shops/kaptan-mishthan-bhandar.webp",
-  "deepak-dhaba": "/images/shops/restaurant-cover.jpg",
 };
 
 async function main() {

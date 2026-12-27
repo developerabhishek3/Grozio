@@ -1,18 +1,27 @@
 // DwaarTak service worker: installable PWA + offline fallback.
 // Pages and APIs stay network-first so prices, stock and order status are never stale.
-const CACHE = "dt-static-v2";
-const PRECACHE = ["/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/offline.html"];
+const CACHE = "dt-static-v3";
+const PRECACHE = ["/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/icons/icon-maskable-512.png", "/offline.html"];
 const OFFLINE_HTML =
   '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · DwaarTak</title><body style="font-family:system-ui;padding:2rem;text-align:center"><h1>You are offline</h1><p>Please check your internet connection and try again.</p><p>आप ऑफ़लाइन हैं। कृपया इंटरनेट कनेक्शन जाँचें।</p></body>';
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).catch(() => {}));
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => Promise.all(PRECACHE.map((url) => c.add(url).catch(() => {}))))
+      .catch(() => {}),
+  );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))));
-  self.clients.claim();
+  e.waitUntil(
+    Promise.all([
+      caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith("dt-static-") && k !== CACHE).map((k) => caches.delete(k)))),
+      self.clients.claim(),
+    ]),
+  );
 });
 
 self.addEventListener("fetch", (e) => {
@@ -20,25 +29,59 @@ self.addEventListener("fetch", (e) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (req.headers.has("range")) return;
+
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/images/")) {
-    e.respondWith(
-      caches.match(req).then(
-        (hit) =>
-          hit ||
-          fetch(req).then((res) => {
+    const response = caches
+      .open(CACHE)
+      .then((c) => c.match(req))
+      .catch(() => undefined)
+      .then((hit) => {
+        if (hit) return hit;
+        return fetch(req).then((res) => {
+          if (res.ok && res.status === 200 && res.type === "basic") {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
-            return res;
-          }),
-      ),
-    );
+            const saved = caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+            try {
+              e.waitUntil(saved);
+            } catch {
+              // The response can still be returned if the worker cannot extend its lifetime.
+            }
+          }
+          return res;
+        });
+      });
+    e.respondWith(response);
     return;
   }
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req).catch(() =>
-        caches.match("/offline.html").then((hit) => hit || new Response(OFFLINE_HTML, { headers: { "content-type": "text/html; charset=utf-8" } })),
+        caches
+          .match("/offline.html")
+          .catch(() => undefined)
+          .then((hit) => hit || new Response(OFFLINE_HTML, { headers: { "content-type": "text/html; charset=utf-8" } })),
       ),
     );
   }
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const link = e.notification.data && e.notification.data.link;
+  let target = new URL("/account/notifications", self.location.origin);
+  if (link) {
+    const candidate = new URL(link, self.location.origin);
+    if (candidate.origin === self.location.origin) target = candidate;
+  }
+  e.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client && "navigate" in client) {
+          return client.focus().then((c) => c.navigate(target.href));
+        }
+      }
+      return self.clients.openWindow(target.href);
+    }),
+  );
 });

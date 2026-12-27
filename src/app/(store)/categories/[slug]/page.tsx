@@ -1,5 +1,6 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
@@ -12,11 +13,15 @@ import { EmptyState, PageHeader, cn } from "@/components/ui";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const c = await db.category.findUnique({ where: { slug: (await params).slug } });
-  return { title: c?.name ?? "Category" };
+  if (!c) return { title: "Category" };
+  return pageMetadata({ title: `${c.name} in Niwari`, description: `Order ${c.name} online in Niwari with home delivery from DwaarTak.`, path: `/categories/${encodeURIComponent(c.slug)}` });
 }
 
 export default async function CategoryPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ shop?: string }> }) {
   const [{ slug }, sp, { t, lang }] = await Promise.all([params, searchParams, getT()]);
+  if (slug === "fruits-vegetables") {
+    redirect(sp.shop ? `/categories/vegetables?shop=${encodeURIComponent(sp.shop)}` : "/categories/vegetables");
+  }
   const [category, all] = await Promise.all([db.category.findUnique({ where: { slug } }), db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })]);
   if (!category || !category.active) notFound();
   const shops = await getShopsForLocation();

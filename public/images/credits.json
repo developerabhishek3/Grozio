@@ -817,5 +817,719 @@
     "source": "https://world.openfoodfacts.org/product/8901207044168",
     "license": "CC BY-SA 3.0",
     "author": "Open Food Facts contributors"
+  },
+  {
+    "file": "/images/products/restaurants/soya-chaap-gravy.webp",
+    "title": "Soya Chaap with curry.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Soya_Chaap_with_curry.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ravi Dwivedi"
+  },
+  {
+    "file": "/images/products/restaurants/soya-chaap.webp",
+    "title": "Soya Chaap.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Soya_Chaap.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "anand kumar gupta"
+  },
+  {
+    "file": "/images/products/restaurants/malai-chaap.webp",
+    "title": "Malai Tandoori Chaap.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Malai_Tandoori_Chaap.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Kavaljeet Singh"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-tikka.webp",
+    "title": "Paneer tikka.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_tikka.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Meghana Mohanty"
+  },
+  {
+    "file": "/images/products/restaurants/butter-tandoori-roti.webp",
+    "title": "Butter Tandoori Roti.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Butter_Tandoori_Roti.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Subrata Ghose"
+  },
+  {
+    "file": "/images/products/restaurants/lachha-paratha.webp",
+    "title": "Lachha-paratha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Lachha-paratha.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Sonia Goyal"
+  },
+  {
+    "file": "/images/products/restaurants/rumali-roti.webp",
+    "title": "Food-Rumali-Roti.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Food-Rumali-Roti.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Sumit Surai"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-patties.webp",
+    "title": "Bite of Curry Puff.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bite_of_Curry_Puff.jpg",
+    "license": "CC BY 2.0",
+    "author": "stef yau from Seattle, USA"
+  },
+  {
+    "file": "/images/products/restaurants/cheese-patties.webp",
+    "title": "-2019-12-23 Brie cheese puff pastry pocket, Trimingham.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:-2019-12-23_Brie_cheese_puff_pastry_pocket,_Trimingham.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Kolforn (Kolforn) I'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wikimedia project scope. This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license. You are free: to share – to copy, distribute and transmit the work to remix – to adapt the work Under the following conditions: attribution – You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use. share alike – If you remix, transform, or build upon the material, you must distribute your contributions under the same or compatible license as the original.https://creativecommons.org/licenses/by-sa/4.0CC BY-SA 4.0 Creative Commons Attribution-Share Alike 4.0 truetrue"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-bhurji.webp",
+    "title": "Paneer Bhurji.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_Bhurji.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Mradulkapoor"
+  },
+  {
+    "file": "/images/products/restaurants/dum-aloo.webp",
+    "title": "Dum Aloo.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dum_Aloo.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "VarshaUpadhya"
+  },
+  {
+    "file": "/images/products/restaurants/kashmiri-dum-aloo.webp",
+    "title": "Kashmiri Dum Aloo.jpeg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kashmiri_Dum_Aloo.jpeg",
+    "license": "CC BY 3.0",
+    "author": "Maskaravivek"
+  },
+  {
+    "file": "/images/products/restaurants/matar-paneer.webp",
+    "title": "Matar paneer.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Matar_paneer.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Hrishikes"
+  },
+  {
+    "file": "/images/products/restaurants/kadai-paneer.webp",
+    "title": "Kadai paneer.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kadai_paneer.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Mahendra7148"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-do-pyaza.webp",
+    "title": "Paneer Do Pyaza.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_Do_Pyaza.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "AlekhyaDas"
+  },
+  {
+    "file": "/images/products/restaurants/palak-paneer.webp",
+    "title": "Palak paneer.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Palak_paneer.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Nithyasrm"
+  },
+  {
+    "file": "/images/products/restaurants/kadai-mushroom.webp",
+    "title": "Mushroom Curry.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mushroom_Curry.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka"
+  },
+  {
+    "file": "/images/products/restaurants/malai-kofta.webp",
+    "title": "Malai kofta.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Malai_kofta.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Fatimahope"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-masala.webp",
+    "title": "Paneer Masala.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_Masala.jpg",
+    "license": "CC BY 4.0",
+    "author": "PANKAJ_DEO"
+  },
+  {
+    "file": "/images/products/restaurants/aloo-matar.webp",
+    "title": "Aloo Matar.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Aloo_Matar.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Zeel Patel"
+  },
+  {
+    "file": "/images/products/restaurants/aloo-gobhi.webp",
+    "title": "Aloo gobi.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Aloo_gobi.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Wikimedia Commons"
+  },
+  {
+    "file": "/images/products/restaurants/aloo-chole.webp",
+    "title": "Chana masala.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chana_masala.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Simon Law (sfllaw) from Montréal, QC, Canada"
+  },
+  {
+    "file": "/images/products/restaurants/baingan-bharta.webp",
+    "title": "Baingan bharta.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Baingan_bharta.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Deboli Dutta"
+  },
+  {
+    "file": "/images/products/restaurants/dal-tadka.webp",
+    "title": "Dal Tadka.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Dal_Tadka.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Monali.mishra"
+  },
+  {
+    "file": "/images/products/restaurants/chole-paneer.webp",
+    "title": "Chole Paneer.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chole_Paneer.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Monali.mishra"
+  },
+  {
+    "file": "/images/products/restaurants/tomato-soup.webp",
+    "title": "Tomato soup.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tomato_soup.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Wikimedia Commons"
+  },
+  {
+    "file": "/images/products/restaurants/veg-soup.webp",
+    "title": "Veg Soup.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Veg_Soup.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gaurav Dhwaj Khadka"
+  },
+  {
+    "file": "/images/products/restaurants/manchow-soup.webp",
+    "title": "Manchow Soup.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Manchow_Soup.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Sannidhishetty"
+  },
+  {
+    "file": "/images/products/restaurants/hot-sour-soup.webp",
+    "title": "Hot and sour soup.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Hot_and_sour_soup.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "BrokenSphere"
+  },
+  {
+    "file": "/images/products/restaurants/clear-soup.webp",
+    "title": "Vegetable soup.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable_soup.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "ProjectManhattan"
+  },
+  {
+    "file": "/images/products/restaurants/garlic-naan.webp",
+    "title": "Garlic naan.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Garlic_naan.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Soumyasmita Mallick"
+  },
+  {
+    "file": "/images/products/restaurants/capsicum-pizza.webp",
+    "title": "2023-03-14 18 37 17 A vegetarian pizza pie on Pi Day 2023 along Aquetong Lane in the Mountainview section of Ewing Township, Mercer County, New Jersey.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:2023-03-14_18_37_17_A_vegetarian_pizza_pie_on_Pi_Day_2023_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Famartin"
+  },
+  {
+    "file": "/images/products/restaurants/cheese-pizza.webp",
+    "title": "Four cheese pizza.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Four_cheese_pizza.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Shreya13jain"
+  },
+  {
+    "file": "/images/products/restaurants/corn-pizza.webp",
+    "title": "Corn Pizza.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Corn_Pizza.jpg",
+    "license": "CC0",
+    "author": "Solatido"
+  },
+  {
+    "file": "/images/products/restaurants/extra-cheese.webp",
+    "title": "Grated cheese Annie Mole.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Grated_cheese_Annie_Mole.jpg",
+    "license": "CC BY 2.0",
+    "author": "Annie Mole"
+  },
+  {
+    "file": "/images/products/restaurants/manchurian-dry.webp",
+    "title": "Veg Manchurian.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Veg_Manchurian.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Sannidhishetty"
+  },
+  {
+    "file": "/images/products/restaurants/chilli-potato.webp",
+    "title": "Chilli Potato.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Chilli_Potato.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Minaxibose1992"
+  },
+  {
+    "file": "/images/products/restaurants/honey-chilli-potato.webp",
+    "title": "Honey chilli potato.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Honey_chilli_potato.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "YKanchan07"
+  },
+  {
+    "file": "/images/products/restaurants/halwa.webp",
+    "title": "Moong Dal Halwa.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Moong_Dal_Halwa.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "WeakieFoo"
+  },
+  {
+    "file": "/images/products/restaurants/hara-bhara.webp",
+    "title": "Hara bhara kabab.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Hara_bhara_kabab.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Milanography"
+  },
+  {
+    "file": "/images/products/restaurants/tandoori-momos.webp",
+    "title": "Tandoori Momos.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Tandoori_Momos.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Shreya13jain"
+  },
+  {
+    "file": "/images/products/restaurants/veg-fingers.webp",
+    "title": "Vegetable Cutlets.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable_Cutlets.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Vidurmayor"
+  },
+  {
+    "file": "/images/products/restaurants/schezwan-fried-rice.webp",
+    "title": "Schezwan fried rice.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Schezwan_fried_rice.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thamizhpparithi Maari"
+  },
+  {
+    "file": "/images/products/restaurants/pav-bhaji.webp",
+    "title": "Pavbhaji.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Pavbhaji.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Monali.mishra"
+  },
+  {
+    "file": "/images/products/restaurants/cheese-sandwich.webp",
+    "title": "Grilled Cheese Sandwich.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Grilled_Cheese_Sandwich.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Quickspicerecipes"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-sandwich.webp",
+    "title": "Paneer sandwich.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_sandwich.jpg",
+    "license": "CC0",
+    "author": "Reshmamohamed"
+  },
+  {
+    "file": "/images/products/restaurants/corn-roll.webp",
+    "title": "202407171853 IMG 7151.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:202407171853_IMG_7151.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "ウィ貴公子"
+  },
+  {
+    "file": "/images/products/restaurants/veg-roll.webp",
+    "title": "Kathiroll.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kathiroll.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "kspoddar"
+  },
+  {
+    "file": "/images/products/restaurants/schezwan-noodles.webp",
+    "title": "Schezwan noodles.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Schezwan_noodles.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gauvdhami"
+  },
+  {
+    "file": "/images/products/restaurants/singapore-noodles.webp",
+    "title": "Singapore Noodles.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Singapore_Noodles.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Handrieu"
+  },
+  {
+    "file": "/images/products/restaurants/garlic-fried-rice.webp",
+    "title": "09530jfCuisine Foods Fruits Philippines Baliuag Bulacanfvf 22.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:09530jfCuisine_Foods_Fruits_Philippines_Baliuag_Bulacanfvf_22.jpg",
+    "license": "CC0",
+    "author": "Judgefloro"
+  },
+  {
+    "file": "/images/products/restaurants/singapore-fried-rice.webp",
+    "title": "Singapore fried rice.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Singapore_fried_rice.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "BrokenSphere"
+  },
+  {
+    "file": "/images/products/restaurants/paper-dosa.webp",
+    "title": "Paper dosa.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paper_dosa.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Priyam1307"
+  },
+  {
+    "file": "/images/products/restaurants/special-dosa.webp",
+    "title": "Rava Dosa.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Rava_Dosa.jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "Scott Dexter from Brooklyn, US"
+  },
+  {
+    "file": "/images/products/restaurants/mushroom-pasta.webp",
+    "title": "Maitake mushroom spaghetti (16177642399).jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Maitake_mushroom_spaghetti_(16177642399).jpg",
+    "license": "CC BY-SA 2.0",
+    "author": "pelican from Tokyo, Japan"
+  },
+  {
+    "file": "/images/products/restaurants/baked-vegetables.webp",
+    "title": "Roasted vegetables.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Roasted_vegetables.jpg",
+    "license": "CC0",
+    "author": "Kykk wiki"
+  },
+  {
+    "file": "/images/products/restaurants/dal-makhani.webp",
+    "title": "Punjabi style Dal Makhani.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Punjabi_style_Dal_Makhani.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Radhikamprabhu82"
+  },
+  {
+    "file": "/images/products/restaurants/pindi-chana.webp",
+    "title": "Pindi Chana.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Pindi_Chana.JPG",
+    "license": "CC0",
+    "author": "Miansari66"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-mushroom.webp",
+    "title": "Paneer mushroom gravy.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_mushroom_gravy.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Happpikirlo"
+  },
+  {
+    "file": "/images/products/restaurants/onion-tomato-salad.webp",
+    "title": "Kachumber Salad.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Kachumber_Salad.JPG",
+    "license": "CC0",
+    "author": "Miansari66"
+  },
+  {
+    "file": "/images/products/restaurants/green-salad.webp",
+    "title": "Green Salad.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Green_Salad.JPG",
+    "license": "CC BY-SA 3.0",
+    "author": "Jnanaranjan sahu"
+  },
+  {
+    "file": "/images/products/restaurants/cucumber-onion.webp",
+    "title": "Cucumber Onion Salad.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Cucumber_Onion_Salad.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thamizhpparithi Maari"
+  },
+  {
+    "file": "/images/products/restaurants/boondi-raita.webp",
+    "title": "Boondi Raita.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Boondi_Raita.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Ravi Dwivedi"
+  },
+  {
+    "file": "/images/products/restaurants/veg-raita.webp",
+    "title": "Vegetable Raita.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable_Raita.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Bingo2310"
+  },
+  {
+    "file": "/images/products/restaurants/plain-naan.webp",
+    "title": "Plain Naan.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Plain_Naan.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Nandhinikandhasamy"
+  },
+  {
+    "file": "/images/products/restaurants/kulcha.webp",
+    "title": "Amritsari Kulcha.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Amritsari_Kulcha.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Vivekvaid"
+  },
+  {
+    "file": "/images/products/restaurants/puri-sabzi.webp",
+    "title": "Puri Bhajji in Mumbai Restaurant.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Puri_Bhajji_in_Mumbai_Restaurant.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Ask27"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-pakora.webp",
+    "title": "Paneer Pakora.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_Pakora.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Monali.mishra"
+  },
+  {
+    "file": "/images/products/restaurants/onion-pakora.webp",
+    "title": "Onion Pakora.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Onion_Pakora.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Seethabharathi"
+  },
+  {
+    "file": "/images/products/restaurants/bread-pakora.webp",
+    "title": "Bread pakora.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bread_pakora.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Meghana Mohanty"
+  },
+  {
+    "file": "/images/products/restaurants/green-tea.webp",
+    "title": "Green tea.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Green_tea.jpg",
+    "license": "Public domain",
+    "author": "User:Anarkia777"
+  },
+  {
+    "file": "/images/products/restaurants/hot-coffee.webp",
+    "title": "Hot Coffee.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hot_Coffee.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Raksha.1234"
+  },
+  {
+    "file": "/images/products/restaurants/affogato.webp",
+    "title": "Affogato al Caffe.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Affogato_al_Caffe.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Richard Huber"
+  },
+  {
+    "file": "/images/products/restaurants/veg-pulao.webp",
+    "title": "Vegetable pulao.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Vegetable_pulao.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "Subhankar.c"
+  },
+  {
+    "file": "/images/products/restaurants/masala-papad.webp",
+    "title": "Masala papad.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Masala_papad.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Hayati123"
+  },
+  {
+    "file": "/images/products/restaurants/uttapam.webp",
+    "title": "Onion Uttapam.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Onion_Uttapam.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Thamizhpparithi Maari"
+  },
+  {
+    "file": "/images/products/restaurants/capsicum-uttapam.webp",
+    "title": "\"Uthappam Overload \".jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:%22Uthappam_Overload_%22.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Mahi Tatavarty"
+  },
+  {
+    "file": "/images/products/restaurants/mango-lassi.webp",
+    "title": "Mango lassi.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mango_lassi.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Donna Alvita"
+  },
+  {
+    "file": "/images/products/restaurants/strawberry-shake.webp",
+    "title": "Strawberry milkshake.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Strawberry_milkshake.jpg",
+    "license": "CC BY 2.0",
+    "author": "NickSS from London"
+  },
+  {
+    "file": "/images/products/restaurants/vanilla-shake.webp",
+    "title": "Vanilla milkshake.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Vanilla_milkshake.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Wind Hashira"
+  },
+  {
+    "file": "/images/products/restaurants/mango-shake.webp",
+    "title": "Mango milkshake.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Mango_milkshake.jpg",
+    "license": "CC0",
+    "author": "Swathi sri srinivasa raghavan"
+  },
+  {
+    "file": "/images/products/restaurants/banana-shake.webp",
+    "title": "Banana milkshake.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Banana_milkshake.jpg",
+    "license": "CC0",
+    "author": "Regina Gbolo"
+  },
+  {
+    "file": "/images/products/restaurants/ice-cream-shake.webp",
+    "title": "Black & White Milkshake at Juniors.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Black_%26_White_Milkshake_at_Juniors.jpg",
+    "license": "CC BY 2.0",
+    "author": "nayrb7 from san francisco, usa"
+  },
+  {
+    "file": "/images/products/restaurants/malai-paneer-tikka.webp",
+    "title": "Malai Paneer Tikka, PK 007.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Malai_Paneer_Tikka,_PK_007.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "PallaviKhale"
+  },
+  {
+    "file": "/images/products/restaurants/sweet-corn-soup.webp",
+    "title": "Corn soup cropped.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Corn_soup_cropped.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "Laurier"
+  },
+  {
+    "file": "/images/products/restaurants/tomato-pizza.webp",
+    "title": "Tomato pizza in aluminum foil bakeware.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Tomato_pizza_in_aluminum_foil_bakeware.JPG",
+    "license": "CC0",
+    "author": "Editor abcdef"
+  },
+  {
+    "file": "/images/products/restaurants/crispy-corn.webp",
+    "title": "Crispy corn made by me.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Crispy_corn_made_by_me.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "YKanchan07"
+  },
+  {
+    "file": "/images/products/restaurants/aloo-pakora.webp",
+    "title": "Alu Pakora.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Alu_Pakora.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Arzina Hossain"
+  },
+  {
+    "file": "/images/products/restaurants/haryali-tikka.webp",
+    "title": "Hariyali Paneer Tikka.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Hariyali_Paneer_Tikka.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Darshanp37"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-kolhapuri.webp",
+    "title": "Veg and paneer kohlapuri.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Veg_and_paneer_kohlapuri.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Shafana jasmine"
+  },
+  {
+    "file": "/images/products/restaurants/paneer-lababdar.webp",
+    "title": "Malai Paneer.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Malai_Paneer.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Prads2189"
+  },
+  {
+    "file": "/images/products/restaurants/fruit-raita.webp",
+    "title": "Pineapple Raita.JPG",
+    "source": "https://commons.wikimedia.org/wiki/File:Pineapple_Raita.JPG",
+    "license": "CC BY-SA 4.0",
+    "author": "HARIOM.AWASTHI"
+  },
+  {
+    "file": "/images/products/restaurants/aloo-naan.webp",
+    "title": "Amritsari Aloo Naan Thali.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Amritsari_Aloo_Naan_Thali.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Simrankaurarora26"
+  },
+  {
+    "file": "/images/products/restaurants/onion-pizza.webp",
+    "title": "Veneziana Pizza.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Veneziana_Pizza.jpg",
+    "license": "CC BY-SA 3.0",
+    "author": "PizzaExpress Marketing"
+  },
+  {
+    "file": "/images/products/restaurants/veg-seekh.webp",
+    "title": "Veg Seekh kebab.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Veg_Seekh_kebab.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Meghana Mohanty"
+  },
+  {
+    "file": "/images/products/restaurants/bhindi-masala.webp",
+    "title": "Bhindi Masala.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Bhindi_Masala.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Monali.mishra"
+  },
+  {
+    "file": "/images/products/restaurants/pineapple-shake.webp",
+    "title": "Batido de piña.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Batido_de_pi%C3%B1a.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "El Mono Español"
+  },
+  {
+    "file": "/images/products/restaurants/kaju-curry.webp",
+    "title": "Kaju Masala.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Kaju_Masala.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Nish1892"
+  },
+  {
+    "file": "/images/products/restaurants/reshmi-kabab.webp",
+    "title": "Paneer Malai Tikka.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Paneer_Malai_Tikka.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Saakshi Salgaonker"
+  },
+  {
+    "file": "/images/products/restaurants/noodles-manchurian.webp",
+    "title": "Veg Manchurian.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Veg_Manchurian.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Sannidhishetty"
+  },
+  {
+    "file": "/images/products/restaurants/fried-rice-manchurian.webp",
+    "title": "Veg Manchurian.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Veg_Manchurian.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Sannidhishetty"
+  },
+  {
+    "file": "/images/products/restaurants/aloo-tikka-roll.webp",
+    "title": "Aloo Tikki - Homemade - Assam - DSC 002.jpg",
+    "source": "https://commons.wikimedia.org/wiki/File:Aloo_Tikki_-_Homemade_-_Assam_-_DSC_002.jpg",
+    "license": "CC BY-SA 4.0",
+    "author": "Gitika Gayan"
   }
 ]

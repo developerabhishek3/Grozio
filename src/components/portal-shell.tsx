@@ -7,6 +7,7 @@ import { NotificationBell } from "./notification-bell";
 import { LangToggle, LogoutButton } from "./store/client-bits";
 import { useI18n } from "./providers";
 import { HScroll } from "./h-scroll";
+import { DownloadAppBanner, DownloadAppButton } from "./install-app";
 import { cn } from "./ui";
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number };
@@ -28,6 +29,7 @@ export function PortalShell({ title, nav, headerExtra, children }: { title: stri
             {headerExtra}
             <NotificationBell />
             <EnableAlerts />
+            <DownloadAppButton className="hidden md:inline-flex" />
             <LangToggle />
             <LogoutButton className="whitespace-nowrap" />
           </div>
@@ -57,7 +59,10 @@ export function PortalShell({ title, nav, headerExtra, children }: { title: stri
             ))}
           </nav>
         </aside>
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1">
+          <div className="md:hidden"><DownloadAppBanner /></div>
+          {children}
+        </main>
       </div>
     </div>
   );

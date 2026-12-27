@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getT } from "@/lib/i18n/server";
@@ -27,7 +28,17 @@ export async function generateMetadata({ params }: { params: Promise<{ page: str
   const { page } = await params;
   const { t } = await getT();
   const p = PAGES[page as Slug];
-  return p ? { title: t(p.title as DictKey) } : {};
+  if (!p) return {};
+  const descriptions: Record<Slug, string> = {
+    about: "Learn about DwaarTak, the home delivery service for food, sweets and groceries in Niwari.",
+    terms: "Read the terms and conditions for using DwaarTak.",
+    privacy: "Read how DwaarTak collects, uses and protects your personal information.",
+    "refund-policy": "Read DwaarTak's cancellation and refund policy.",
+    contact: "Contact DwaarTak for help with orders and home delivery in Niwari.",
+    faq: "Find answers about DwaarTak delivery areas, payments, orders and refunds in Niwari.",
+    help: "Get help with your DwaarTak orders and account.",
+  };
+  return pageMetadata({ title: t(p.title as DictKey), description: descriptions[page as Slug], path: `/${page}` });
 }
 
 export default async function StaticPage({ params }: { params: Promise<{ page: string }> }) {

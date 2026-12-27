@@ -291,7 +291,7 @@ async function main() {
         status: "ACTIVE",
         slug: { not: "laxmi-supermart" },
         vendorId: { not: null },
-        products: { some: { active: true, category: { slug: "fruits-vegetables" } } },
+        products: { some: { active: true, category: { slug: { in: ["vegetables", "fruits"] } } } },
       },
     });
     if (!candidate) {

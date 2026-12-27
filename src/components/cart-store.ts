@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isRemovedShop } from "@/lib/removed-shops";
 
 export type CartLine = {
   variantId: string;
@@ -25,7 +26,17 @@ function read(): CartState {
   if (typeof window === "undefined") return EMPTY;
   if (cache) return cache;
   try {
-    cache = JSON.parse(localStorage.getItem(KEY) ?? "{}") as CartState;
+    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    cache = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as CartState) : {};
+    const removed = Object.entries(cache).filter(([, shop]) => shop && isRemovedShop(shop.shopSlug));
+    if (removed.length) {
+      cache = Object.fromEntries(Object.entries(cache).filter(([, shop]) => !shop || !isRemovedShop(shop.shopSlug)));
+      try {
+        localStorage.setItem(KEY, JSON.stringify(cache));
+      } catch {
+        // The filtered cart remains available in memory.
+      }
+    }
   } catch {
     cache = {};
   }
@@ -34,8 +45,17 @@ function read(): CartState {
 
 function write(next: CartState) {
   cache = next;
-  localStorage.setItem(KEY, JSON.stringify(next));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    // Keep the cart in memory when Safari blocks storage or the quota is full.
+  }
   listeners.forEach((l) => l());
+}
+
+function cloneCart(): CartState {
+  const cart = read();
+  return typeof structuredClone === "function" ? structuredClone(cart) : (JSON.parse(JSON.stringify(cart)) as CartState);
 }
 
 if (typeof window !== "undefined") {
@@ -59,7 +79,7 @@ export function useCart() {
 }
 
 export function setQty(shop: Omit<ShopCart, "lines">, line: Omit<CartLine, "qty">, qty: number) {
-  const s = structuredClone(read());
+  const s = cloneCart();
   const sc = s[shop.shopId] ?? { ...shop, lines: {} };
   if (qty <= 0) delete sc.lines[line.variantId];
   else sc.lines[line.variantId] = { ...line, qty: Math.min(qty, 20) };
@@ -69,7 +89,7 @@ export function setQty(shop: Omit<ShopCart, "lines">, line: Omit<CartLine, "qty"
 }
 
 export function updateLineQty(shopId: string, variantId: string, qty: number) {
-  const s = structuredClone(read());
+  const s = cloneCart();
   const sc = s[shopId];
   if (!sc?.lines[variantId]) return;
   if (qty <= 0) delete sc.lines[variantId];
@@ -79,7 +99,7 @@ export function updateLineQty(shopId: string, variantId: string, qty: number) {
 }
 
 export function clearShop(shopId: string) {
-  const s = structuredClone(read());
+  const s = cloneCart();
   delete s[shopId];
   write(s);
 }

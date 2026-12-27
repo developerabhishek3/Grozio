@@ -55,7 +55,14 @@ function pinHtml(color: string, label: string) {
 async function fetchOsrmRoute(from: { lat: number; lng: number }, to: { lat: number; lng: number }): Promise<(RouteInfo & { path: [number, number][] }) | null> {
   try {
     const url = `https://router.project-osrm.org/route/v1/driving/${from.lng},${from.lat};${to.lng},${to.lat}?overview=full&geometries=geojson`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    let res: Response;
+    try {
+      res = await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
     if (!res.ok) return null;
     const data = (await res.json()) as {
       routes?: { distance?: number; duration?: number; geometry?: { coordinates?: [number, number][] } }[];

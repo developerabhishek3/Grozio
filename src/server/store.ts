@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import type { Shop } from "@prisma/client";
 import { db } from "@/lib/db";
+import { REMOVED_SHOP_SLUGS } from "@/lib/removed-shops";
 import { LOC_COOKIE, parseLocation, type SavedLocation } from "@/lib/location";
 import { getSettings } from "./settings";
 import { quoteDelivery, type DeliveryQuote } from "./pricing";
@@ -27,6 +28,7 @@ export const getShopsForLocation = cache(async (): Promise<ShopView[]> => {
   const shops = await db.shop.findMany({
     where: {
       status: "ACTIVE",
+      slug: { notIn: [...REMOVED_SHOP_SLUGS] },
       townId: town.id,
       products: { some: { active: true, adminDisabled: false, category: { active: true } } },
     },

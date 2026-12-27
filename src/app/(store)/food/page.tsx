@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
@@ -17,8 +18,8 @@ const FOOD_FILTERS = [
 ] as const;
 
 export async function generateMetadata() {
-  const { t } = await getT();
-  return { title: t("food.title") };
+  const { t, lang } = await getT();
+  return pageMetadata({ title: lang === "hi" ? t("food.title") : "Order Food Online in Niwari", description: "Order meals, snacks, sweets and cakes from restaurants and sweet shops in Niwari with DwaarTak.", path: "/food" });
 }
 
 export default async function FoodCornerPage({
@@ -122,7 +123,7 @@ export default async function FoodCornerPage({
           </Link>
         </EmptyState>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {shops.map((s) => (
             <ShopCard key={s.id} shop={s} lang={lang} t={t} />
           ))}

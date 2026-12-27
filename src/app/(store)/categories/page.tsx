@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
@@ -6,7 +7,7 @@ import { PageHeader } from "@/components/ui";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: t("nav.categories") };
+  return pageMetadata({ title: t("nav.categories"), description: "Browse food, sweets, groceries, fruits, vegetables and daily essentials on DwaarTak in Niwari.", path: "/categories" });
 }
 
 export default async function CategoriesPage() {

@@ -5,6 +5,7 @@
  * Usage: npx tsx prisma/seed-food-niwari.ts
  */
 import { PrismaClient, type ShopType } from "@prisma/client";
+import { isRemovedShop } from "../src/lib/removed-shops";
 
 const db = new PrismaClient();
 
@@ -294,18 +295,13 @@ async function main() {
     update: { value: { foodEnabled: true, pharmacyEnabled: true, autoAssignRiders: false } },
   });
 
-  // Ensure existing Kaptan sweets shop is food-orderable
-  await db.shop.updateMany({
-    where: { slug: "kaptan-mishthan-bhandar" },
-    data: { status: "ACTIVE", complianceVerified: true, isAcceptingOrders: true, openingHours: SWEETS_HOURS },
-  });
-
   let kitchenCount = 0;
   let dishCount = 0;
   let vendorN = 30; // phones 919000000030+
 
   for (const k of KITCHENS) {
     const phone = k.phone ?? `9190000000${String(vendorN++).padStart(2, "0")}`;
+    if (isRemovedShop(k.slug)) continue;
     const user = await db.user.upsert({
       where: { phone },
       create: { phone, role: "VENDOR", name: k.name },

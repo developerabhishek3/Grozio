@@ -137,8 +137,19 @@ export async function buildQuote(args: {
     else if (c.shopId && c.shopId !== shop.id) couponIssue = "not_applicable";
     else if (!args.customerId) couponIssue = "login";
     else {
+      const couponCategory = c.categoryId
+        ? await db.category.findUnique({ where: { id: c.categoryId }, select: { slug: true } })
+        : null;
+      const couponCategoryIds = c.categoryId
+        ? couponCategory?.slug === "fruits-vegetables"
+          ? (await db.category.findMany({
+              where: { slug: { in: ["fruits-vegetables", "vegetables", "fruits"] } },
+              select: { id: true },
+            })).map((category) => category.id)
+          : [c.categoryId]
+        : [];
       const eligiblePaise = c.categoryId
-        ? sellable.filter((l) => l.categoryId === c.categoryId).reduce((s, l) => s + l.lineTotalPaise, 0)
+        ? sellable.filter((l) => couponCategoryIds.includes(l.categoryId)).reduce((s, l) => s + l.lineTotalPaise, 0)
         : itemsTotalPaise;
       if (eligiblePaise === 0) couponIssue = "not_applicable";
       else if (itemsTotalPaise < c.minOrderPaise) couponIssue = "min_order";

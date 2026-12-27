@@ -250,6 +250,9 @@ async function main() {
   const { retireRemovedCategories } = await import("./retire-removed-categories");
   await retireRemovedCategories(db);
 
+  const { seedAdditionalMenus } = await import("./seed-additional-menus");
+  await seedAdditionalMenus(db);
+
   console.log(`Bikaner Misthan Bhandar ready — ${n} products. Vendor OTP login: 9000000040`);
   console.log("Shop page: /shops/bikaner-misthan-bhandar");
 }

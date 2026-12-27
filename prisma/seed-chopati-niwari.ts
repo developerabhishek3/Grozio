@@ -12,34 +12,34 @@ import { CHOPATI_HOURS, CHOPATI_SLUG, type ChopatiCategory } from "../src/lib/ch
 type Item = [ChopatiCategory, string, string, number, string?];
 
 export const CHOPATI_MENU: Item[] = [
-  ["kabab", "Veg Seekh Kabab", "वेज सीख कबाब", 60],
-  ["kabab", "Paneer Kabab", "पनीर कबाब", 80, "paneer-chilli-dry"],
-  ["kabab", "Hara Bhara Kabab", "हरा भरा कबाब", 60],
+  ["kabab", "Veg Seekh Kabab", "वेज सीख कबाब", 60, "restaurants/veg-seekh"],
+  ["kabab", "Paneer Kabab", "पनीर कबाब", 80, "restaurants/paneer-tikka"],
+  ["kabab", "Hara Bhara Kabab", "हरा भरा कबाब", 60, "restaurants/hara-bhara"],
 
   ["paratha", "Aloo Paratha", "आलू पराठा", 40, "aloo-paratha"],
   ["paratha", "Paneer Paratha", "पनीर पराठा", 60, "paneer-paratha"],
   ["paratha", "Gobi Paratha", "गोभी पराठा", 45, "gobi-paratha"],
 
-  ["rolls", "Veg Roll", "वेज रोल", 50, "spring-rolls"],
+  ["rolls", "Veg Roll", "वेज रोल", 50, "restaurants/veg-roll"],
   ["rolls", "Paneer Roll", "पनीर रोल", 70, "paneer-roll"],
-  ["rolls", "Aloo Tikka Roll", "आलू टिक्का रोल", 50],
+  ["rolls", "Aloo Tikka Roll", "आलू टिक्का रोल", 50, "restaurants/aloo-tikka-roll"],
 
   ["momos", "Steamed Veg Momos", "स्टीम्ड वेज मोमोज़", 50, "veg-momos"],
   ["momos", "Fried Veg Momos", "फ्राइड वेज मोमोज़", 60, "veg-momos"],
-  ["momos", "Tandoori Paneer Momos", "तंदूरी पनीर मोमोज़", 80],
+  ["momos", "Tandoori Paneer Momos", "तंदूरी पनीर मोमोज़", 80, "restaurants/tandoori-momos"],
 
   ["fingers", "Finger Chips", "फिंगर चिप्स", 40, "french-fries"],
   ["fingers", "Masala Finger Chips", "मसाला फिंगर चिप्स", 50, "french-fries"],
-  ["fingers", "Crispy Veg Fingers", "क्रिस्पी वेज फिंगर्स", 60],
+  ["fingers", "Crispy Veg Fingers", "क्रिस्पी वेज फिंगर्स", 60, "restaurants/veg-fingers"],
   ["fingers", "Veg Manchurian", "वेज मंचूरियन", 70, "gobi-manchurian"],
 
   ["fried-rice", "Veg Fried Rice", "वेज फ्राइड राइस", 70, "veg-fried-rice"],
-  ["fried-rice", "Schezwan Fried Rice", "शेज़वान फ्राइड राइस", 80],
+  ["fried-rice", "Schezwan Fried Rice", "शेज़वान फ्राइड राइस", 80, "restaurants/schezwan-fried-rice"],
   ["fried-rice", "Veg Chowmein", "वेज चाउमीन", 60, "veg-chowmein"],
 
-  ["dosa", "Plain Dosa", "प्लेन डोसा", 50, "masala-dosa"],
+  ["dosa", "Plain Dosa", "प्लेन डोसा", 50, "restaurants/paper-dosa"],
   ["dosa", "Masala Dosa", "मसाला डोसा", 70, "masala-dosa"],
-  ["dosa", "Paneer Dosa", "पनीर डोसा", 90],
+  ["dosa", "Paneer Dosa", "पनीर डोसा", 90, "masala-dosa"],
 
   ["chaat", "Pani Puri", "पानी पूरी", 30, "pani-puri"],
   ["chaat", "Aloo Tikki Chaat", "आलू टिक्की चाट", 50, "aloo-tikki"],

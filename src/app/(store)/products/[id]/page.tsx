@@ -1,7 +1,10 @@
+import { absoluteUrl, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
+import { isRemovedShop } from "@/lib/removed-shops";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
@@ -15,7 +18,14 @@ import { ChopatiRefresh } from "@/components/store/chopati-refresh";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const p = await db.product.findUnique({ where: { id: (await params).id }, include: { shop: true } });
-  return { title: p ? `${p.name} — ${p.shop.name}` : "Product", description: p?.description ?? undefined };
+  if (p && isRemovedShop(p.shop.slug)) return { title: "Product" };
+  if (!p) return { title: "Product" };
+  return pageMetadata({
+    title: `${p.name} — ${p.shop.name}`,
+    description: `Order ${p.name} from ${p.shop.name} in Niwari with home delivery from DwaarTak.`,
+    path: `/products/${encodeURIComponent(p.id)}`,
+    image: p.imageUrl,
+  });
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ id: string }> }) {
@@ -24,7 +34,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
     where: { id },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true, category: true },
   });
-  if (!product || !product.active || product.adminDisabled || !product.category.active || product.shop.status !== "ACTIVE") notFound();
+  if (!product || isRemovedShop(product.shop.slug) || !product.active || product.adminDisabled || !product.category.active || product.shop.status !== "ACTIVE") notFound();
   const shops = await getShopsForLocation();
   const sv = shops.find((s) => s.id === product.shopId);
   const orderable = Boolean(sv?.gate.orderable && (sv.delivery?.serviceable ?? true)) && !product.requiresPrescription;
@@ -40,6 +50,26 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <div>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: product.name,
+          description: product.description || `${product.name} from ${product.shop.name}, available on DwaarTak in Niwari.`,
+          url: absoluteUrl(`/products/${encodeURIComponent(product.id)}`),
+          ...(product.imageUrl ? { image: [absoluteUrl(product.imageUrl)] } : {}),
+          ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+          offers: product.variants.map((v) => ({
+            "@type": "Offer",
+            name: v.label,
+            url: absoluteUrl(`/products/${encodeURIComponent(product.id)}`),
+            price: (v.pricePaise / 100).toFixed(2),
+            priceCurrency: "INR",
+            availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+            seller: { "@type": "Organization", name: product.shop.name },
+          })),
+        }}
+      />
       <div className="grid gap-6 rounded-2xl bg-white p-4 md:grid-cols-2 md:p-6">
         <ProductImage url={product.imageUrl} name={name} icon={product.category.icon} className="h-64 md:h-96" />
         <div>

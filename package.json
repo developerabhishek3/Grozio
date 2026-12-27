@@ -22,6 +22,7 @@
     "db:seed-chopati": "tsx prisma/seed-chopati-niwari.ts",
     "db:seed-zones": "tsx prisma/seed-zones-niwari.ts",
     "db:seed-printed-menus": "tsx prisma/seed-printed-menus.ts",
+    "db:seed-additional-menus": "tsx prisma/seed-additional-menus.ts",
     "db:seed-famous": "tsx prisma/seed-famous-niwari.ts",
     "db:expand-catalogue": "tsx prisma/expand-all-categories.ts",
     "db:retire-categories": "tsx prisma/retire-removed-categories.ts",

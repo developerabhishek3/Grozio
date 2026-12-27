@@ -6,6 +6,7 @@
  * has physically verified the owner, address, hours, catalogue and delivery willingness.
  */
 import { PrismaClient, type ShopType } from "@prisma/client";
+import { isRemovedShop } from "../src/lib/removed-shops";
 import { DEFAULT_SETTINGS } from "../src/server/settings-defaults";
 import { NIWARI_ZONES, replaceNiwariZones, zoneForSeedShop } from "./seed-zones-niwari";
 
@@ -31,7 +32,8 @@ export const CATEGORIES = [
   { slug: "restaurant", name: "Hot Snacks & Food", nameHi: "गरम नाश्ता और खाना", icon: "🥟", sortOrder: 7 },
   { slug: "personal-care", name: "Personal Care", nameHi: "पर्सनल केयर", icon: "🧴", sortOrder: 8, active: false },
   { slug: "household", name: "Cleaning & Household", nameHi: "सफ़ाई और घरेलू", icon: "🧹", sortOrder: 9, active: false },
-  { slug: "fruits-vegetables", name: "Fruits & Vegetables", nameHi: "फल और सब्ज़ियाँ", icon: "🥦", sortOrder: 10 },
+  { slug: "vegetables", name: "Vegetables", nameHi: "सब्ज़ियाँ", icon: "🥦", sortOrder: 10 },
+  { slug: "fruits", name: "Fruits", nameHi: "फल", icon: "🍎", sortOrder: 11 },
   { slug: "stationery", name: "Stationery", nameHi: "स्टेशनरी", icon: "✏️", sortOrder: 11, active: false },
   { slug: "bakery", name: "Bakery", nameHi: "बेकरी", icon: "🍞", sortOrder: 12 },
   { slug: "pharmacy-otc", name: "Health & Wellness (OTC)", nameHi: "स्वास्थ्य (बिना पर्चे)", icon: "💊", sortOrder: 13, restricted: true, active: false },
@@ -41,10 +43,8 @@ const SHOP_PHOTOS: Record<string, string> = {
   "laxmi-supermart": "/images/shops/laxmi-supermart.webp",
   "ramraja-super-mart": "/images/shops/ramraja-super-mart.webp",
   "modi-medical-store": "/images/shops/modi-medical-store.webp",
-  "kaptan-mishthan-bhandar": "/images/shops/kaptan-mishthan-bhandar.webp",
   "bikaner-misthan-bhandar": "/images/shops/bikaner-misthan-bhandar.webp",
   "kaptan-dhaba": "/images/shops/kaptan-dhaba.webp",
-  "shankar-mishthan-bhandar": "/images/shops/shankar-mishthan-bhandar.webp",
   "kherapati-phool-bhandar": "/images/shops/kherapati-phool-bhandar.webp",
   "aapna-kirana-store": "/images/shops/aapna-kirana-store.webp",
 };
@@ -77,7 +77,7 @@ const LEADS: {
     phone: "918120662855",
     zone: "Tigela",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "fruits-vegetables", "bakery"],
+    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "vegetables", "fruits", "bakery"],
   },
   {
     slug: "ramraja-super-mart",
@@ -91,7 +91,7 @@ const LEADS: {
     phone: "918109987708",
     zone: "Civil Line",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "fruits-vegetables", "bakery"],
+    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "vegetables", "fruits", "bakery"],
   },
   {
     slug: "rimjhim-general-store",
@@ -260,6 +260,7 @@ async function main() {
   }
 
   for (const l of LEADS) {
+    if (isRemovedShop(l.slug)) continue;
     const exists = await db.shop.findUnique({ where: { slug: l.slug } });
     if (exists) continue;
     await db.shop.create({

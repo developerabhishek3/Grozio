@@ -8,7 +8,7 @@ import { Bill, type BillQuote } from "@/components/store/bill";
 import { formatPaise } from "@/lib/money";
 import { Alert, Button, Card, EmptyState, LinkButton } from "@/components/ui";
 
-type QuoteLine = { variantId: string; qty: number; requestedQty: number; stock: number; unitPricePaise: number; issue: string | null };
+type QuoteLine = { variantId: string; variantLabel?: string; qty: number; requestedQty: number; stock: number; unitPricePaise: number; issue: string | null };
 type Quote = BillQuote & { ok: boolean; lines: QuoteLine[]; belowMinOrderByPaise: number; gate: { orderable: boolean; reason?: string } };
 
 function ShopCartCard({ sc, loggedIn }: { sc: ShopCart; loggedIn: boolean }) {
@@ -53,7 +53,7 @@ function ShopCartCard({ sc, loggedIn }: { sc: ShopCart; loggedIn: boolean }) {
               <div className="min-w-0 flex-1">
                 <div className="truncate text-sm font-semibold">{pick(l.name, l.nameHi)}</div>
                 <div className="text-xs text-gray-500">
-                  {l.label} · {formatPaise(price)}
+                  {ql?.variantLabel ?? l.label} · {formatPaise(price)}
                 </div>
                 {ql?.issue && (
                   <div className="text-xs font-semibold text-red-600">

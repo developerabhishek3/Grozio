@@ -12,11 +12,6 @@ async function main() {
   const town = await db.town.findFirst({ where: { name: "Niwari" } });
   if (!town) throw new Error("Niwari town missing");
 
-  const deepak = await db.user.findUnique({ where: { phone: "919098702614" } });
-  if (deepak && (deepak.role !== "VENDOR" || deepak.name !== "Deepak Dhaba")) {
-    throw new Error("Deepak Dhaba phone is already used by another account");
-  }
-
   process.env.DWAARTAK_CATALOGUE_RELEASE = "20261226";
   const { replaceNiwariZones } = await import("./seed-zones-niwari");
   const { seedPrintedMenus } = await import("./seed-printed-menus");
@@ -43,6 +38,17 @@ async function main() {
 }
 
 main()
+  .then(async () => {
+    const key = "release.20261227.additional-menus";
+    if (await db.setting.findUnique({ where: { key } })) {
+      console.log("Additional menus release already applied.");
+      return;
+    }
+    const { seedAdditionalMenus } = await import("./seed-additional-menus");
+    await seedAdditionalMenus(db);
+    await db.setting.create({ data: { key, value: { appliedAt: new Date().toISOString() } } });
+    console.log("Additional menus release applied.");
+  })
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

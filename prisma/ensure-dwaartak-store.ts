@@ -30,30 +30,34 @@ type P = {
 };
 
 const PRODUCE: P[] = [
-  { name: "Potato", nameHi: "आलू", cat: "fruits-vegetables", tags: ["aloo"], image: "potato", variants: [["1 kg", "kg", 2500, null, 80]] },
-  { name: "Onion", nameHi: "प्याज़", cat: "fruits-vegetables", tags: ["pyaz"], image: "onion", variants: [["1 kg", "kg", 3500, null, 80]] },
-  { name: "Tomato", nameHi: "टमाटर", cat: "fruits-vegetables", tags: ["tamatar"], image: "tomato", variants: [["1 kg", "kg", 4000, null, 60]] },
-  { name: "Ginger", nameHi: "अदरक", cat: "fruits-vegetables", tags: ["adrak"], image: "ginger", variants: [["250 g", "g", 3500, null, 40]] },
-  { name: "Garlic", nameHi: "लहसुन", cat: "fruits-vegetables", tags: ["lahsun"], image: "garlic", variants: [["250 g", "g", 4500, null, 40]] },
-  { name: "Green Chilli", nameHi: "हरी मिर्च", cat: "fruits-vegetables", tags: ["mirch"], image: "green-chilli", variants: [["250 g", "g", 2000, null, 40]] },
-  { name: "Lemon", nameHi: "नींबू", cat: "fruits-vegetables", tags: ["nimbu"], image: "lemon", variants: [["250 g", "g", 3000, null, 40]] },
-  { name: "Coriander Leaves", nameHi: "धनिया पत्ता", cat: "fruits-vegetables", tags: ["dhania"], image: "coriander-leaves", variants: [["1 bunch", "bunch", 1500, null, 40]] },
-  { name: "Spinach", nameHi: "पालक", cat: "fruits-vegetables", tags: ["palak"], image: "palak", variants: [["1 bunch", "bunch", 2000, null, 40]] },
-  { name: "Okra (Bhindi)", nameHi: "भिंडी", cat: "fruits-vegetables", tags: ["bhindi"], image: "bhindi", variants: [["500 g", "g", 4000, null, 40]] },
-  { name: "Brinjal", nameHi: "बैंगन", cat: "fruits-vegetables", tags: ["baingan"], image: "brinjal", variants: [["500 g", "g", 3500, null, 40]] },
-  { name: "Bottle Gourd", nameHi: "लौकी", cat: "fruits-vegetables", tags: ["lauki"], image: "lauki", variants: [["1 pc", "pc", 3500, null, 30]] },
-  { name: "Capsicum", nameHi: "शिमला मिर्च", cat: "fruits-vegetables", tags: ["shimla mirch"], image: "capsicum", variants: [["500 g", "g", 5000, null, 35]] },
-  { name: "Carrot", nameHi: "गाजर", cat: "fruits-vegetables", tags: ["gajar"], image: "carrot", variants: [["500 g", "g", 3000, null, 40]] },
-  { name: "Cauliflower", nameHi: "फूलगोभी", cat: "fruits-vegetables", tags: ["phool gobhi"], image: "cauliflower", variants: [["1 pc", "pc", 3500, null, 30]] },
-  { name: "Cabbage", nameHi: "पत्ता गोभी", cat: "fruits-vegetables", tags: ["patta gobhi"], image: "cabbage", variants: [["1 pc", "pc", 3000, null, 30]] },
-  { name: "Cucumber", nameHi: "खीरा", cat: "fruits-vegetables", tags: ["kheera"], image: "cucumber", variants: [["500 g", "g", 2500, null, 30]] },
-  { name: "Banana", nameHi: "केला", cat: "fruits-vegetables", tags: ["kela"], image: "banana", variants: [["1 dozen", "dozen", 5000, null, 30]] },
-  { name: "Apple", nameHi: "सेब", cat: "fruits-vegetables", tags: ["seb"], image: "apple", variants: [["1 kg", "kg", 18000, null, 20]] },
-  { name: "Orange", nameHi: "संतरा", cat: "fruits-vegetables", tags: ["santra"], image: "orange", variants: [["1 kg", "kg", 8000, null, 25]] },
-  { name: "Pomegranate", nameHi: "अनार", cat: "fruits-vegetables", tags: ["anaar"], image: "anaar", variants: [["1 kg", "kg", 16000, null, 20]] },
-  { name: "Guava", nameHi: "अमरूद", cat: "fruits-vegetables", tags: ["amrud"], image: "guava", variants: [["1 kg", "kg", 6000, null, 25]] },
-  { name: "Papaya", nameHi: "पपीता", cat: "fruits-vegetables", tags: ["papeeta"], image: "papaya", variants: [["1 pc", "pc", 5000, null, 20]] },
-  { name: "Coconut", nameHi: "नारियल", cat: "fruits-vegetables", tags: ["nariyal"], image: "coconut", variants: [["1 pc", "pc", 4500, null, 25]] },
+  { name: "Potato", nameHi: "आलू", cat: "vegetables", tags: ["aloo", "aalu"], image: "potato", variants: [["1 kg", "kg", 3000, null, 80]] },
+  { name: "Onion", nameHi: "प्याज़", cat: "vegetables", tags: ["pyaz"], image: "onion", variants: [["1 kg", "kg", 6000, null, 80]] },
+  { name: "Tomato", nameHi: "टमाटर", cat: "vegetables", tags: ["tamatar"], image: "tomato", variants: [["1 kg", "kg", 4000, null, 60]] },
+  { name: "Ginger", nameHi: "अदरक", cat: "vegetables", tags: ["adrak"], image: "ginger", variants: [["250 g", "g", 3500, null, 40]] },
+  { name: "Garlic", nameHi: "लहसुन", cat: "vegetables", tags: ["lahsun"], image: "garlic", variants: [["250 g", "g", 4500, null, 40]] },
+  { name: "Green Chilli", nameHi: "हरी मिर्च", cat: "vegetables", tags: ["mirch", "hari mirch"], image: "green-chilli", variants: [["1 kg", "kg", 10000, null, 40]] },
+  { name: "Lemon", nameHi: "नींबू", cat: "vegetables", tags: ["nimbu"], image: "lemon", variants: [["250 g", "g", 3000, null, 40]] },
+  { name: "Coriander Leaves", nameHi: "धनिया पत्ता", cat: "vegetables", tags: ["dhania", "dhaniya"], image: "coriander-leaves", variants: [["1 kg", "kg", 6000, null, 40]] },
+  { name: "Spinach", nameHi: "पालक", cat: "vegetables", tags: ["palak"], image: "palak", variants: [["1 kg", "kg", 4000, null, 40]] },
+  { name: "Okra (Bhindi)", nameHi: "भिंडी", cat: "vegetables", tags: ["bhindi", "lady finger"], image: "bhindi", variants: [["1 kg", "kg", 10000, null, 40]] },
+  { name: "Brinjal", nameHi: "बैंगन", cat: "vegetables", tags: ["baingan", "baigan"], image: "brinjal", variants: [["1 kg", "kg", 6000, null, 40]] },
+  { name: "Bottle Gourd", nameHi: "लौकी", cat: "vegetables", tags: ["lauki"], image: "lauki", variants: [["1 kg", "kg", 6000, null, 30]] },
+  { name: "Capsicum", nameHi: "शिमला मिर्च", cat: "vegetables", tags: ["shimla mirch"], image: "capsicum", variants: [["1 kg", "kg", 6000, null, 35]] },
+  { name: "Carrot", nameHi: "गाजर", cat: "vegetables", tags: ["gajar"], image: "carrot", variants: [["1 kg", "kg", 6000, null, 40]] },
+  { name: "Cauliflower", nameHi: "फूलगोभी", cat: "vegetables", tags: ["phool gobhi"], image: "cauliflower", variants: [["1 kg", "kg", 5000, null, 30]] },
+  { name: "Cabbage", nameHi: "पत्ता गोभी", cat: "vegetables", tags: ["patta gobhi"], image: "cabbage", variants: [["1 kg", "kg", 5000, null, 30]] },
+  { name: "Cucumber", nameHi: "खीरा", cat: "vegetables", tags: ["kheera", "khira"], image: "cucumber", variants: [["1 kg", "kg", 5000, null, 30]] },
+  { name: "Bitter Gourd", nameHi: "करेला", cat: "vegetables", tags: ["karela"], image: "karela", variants: [["1 kg", "kg", 10000, null, 30]] },
+  { name: "Radish", nameHi: "मूली", cat: "vegetables", tags: ["mooli"], image: "mooli", variants: [["5 pieces", "pcs", 2000, null, 30]] },
+  { name: "Green Peas", nameHi: "मटर", cat: "vegetables", tags: ["matar"], image: "matar", variants: [["1 kg", "kg", 4000, null, 30]] },
+  { name: "Beetroot", nameHi: "चुकंदर", cat: "vegetables", tags: ["chukandar"], image: "beetroot", variants: [["1 kg", "kg", 7000, null, 25]] },
+  { name: "Banana", nameHi: "केला", cat: "fruits", tags: ["kela"], image: "banana", variants: [["1 kg", "kg", 5000, null, 30]] },
+  { name: "Apple", nameHi: "सेब", cat: "fruits", tags: ["seb"], image: "apple", variants: [["1 kg", "kg", 14000, null, 20]] },
+  { name: "Orange", nameHi: "संतरा", cat: "fruits", tags: ["santra"], image: "orange", variants: [["1 kg", "kg", 8000, null, 25]] },
+  { name: "Pomegranate", nameHi: "अनार", cat: "fruits", tags: ["anaar", "anar"], image: "anaar", variants: [["1 kg", "kg", 13000, null, 20]] },
+  { name: "Guava", nameHi: "अमरूद", cat: "fruits", tags: ["amrud", "amrood"], image: "guava", variants: [["1 kg", "kg", 5000, null, 25]] },
+  { name: "Papaya", nameHi: "पपीता", cat: "fruits", tags: ["papeeta", "papita"], image: "papaya", variants: [["1 kg", "kg", 6000, null, 20]] },
+  { name: "Coconut", nameHi: "नारियल", cat: "fruits", tags: ["nariyal"], image: "coconut", variants: [["1 pc", "pc", 4500, null, 25]] },
 ];
 
 const DAIRY: P[] = [
@@ -114,6 +118,12 @@ async function upsertProduct(shopId: string, cats: Record<string, string>, p: P)
       });
     }
   }
+  if (p.cat === "vegetables" || p.cat === "fruits") {
+    await db.productVariant.updateMany({
+      where: { productId: productId!, label: { notIn: p.variants.map(([label]) => label) }, active: true },
+      data: { active: false },
+    });
+  }
 }
 
 async function main() {
@@ -132,11 +142,11 @@ async function main() {
     }));
 
   const cats: Record<string, string> = {};
-  for (const slug of ["fruits-vegetables", "dairy-bread", "grocery-staples"]) {
+  for (const slug of ["vegetables", "fruits", "dairy-bread", "grocery-staples"]) {
     const c = await db.category.findUnique({ where: { slug } });
     if (c) cats[slug] = c.id;
   }
-  if (!cats["fruits-vegetables"] || !cats["dairy-bread"]) {
+  if (!cats["vegetables"] || !cats["fruits"] || !cats["dairy-bread"]) {
     throw new Error("Required categories missing — run db:seed first");
   }
 
@@ -173,8 +183,8 @@ async function main() {
         type: "FRUITS_VEGETABLES",
         townId: town.id,
         vendorId: vendor.id,
-        description: "DwaarTak's own fruits, vegetables, milk and dairy — sold directly by the platform.",
-        descriptionHi: "द्वार तक का अपना फल, सब्ज़ी, दूध और डेयरी — सीधे प्लेटफ़ॉर्म से।",
+        description: "Groceries, fruits, vegetables, dairy and daily essentials — sold and delivered by DwaarTak.",
+        descriptionHi: "किराना, फल, सब्ज़ियाँ, डेयरी और रोज़मर्रा का सामान — द्वार तक से सीधे आपके घर।",
         addressLine: "DwaarTak hub, Niwari, MP 472442",
         landmark: "Platform warehouse",
         lat: town.centerLat,
@@ -193,7 +203,8 @@ async function main() {
         imageUrl: existsSync(join(process.cwd(), "public/images/shops/avadh.jpg")) ? "/images/shops/avadh.jpg" : null,
         categories: {
           create: [
-            { categoryId: cats["fruits-vegetables"] },
+            { categoryId: cats["vegetables"] },
+            { categoryId: cats["fruits"] },
             { categoryId: cats["dairy-bread"] },
             ...(cats["grocery-staples"] ? [{ categoryId: cats["grocery-staples"] }] : []),
           ],
@@ -217,12 +228,12 @@ async function main() {
         name: "DwaarTak Fresh",
         nameHi: "द्वार तक फ्रेश",
         type: "FRUITS_VEGETABLES",
-        description: "DwaarTak's own fruits, vegetables, milk and dairy — sold directly by the platform.",
-        descriptionHi: "द्वार तक का अपना फल, सब्ज़ी, दूध और डेयरी — सीधे प्लेटफ़ॉर्म से।",
+        description: "Groceries, fruits, vegetables, dairy and daily essentials — sold and delivered by DwaarTak.",
+        descriptionHi: "किराना, फल, सब्ज़ियाँ, डेयरी और रोज़मर्रा का सामान — द्वार तक से सीधे आपके घर।",
         publicListingNote: "Platform-owned shop (DwaarTak own stock).",
       },
     });
-    for (const slug of ["fruits-vegetables", "dairy-bread", "grocery-staples"]) {
+    for (const slug of ["vegetables", "fruits", "dairy-bread", "grocery-staples"]) {
       if (!cats[slug]) continue;
       await db.shopCategory.upsert({
         where: { shopId_categoryId: { shopId: shop.id, categoryId: cats[slug] } },
@@ -242,7 +253,7 @@ async function main() {
 
   // Partner kirana must not sell fruits/veg/dairy — those are DwaarTak own stock only.
   // Do NOT include grocery-staples here (atta/rice stay with partner shops).
-  const exclusiveCatIds = ["fruits-vegetables", "dairy-bread"].map((s) => cats[s]).filter(Boolean);
+  const exclusiveCatIds = ["vegetables", "fruits", "dairy-bread"].map((s) => cats[s]).filter(Boolean);
   const deactivated = await db.product.updateMany({
     where: {
       shopId: { not: shop.id },

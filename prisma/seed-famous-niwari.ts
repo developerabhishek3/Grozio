@@ -7,6 +7,7 @@
  * Usage: npx tsx prisma/seed-famous-niwari.ts
  */
 import { existsSync } from "fs";
+import { isRemovedShop } from "../src/lib/removed-shops";
 import { join } from "path";
 import { PrismaClient, type ShopType } from "@prisma/client";
 
@@ -291,6 +292,7 @@ async function main() {
   let itemCount = 0;
 
   for (const shop of SHOPS) {
+    if (isRemovedShop(shop.slug)) continue;
     for (const c of shop.categories) {
       if (!cats[c]) throw new Error(`Missing category ${c}`);
     }

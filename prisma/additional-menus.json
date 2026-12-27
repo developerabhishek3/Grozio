@@ -1,0 +1,3664 @@
+{
+  "dhanushdhari-restaurant": [
+    {
+      "name": "Paneer Bhurji",
+      "nameHi": "पनीर भुर्जी",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-bhurji.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Soya Chaap",
+      "nameHi": "सोया चाप",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/soya-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 100
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Dum Aloo",
+      "nameHi": "दम आलू",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/dum-aloo.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 85
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Kashmiri Dum Aloo",
+      "nameHi": "कश्मीरी दम आलू",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/kashmiri-dum-aloo.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 100
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Matar Paneer",
+      "nameHi": "मटर पनीर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/matar-paneer.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 80
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "name": "Shahi Paneer",
+      "nameHi": "शाही पनीर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/shahi-paneer.jpg",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 100
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Kadai Paneer",
+      "nameHi": "कढ़ाई पनीर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/kadai-paneer.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 105
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 190
+        }
+      ]
+    },
+    {
+      "name": "Paneer Do Pyaza",
+      "nameHi": "पनीर दो प्याज़ा",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-do-pyaza.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 105
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 190
+        }
+      ]
+    },
+    {
+      "name": "Paneer Butter Masala",
+      "nameHi": "पनीर बटर मसाला",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-butter-masala.jpg",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Palak Paneer",
+      "nameHi": "पालक पनीर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/palak-paneer.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 85
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Paneer Lababdar",
+      "nameHi": "पनीर लबाबदार",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-lababdar.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 120
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "name": "Paneer Tikka Masala",
+      "nameHi": "पनीर टिक्का मसाला",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-butter-masala.jpg",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 120
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "name": "Paneer Rajwadi",
+      "nameHi": "पनीर राजवाड़ी",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/shahi-paneer.jpg",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Paneer Pasanda",
+      "nameHi": "पनीर पसंदा",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/shahi-paneer.jpg",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Paneer Kolhapuri",
+      "nameHi": "पनीर कोल्हापुरी",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-kolhapuri.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Kadai Mushroom",
+      "nameHi": "कढ़ाई मशरूम",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/kadai-mushroom.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Matar Mushroom Masala",
+      "nameHi": "मटर मशरूम मसाला",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/kadai-mushroom.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 100
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Malai Kofta",
+      "nameHi": "मलाई कोफ्ता",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-kofta.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 120
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "name": "Mix Veg",
+      "nameHi": "मिक्स वेज",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/mix-veg-sabzi.jpg",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 75
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 130
+        }
+      ]
+    },
+    {
+      "name": "Kaju Curry",
+      "nameHi": "काजू करी",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/kaju-curry.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 120
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "name": "Paneer Kofta",
+      "nameHi": "पनीर कोफ्ता",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-kofta.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Paneer Masala",
+      "nameHi": "पनीर मसाला",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-masala.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 100
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Aloo Jeera",
+      "nameHi": "आलू जीरा",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/jeera-aloo.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 70
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Aloo Tamatar",
+      "nameHi": "आलू टमाटर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/dum-aloo.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 60
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Aloo Matar",
+      "nameHi": "आलू मटर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/aloo-matar.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 60
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Aloo Gobhi",
+      "nameHi": "आलू गोभी",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/aloo-gobhi.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 70
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Aloo Chole",
+      "nameHi": "आलू छोले",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/aloo-chole.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 60
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Chole Masala",
+      "nameHi": "छोले मसाला",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/aloo-chole.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 70
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Sev Tamatar",
+      "nameHi": "सेव टमाटर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/sev-tamatar.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 70
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Sev Bhaji",
+      "nameHi": "सेव भाजी",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/sev-tamatar.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 70
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Malai Pyaz",
+      "nameHi": "मलाई प्याज़",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-do-pyaza.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Baigan Bharta",
+      "nameHi": "बैंगन भर्ता",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/baingan-bharta.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 65
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 110
+        }
+      ]
+    },
+    {
+      "name": "Dal Fry",
+      "nameHi": "दाल फ्राई",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/dal-fry-dhaba.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 60
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Dal Tadka",
+      "nameHi": "दाल तड़का",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/dal-tadka.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 70
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Bhindi Masala",
+      "nameHi": "भिंडी मसाला",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/bhindi-masala.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 70
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Chole Paneer",
+      "nameHi": "छोले पनीर",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/chole-paneer.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 80
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "name": "Paneer Punjabi",
+      "nameHi": "पनीर पंजाबी",
+      "section": "main",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-masala.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Aloo Paratha (with pickle)",
+      "nameHi": "आलू पराठा (अचार के साथ)",
+      "section": "breakfast",
+      "cat": "restaurant",
+      "image": "/images/products/aloo-paratha.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 60
+        }
+      ]
+    },
+    {
+      "name": "Pyaz Paratha (with pickle)",
+      "nameHi": "प्याज़ पराठा (अचार के साथ)",
+      "section": "breakfast",
+      "cat": "restaurant",
+      "image": "/images/products/dhaba-paratha.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 60
+        }
+      ]
+    },
+    {
+      "name": "Paneer Paratha",
+      "nameHi": "पनीर पराठा",
+      "section": "breakfast",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-paratha.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 70
+        }
+      ]
+    },
+    {
+      "name": "Poha",
+      "nameHi": "पोहा",
+      "section": "breakfast",
+      "cat": "restaurant",
+      "image": "/images/products/poha-plate.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Paneer Pakora",
+      "nameHi": "पनीर पकोड़ा",
+      "section": "pakora",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-pakora.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Veg Pakora",
+      "nameHi": "वेज पकोड़ा",
+      "section": "pakora",
+      "cat": "restaurant",
+      "image": "/images/products/pakora.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Aloo Pakora",
+      "nameHi": "आलू पकोड़ा",
+      "section": "pakora",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/aloo-pakora.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Tomato Soup",
+      "nameHi": "टमाटर सूप",
+      "section": "soup",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/tomato-soup.webp",
+      "variants": [
+        {
+          "label": "1 bowl",
+          "unit": "bowl",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Veg Soup",
+      "nameHi": "वेज सूप",
+      "section": "soup",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/veg-soup.webp",
+      "variants": [
+        {
+          "label": "1 bowl",
+          "unit": "bowl",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Manchow Soup",
+      "nameHi": "मनचाऊ सूप",
+      "section": "soup",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/manchow-soup.webp",
+      "variants": [
+        {
+          "label": "1 bowl",
+          "unit": "bowl",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Hot & Sour Soup",
+      "nameHi": "हॉट एंड सॉर सूप",
+      "section": "soup",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/hot-sour-soup.webp",
+      "variants": [
+        {
+          "label": "1 bowl",
+          "unit": "bowl",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Sweet Corn Soup",
+      "nameHi": "स्वीट कॉर्न सूप",
+      "section": "soup",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/sweet-corn-soup.webp",
+      "variants": [
+        {
+          "label": "1 bowl",
+          "unit": "bowl",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Tea",
+      "nameHi": "चाय",
+      "section": "beverages",
+      "cat": "restaurant",
+      "image": "/images/products/masala-chai.jpg",
+      "variants": [
+        {
+          "label": "1 cup",
+          "unit": "cup",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "name": "Coffee",
+      "nameHi": "कॉफ़ी",
+      "section": "beverages",
+      "cat": "restaurant",
+      "image": "/images/products/filter-coffee.jpg",
+      "variants": [
+        {
+          "label": "1 cup",
+          "unit": "cup",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "name": "Tawa Roti",
+      "nameHi": "तवा रोटी",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/tawa-roti.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 7
+        }
+      ]
+    },
+    {
+      "name": "Tawa Butter Roti",
+      "nameHi": "तवा बटर रोटी",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/butter-tawa-roti.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Tandoori Roti",
+      "nameHi": "तंदूरी रोटी",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/tandoori-roti.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 8
+        }
+      ]
+    },
+    {
+      "name": "Tandoori Butter Roti",
+      "nameHi": "तंदूरी बटर रोटी",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/tandoori-roti.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Butter Naan",
+      "nameHi": "बटर नान",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/butter-naan.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Garlic Naan",
+      "nameHi": "गार्लिक नान",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/garlic-naan.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "name": "Missi Roti",
+      "nameHi": "मिस्सी रोटी",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/missi-roti.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Lachha Paratha",
+      "nameHi": "लच्छा पराठा",
+      "section": "breads",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/lachha-paratha.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Biryani",
+      "nameHi": "बिरयानी",
+      "section": "rice",
+      "cat": "restaurant",
+      "image": "/images/products/veg-biryani.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Plain Rice",
+      "nameHi": "सादा चावल",
+      "section": "rice",
+      "cat": "restaurant",
+      "image": "/images/products/plain-rice.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Jeera Rice",
+      "nameHi": "जीरा राइस",
+      "section": "rice",
+      "cat": "restaurant",
+      "image": "/images/products/jeera-rice.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Matar Pulao",
+      "nameHi": "मटर पुलाव",
+      "section": "rice",
+      "cat": "restaurant",
+      "image": "/images/products/jeera-rice.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Veg Fried Rice",
+      "nameHi": "वेज फ्राइड राइस",
+      "section": "rice",
+      "cat": "restaurant",
+      "image": "/images/products/veg-fried-rice.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Papad",
+      "nameHi": "पापड़",
+      "section": "papad",
+      "cat": "restaurant",
+      "image": "/images/products/papad.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "name": "Fried Papad",
+      "nameHi": "फ्राई पापड़",
+      "section": "papad",
+      "cat": "restaurant",
+      "image": "/images/products/papad.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 20
+        }
+      ]
+    },
+    {
+      "name": "Masala Papad",
+      "nameHi": "मसाला पापड़",
+      "section": "papad",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/masala-papad.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "name": "Aloo Tikki Burger",
+      "nameHi": "आलू टिक्की बर्गर",
+      "section": "burgers",
+      "cat": "restaurant",
+      "image": "/images/products/veg-burger.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "name": "Paneer Burger",
+      "nameHi": "पनीर बर्गर",
+      "section": "burgers",
+      "cat": "restaurant",
+      "image": "/images/products/veg-burger.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 60
+        }
+      ]
+    },
+    {
+      "name": "Cheese Burger",
+      "nameHi": "चीज़ बर्गर",
+      "section": "burgers",
+      "cat": "restaurant",
+      "image": "/images/products/cheese-burger.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 70
+        }
+      ]
+    },
+    {
+      "name": "Special Burger",
+      "nameHi": "स्पेशल बर्गर",
+      "section": "burgers",
+      "cat": "restaurant",
+      "image": "/images/products/veg-burger.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Capsicum Pizza",
+      "nameHi": "कैप्सिकम पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/capsicum-pizza.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Onion Pizza",
+      "nameHi": "अनियन पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/onion-pizza.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Tomato Pizza",
+      "nameHi": "टोमेटो पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/tomato-pizza.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Cheese Corn Pizza",
+      "nameHi": "चीज़ कॉर्न पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/corn-pizza.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 170
+        }
+      ]
+    },
+    {
+      "name": "Paneer Cheese Pizza",
+      "nameHi": "पनीर चीज़ पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-pizza.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 280
+        }
+      ]
+    },
+    {
+      "name": "Double Cheese Pizza",
+      "nameHi": "डबल चीज़ पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/cheese-pizza.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 190
+        }
+      ]
+    },
+    {
+      "name": "Farmhouse Pizza",
+      "nameHi": "फार्महाउस पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/veg-loaded-pizza.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 250
+        }
+      ]
+    },
+    {
+      "name": "Veg Sandwich",
+      "nameHi": "वेज सैंडविच",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/veg-sandwich.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 70
+        }
+      ]
+    },
+    {
+      "name": "Cheese Corn Sandwich",
+      "nameHi": "चीज़ कॉर्न सैंडविच",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/grilled-sandwich.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Butter Bread",
+      "nameHi": "बटर ब्रेड",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/bread.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 20
+        }
+      ]
+    },
+    {
+      "name": "Garlic Bread",
+      "nameHi": "गार्लिक ब्रेड",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/garlic-bread.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Regular Thali",
+      "nameHi": "रेगुलर थाली",
+      "section": "thali",
+      "cat": "restaurant",
+      "image": "/images/products/veg-thali.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ],
+      "description": "Dal, sabzi, raita, salad, rice, roti (5), pickle.",
+      "descriptionHi": "दाल, सब्ज़ी, रायता, सलाद, चावल, रोटी (5), अचार।"
+    },
+    {
+      "name": "Deluxe Thali",
+      "nameHi": "डीलक्स थाली",
+      "section": "thali",
+      "cat": "restaurant",
+      "image": "/images/products/veg-thali.jpg",
+      "variants": [],
+      "active": false,
+      "description": "Dal, paneer, sabzi, jeera rice, sweet, raita, papad, salad, pickle, roti. Price not provided.",
+      "descriptionHi": "दाल, पनीर, सब्ज़ी, जीरा राइस, मिठाई, रायता, पापड़, सलाद, अचार, रोटी।"
+    },
+    {
+      "name": "Manchurian Gravy",
+      "nameHi": "मंचूरियन ग्रेवी",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/gobi-manchurian.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Manchurian Dry",
+      "nameHi": "मंचूरियन ड्राई",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/manchurian-dry.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "name": "Chilli Paneer Gravy",
+      "nameHi": "चिल्ली पनीर ग्रेवी",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/chilli-paneer.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 160
+        }
+      ]
+    },
+    {
+      "name": "Chilli Paneer Dry",
+      "nameHi": "चिल्ली पनीर ड्राई",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-chilli-dry.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Veg Noodles",
+      "nameHi": "वेज नूडल्स",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/veg-chowmein.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 60
+        }
+      ]
+    },
+    {
+      "name": "Hakka Noodles",
+      "nameHi": "हक्का नूडल्स",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/hakka-noodles.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Schezwan Noodles",
+      "nameHi": "शेज़वान नूडल्स",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/schezwan-noodles.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Garlic Noodles",
+      "nameHi": "गार्लिक नूडल्स",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/hakka-noodles.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Garlic Noodles with Manchurian Balls",
+      "nameHi": "गार्लिक नूडल्स मंचूरियन बॉल्स के साथ",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/noodles-manchurian.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Singapore Noodles",
+      "nameHi": "सिंगापुर नूडल्स",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/singapore-noodles.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Chilli Mushroom",
+      "nameHi": "चिल्ली मशरूम",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/kadai-mushroom.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 160
+        }
+      ]
+    },
+    {
+      "name": "Crispy Corn",
+      "nameHi": "क्रिस्पी कॉर्न",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/crispy-corn.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "name": "Chilli Potato",
+      "nameHi": "चिल्ली पोटैटो",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/chilli-potato.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 130
+        }
+      ]
+    },
+    {
+      "name": "Honey Potato",
+      "nameHi": "हनी पोटैटो",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/honey-chilli-potato.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 130
+        }
+      ]
+    },
+    {
+      "name": "French Fries",
+      "nameHi": "फ्रेंच फ्राइज़",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/french-fries.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Chinese Fried Rice",
+      "nameHi": "चाइनीज़ फ्राइड राइस",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/veg-fried-rice.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Fried Rice with Manchurian Balls",
+      "nameHi": "फ्राइड राइस मंचूरियन बॉल्स के साथ",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/fried-rice-manchurian.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Schezwan Rice",
+      "nameHi": "शेज़वान राइस",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/schezwan-fried-rice.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Garlic Fried Rice",
+      "nameHi": "गार्लिक फ्राइड राइस",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/garlic-fried-rice.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Fried Rice",
+      "nameHi": "फ्राइड राइस",
+      "section": "chinese",
+      "cat": "restaurant",
+      "image": "/images/products/veg-fried-rice.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Masala Dosa",
+      "nameHi": "मसाला डोसा",
+      "section": "south",
+      "cat": "restaurant",
+      "image": "/images/products/masala-dosa.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 60
+        }
+      ]
+    },
+    {
+      "name": "Paper Dosa",
+      "nameHi": "पेपर डोसा",
+      "section": "south",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paper-dosa.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "name": "Paneer Dosa",
+      "nameHi": "पनीर डोसा",
+      "section": "south",
+      "cat": "restaurant",
+      "image": "/images/products/masala-dosa.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Onion Dosa",
+      "nameHi": "अनियन डोसा",
+      "section": "south",
+      "cat": "restaurant",
+      "image": "/images/products/masala-dosa.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Tomato Onion Dosa",
+      "nameHi": "टोमेटो अनियन डोसा",
+      "section": "south",
+      "cat": "restaurant",
+      "image": "/images/products/masala-dosa.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Special Dosa",
+      "nameHi": "स्पेशल डोसा",
+      "section": "south",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/special-dosa.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Idli Sambar",
+      "nameHi": "इडली सांभर",
+      "section": "south",
+      "cat": "restaurant",
+      "image": "/images/products/idli-sambar.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 70
+        }
+      ]
+    },
+    {
+      "name": "White Sauce Pasta",
+      "nameHi": "व्हाइट सॉस पास्ता",
+      "section": "pasta",
+      "cat": "restaurant",
+      "image": "/images/products/pasta-white.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Pasta with Mushroom",
+      "nameHi": "मशरूम पास्ता",
+      "section": "pasta",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/mushroom-pasta.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Red Sauce Pasta",
+      "nameHi": "रेड सॉस पास्ता",
+      "section": "pasta",
+      "cat": "restaurant",
+      "image": "/images/products/pasta-red.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Cheese Corn Pasta",
+      "nameHi": "चीज़ कॉर्न पास्ता",
+      "section": "pasta",
+      "cat": "restaurant",
+      "image": "/images/products/pasta-white.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 120
+        }
+      ]
+    },
+    {
+      "name": "Paneer Tikka",
+      "nameHi": "पनीर टिक्का",
+      "section": "tikka",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Paneer Tikka Afghani",
+      "nameHi": "पनीर टिक्का अफगानी",
+      "section": "tikka",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Malai Chaap",
+      "nameHi": "मलाई चाप",
+      "section": "tikka",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-chaap.webp",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Boondi Raita",
+      "nameHi": "बूंदी रायता",
+      "section": "raita",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/boondi-raita.webp",
+      "variants": [
+        {
+          "label": "1 bowl",
+          "unit": "bowl",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "name": "Veg Raita",
+      "nameHi": "वेज रायता",
+      "section": "raita",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/veg-raita.webp",
+      "variants": [
+        {
+          "label": "1 bowl",
+          "unit": "bowl",
+          "price": 70
+        }
+      ]
+    }
+  ],
+  "chaap-darbar": [
+    {
+      "name": "Soya Masala Chaap Gravy",
+      "nameHi": "सोया मसाला चाप ग्रेवी",
+      "section": "gravy",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/soya-chaap-gravy.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 140
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Masala Chaap Gravy",
+      "nameHi": "सोया स्टफ मसाला चाप ग्रेवी",
+      "section": "gravy",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/soya-chaap-gravy.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 180
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 250
+        }
+      ]
+    },
+    {
+      "name": "Paneer Tikka Gravy",
+      "nameHi": "पनीर टिक्का ग्रेवी",
+      "section": "gravy",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-butter-masala.jpg",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 160
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 230
+        }
+      ]
+    },
+    {
+      "name": "Soya Masala Chaap",
+      "nameHi": "सोया मसाला चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/soya-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 100
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 170
+        }
+      ]
+    },
+    {
+      "name": "Soya Malai Chaap",
+      "nameHi": "सोया मलाई चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 110
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Soya Achari Chaap (Spicy)",
+      "nameHi": "सोया अचारी चाप (स्पाइसी)",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/soya-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 120
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 190
+        }
+      ]
+    },
+    {
+      "name": "Soya Afghani Chaap",
+      "nameHi": "सोया अफगानी चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 120
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 190
+        }
+      ]
+    },
+    {
+      "name": "Soya Special Malai Chaap",
+      "nameHi": "सोया स्पेशल मलाई चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 130
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Masala Chaap",
+      "nameHi": "सोया स्टफ मसाला चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/soya-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 140
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 210
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Malai Chaap",
+      "nameHi": "सोया स्टफ मलाई चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 150
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Achari Chaap (Spicy)",
+      "nameHi": "सोया स्टफ अचारी चाप (स्पाइसी)",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/soya-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 150
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 220
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Afghani Chaap",
+      "nameHi": "सोया स्टफ अफगानी चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 160
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 230
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Special Malai Chaap",
+      "nameHi": "सोया स्टफ स्पेशल मलाई चाप",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-chaap.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 170
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 240
+        }
+      ]
+    },
+    {
+      "name": "Paneer Tikka",
+      "nameHi": "पनीर टिक्का",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 120
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 190
+        }
+      ]
+    },
+    {
+      "name": "Malai Paneer Tikka",
+      "nameHi": "मलाई पनीर टिक्का",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 130
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Special Malai Paneer Tikka",
+      "nameHi": "स्पेशल मलाई पनीर टिक्का",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 150
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 210
+        }
+      ]
+    },
+    {
+      "name": "Achari Paneer Tikka (Spicy)",
+      "nameHi": "अचारी पनीर टिक्का (स्पाइसी)",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 130
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 200
+        }
+      ]
+    },
+    {
+      "name": "Lal Mirch Paneer Tikka",
+      "nameHi": "लाल मिर्च पनीर टिक्का",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 140
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 210
+        }
+      ]
+    },
+    {
+      "name": "Afghani Paneer Tikka",
+      "nameHi": "अफगानी पनीर टिक्का",
+      "section": "dry",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/malai-paneer-tikka.webp",
+      "variants": [
+        {
+          "label": "Half",
+          "unit": "plate",
+          "price": 150
+        },
+        {
+          "label": "Full",
+          "unit": "plate",
+          "price": 210
+        }
+      ]
+    },
+    {
+      "name": "Soya Masala Chaap Roll",
+      "nameHi": "सोया मसाला चाप रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 130
+        }
+      ]
+    },
+    {
+      "name": "Soya Malai Chaap Roll",
+      "nameHi": "सोया मलाई चाप रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "name": "Soya Achari Chaap Roll (Spicy)",
+      "nameHi": "सोया अचारी चाप रोल (स्पाइसी)",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 140
+        }
+      ]
+    },
+    {
+      "name": "Soya Afghani Chaap Roll",
+      "nameHi": "सोया अफगानी चाप रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Masala Chaap Roll",
+      "nameHi": "सोया स्टफ मसाला चाप रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 170
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Malai Chaap Roll",
+      "nameHi": "सोया स्टफ मलाई चाप रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Achari Chaap Roll (Spicy)",
+      "nameHi": "सोया स्टफ अचारी चाप रोल (स्पाइसी)",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 180
+        }
+      ]
+    },
+    {
+      "name": "Soya Stuffed Afghani Chaap Roll",
+      "nameHi": "सोया स्टफ अफगानी चाप रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 190
+        }
+      ]
+    },
+    {
+      "name": "Paneer Tikka Roll",
+      "nameHi": "पनीर टिक्का रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Malai Paneer Tikka Roll",
+      "nameHi": "मलाई पनीर टिक्का रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 160
+        }
+      ]
+    },
+    {
+      "name": "Afghani Paneer Tikka Roll (Spicy)",
+      "nameHi": "अफगानी पनीर टिक्का रोल (स्पाइसी)",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 170
+        }
+      ]
+    },
+    {
+      "name": "Afghani Paneer Tikka Roll",
+      "nameHi": "अफगानी पनीर टिक्का रोल",
+      "section": "rolls",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-roll.jpg",
+      "variants": [
+        {
+          "label": "2 pcs",
+          "unit": "pc",
+          "price": 160
+        }
+      ]
+    },
+    {
+      "name": "Masala Tandoori Momos",
+      "nameHi": "मसाला तंदूरी मोमोज़",
+      "section": "tandoori-momos",
+      "cat": "restaurant",
+      "image": "/images/products/veg-momos.jpg",
+      "variants": [
+        {
+          "label": "6 pcs",
+          "unit": "pc",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Achari Momos",
+      "nameHi": "अचारी मोमोज़",
+      "section": "tandoori-momos",
+      "cat": "restaurant",
+      "image": "/images/products/veg-momos.jpg",
+      "variants": [
+        {
+          "label": "6 pcs",
+          "unit": "pc",
+          "price": 80
+        }
+      ]
+    },
+    {
+      "name": "Malai Tandoori Momos",
+      "nameHi": "मलाई तंदूरी मोमोज़",
+      "section": "tandoori-momos",
+      "cat": "restaurant",
+      "image": "/images/products/veg-momos.jpg",
+      "variants": [
+        {
+          "label": "6 pcs",
+          "unit": "pc",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Special Malai Momos",
+      "nameHi": "स्पेशल मलाई मोमोज़",
+      "section": "tandoori-momos",
+      "cat": "restaurant",
+      "image": "/images/products/veg-momos.jpg",
+      "variants": [
+        {
+          "label": "6 pcs",
+          "unit": "pc",
+          "price": 100
+        }
+      ]
+    },
+    {
+      "name": "Afghani Momos",
+      "nameHi": "अफगानी मोमोज़",
+      "section": "tandoori-momos",
+      "cat": "restaurant",
+      "image": "/images/products/veg-momos.jpg",
+      "variants": [
+        {
+          "label": "6 pcs",
+          "unit": "pc",
+          "price": 90
+        }
+      ]
+    },
+    {
+      "name": "Steam Momos",
+      "nameHi": "स्टीम मोमोज़",
+      "section": "momos",
+      "cat": "restaurant",
+      "image": "/images/products/veg-momos.jpg",
+      "variants": [
+        {
+          "label": "6 pcs",
+          "unit": "pc",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "name": "Fried Momos",
+      "nameHi": "फ्राई मोमोज़",
+      "section": "momos",
+      "cat": "restaurant",
+      "image": "/images/products/veg-momos.jpg",
+      "variants": [
+        {
+          "label": "6 pcs",
+          "unit": "pc",
+          "price": 60
+        }
+      ]
+    },
+    {
+      "name": "Tandoori Roti",
+      "nameHi": "तंदूरी रोटी",
+      "section": "roti",
+      "cat": "restaurant",
+      "image": "/images/products/tandoori-roti.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Butter Tandoori Roti",
+      "nameHi": "बटर तंदूरी रोटी",
+      "section": "roti",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/butter-tandoori-roti.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 15
+        }
+      ]
+    },
+    {
+      "name": "Butter Naan",
+      "nameHi": "बटर नान",
+      "section": "roti",
+      "cat": "restaurant",
+      "image": "/images/products/butter-naan.jpg",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "name": "Lachha Paratha",
+      "nameHi": "लच्छा पराठा",
+      "section": "roti",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/lachha-paratha.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "name": "Rumali Roti",
+      "nameHi": "रुमाली रोटी",
+      "section": "roti",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/rumali-roti.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "name": "Aloo Patties",
+      "nameHi": "आलू पैटीज़",
+      "section": "patties",
+      "cat": "restaurant",
+      "image": "/images/products/aloo-tikki.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 20
+        }
+      ]
+    },
+    {
+      "name": "Paneer Patties",
+      "nameHi": "पनीर पैटीज़",
+      "section": "patties",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-patties.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "name": "Cheese Patties",
+      "nameHi": "चीज़ पैटीज़",
+      "section": "patties",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/cheese-patties.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 35
+        }
+      ]
+    },
+    {
+      "name": "Butter Patties",
+      "nameHi": "बटर पैटीज़",
+      "section": "patties",
+      "cat": "restaurant",
+      "image": "/images/products/aloo-tikki.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Plain Maggi",
+      "nameHi": "प्लेन मैगी",
+      "section": "maggi",
+      "cat": "restaurant",
+      "image": "/images/products/veg-maggi.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 30
+        }
+      ]
+    },
+    {
+      "name": "Masala Maggi",
+      "nameHi": "मसाला मैगी",
+      "section": "maggi",
+      "cat": "restaurant",
+      "image": "/images/products/veg-maggi.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Veg Maggi",
+      "nameHi": "वेज मैगी",
+      "section": "maggi",
+      "cat": "restaurant",
+      "image": "/images/products/veg-maggi.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 50
+        }
+      ]
+    },
+    {
+      "name": "Cheese Maggi",
+      "nameHi": "चीज़ मैगी",
+      "section": "maggi",
+      "cat": "restaurant",
+      "image": "/images/products/cheese-maggi.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 60
+        }
+      ]
+    },
+    {
+      "name": "Paneer Maggi",
+      "nameHi": "पनीर मैगी",
+      "section": "maggi",
+      "cat": "restaurant",
+      "image": "/images/products/veg-maggi.jpg",
+      "variants": [
+        {
+          "label": "1 plate",
+          "unit": "plate",
+          "price": 70
+        }
+      ]
+    }
+  ],
+  "bikaner-misthan-bhandar": [
+    {
+      "name": "Kaju Katli (Bikaner)",
+      "nameHi": "काजू कतली",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/kaju-katli.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 225
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 450
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 900
+        }
+      ]
+    },
+    {
+      "name": "Chironji Barfi (Bikaner)",
+      "nameHi": "चिरौंजी बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/chironji.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Gur Revad Barfi (Bikaner)",
+      "nameHi": "गुड़ का रेवड़ बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/dryfruit-barfi.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 150
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 300
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 600
+        }
+      ]
+    },
+    {
+      "name": "Badam Pista Barfi (Bikaner)",
+      "nameHi": "बादाम पिस्ता बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/badam.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 95
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 190
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 380
+        }
+      ]
+    },
+    {
+      "name": "Malai Barfi (Bikaner)",
+      "nameHi": "मलाई बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/malai.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Doda Malai (Bikaner)",
+      "nameHi": "डोडा मलाई",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/doda.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 275
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 550
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 1100
+        }
+      ]
+    },
+    {
+      "name": "Milk Cake (Bikaner)",
+      "nameHi": "मिल्क केक",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/milkcake.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Pista Barfi (Bikaner)",
+      "nameHi": "पिस्ता बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/pista.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 150
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 300
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 600
+        }
+      ]
+    },
+    {
+      "name": "Coconut Barfi (Bikaner)",
+      "nameHi": "कोकोनट बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/coconut.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 90
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 180
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 360
+        }
+      ]
+    },
+    {
+      "name": "Badam Kalakand (Bikaner)",
+      "nameHi": "बादाम कलाकंद",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/badamkalakand.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 95
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 190
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 380
+        }
+      ]
+    },
+    {
+      "name": "Malai Kalakand (Bikaner)",
+      "nameHi": "मलाई कलाकंद",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/malaikalakand.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Pepsi Peda (Bikaner)",
+      "nameHi": "पेप्सी पेड़ा",
+      "section": "peda",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/meva.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 90
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 180
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 360
+        }
+      ]
+    },
+    {
+      "name": "Kesar Peda (Bikaner)",
+      "nameHi": "केसर पेड़ा",
+      "section": "peda",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/kesar.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 80
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 160
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 320
+        }
+      ]
+    },
+    {
+      "name": "Malai Peda (Bikaner)",
+      "nameHi": "मलाई पेड़ा",
+      "section": "peda",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/malaipeda.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 80
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 160
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 320
+        }
+      ]
+    },
+    {
+      "name": "Desi Peda (Bikaner)",
+      "nameHi": "देशी पेड़ा",
+      "section": "peda",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/desipeda.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 85
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 170
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 340
+        }
+      ]
+    },
+    {
+      "name": "Pista Peda (Bikaner)",
+      "nameHi": "पिस्ता पेड़ा",
+      "section": "peda",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/pistapeda.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 85
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 170
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 340
+        }
+      ]
+    },
+    {
+      "name": "Motichoor Ladoo (Bikaner)",
+      "nameHi": "मोतीचूर लड्डू",
+      "section": "ladoo",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/motichoor.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 60
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 120
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 240
+        }
+      ]
+    },
+    {
+      "name": "Gori Malai Ladoo (Bikaner)",
+      "nameHi": "गोरी मलाई लाडू",
+      "section": "ladoo",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/gori.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 95
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 190
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 380
+        }
+      ]
+    },
+    {
+      "name": "Amrood Ladoo (Bikaner)",
+      "nameHi": "अमरूद लाडू",
+      "section": "ladoo",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/amrood.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Kala Khatta (Bikaner)",
+      "nameHi": "काले खट्टा",
+      "section": "syrup",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/kalakhatta.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 65
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 130
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 260
+        }
+      ]
+    },
+    {
+      "name": "Rasmalai (Bikaner)",
+      "nameHi": "रसमलाई",
+      "section": "syrup",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/rasmalai.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 40
+        }
+      ]
+    },
+    {
+      "name": "Chhena Rasgulla (Bikaner)",
+      "nameHi": "छैना रसगुल्ला",
+      "section": "syrup",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/rasgulla.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 60
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 120
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 240
+        }
+      ]
+    },
+    {
+      "name": "Chhenna Rasgulla (Bikaner)",
+      "nameHi": "छेन्ना रसगुल्ला",
+      "section": "syrup",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/rasgulla2.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 65
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 130
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 260
+        }
+      ]
+    },
+    {
+      "name": "Malai Rabri (Bikaner)",
+      "nameHi": "मलाई रबड़ी",
+      "section": "syrup",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/rabri.webp",
+      "variants": [
+        {
+          "label": "1 pc",
+          "unit": "pc",
+          "price": 25
+        }
+      ]
+    },
+    {
+      "name": "Sada Gazak (Bikaner)",
+      "nameHi": "सादा गजक",
+      "section": "gazak",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/gazak.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 90
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 180
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 360
+        }
+      ]
+    }
+  ],
+  "mohit-sweets": [
+    {
+      "name": "Besan Ladoo",
+      "nameHi": "बेसन लड्डू",
+      "section": "ladoo",
+      "cat": "sweets",
+      "image": "/images/products/besan-ladoo.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Desi Ghee Motichoor Ladoo",
+      "nameHi": "देसी घी मोतीचूर लड्डू",
+      "section": "ladoo",
+      "cat": "sweets",
+      "image": "/images/products/motichoor-ladoo.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Churma Ladoo",
+      "nameHi": "चूरमा लड्डू",
+      "section": "ladoo",
+      "cat": "sweets",
+      "image": "/images/products/mohit/churma.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 90
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 180
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 360
+        }
+      ]
+    },
+    {
+      "name": "Malai Ladoo",
+      "nameHi": "मलाई लड्डू",
+      "section": "ladoo",
+      "cat": "sweets",
+      "image": "/images/products/mohit/malailadoo.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 90
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 180
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 360
+        }
+      ]
+    },
+    {
+      "name": "Khoya Barfi",
+      "nameHi": "खोया बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/mohit/khoya.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 90
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 180
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 360
+        }
+      ]
+    },
+    {
+      "name": "Khoya Peda",
+      "nameHi": "खोया पेड़ा",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/mohit/peda.webp",
+      "variants": [
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 175
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 350
+        }
+      ]
+    },
+    {
+      "name": "Malai Barfi",
+      "nameHi": "मलाई बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/bikaner/malai.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 110
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 220
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 440
+        }
+      ]
+    },
+    {
+      "name": "Kaju Katalas",
+      "nameHi": "काजू कतलास",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/mohit/kaju.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 125
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 250
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 500
+        }
+      ]
+    },
+    {
+      "name": "Butterscotch Roll",
+      "nameHi": "बटरस्कॉच रोल",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/mohit/butterscotch.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 125
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 250
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 500
+        }
+      ]
+    },
+    {
+      "name": "Malai Badam Barfi",
+      "nameHi": "मलाई बादाम बर्फी",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/mohit/badam.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 125
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 250
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 500
+        }
+      ]
+    },
+    {
+      "name": "Milk Cake",
+      "nameHi": "मिल्क केक",
+      "section": "barfi",
+      "cat": "sweets",
+      "image": "/images/products/mohit/milkcake.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Dry Chhena",
+      "nameHi": "ड्राई छैना",
+      "section": "other",
+      "cat": "sweets",
+      "image": "/images/products/mohit/chenna.webp",
+      "variants": [
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 125
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 250
+        }
+      ]
+    },
+    {
+      "name": "Panchmeva Halwa",
+      "nameHi": "पंच मेवा हलवा",
+      "section": "other",
+      "cat": "sweets",
+      "image": "/images/products/restaurants/halwa.webp",
+      "variants": [
+        {
+          "label": "250 g",
+          "unit": "g",
+          "price": 100
+        },
+        {
+          "label": "500 g",
+          "unit": "g",
+          "price": 200
+        },
+        {
+          "label": "1 kg",
+          "unit": "kg",
+          "price": 400
+        }
+      ]
+    },
+    {
+      "name": "Mini Cake",
+      "nameHi": "मिनी केक",
+      "section": "cakes",
+      "cat": "bakery",
+      "image": "/images/products/pastry-slice.jpg",
+      "tax": 1800,
+      "description": "Eggless cake.",
+      "descriptionHi": "बिना अंडे का केक।",
+      "variants": [
+        {
+          "label": "1 cake",
+          "unit": "pc",
+          "price": 150
+        }
+      ]
+    },
+    {
+      "name": "Vanilla Cake",
+      "nameHi": "वैनिला केक",
+      "section": "cakes",
+      "cat": "bakery",
+      "image": "/images/products/cream-pastry.webp",
+      "tax": 1800,
+      "description": "Eggless cake.",
+      "descriptionHi": "बिना अंडे का केक।",
+      "variants": [
+        {
+          "label": "1 cake",
+          "unit": "pc",
+          "price": 300
+        }
+      ]
+    },
+    {
+      "name": "Fruit Cake",
+      "nameHi": "फ्रूट केक",
+      "section": "cakes",
+      "cat": "bakery",
+      "image": "/images/products/fruit-cake.webp",
+      "tax": 1800,
+      "description": "Eggless cake.",
+      "descriptionHi": "बिना अंडे का केक।",
+      "variants": [
+        {
+          "label": "1 cake",
+          "unit": "pc",
+          "price": 500
+        }
+      ]
+    },
+    {
+      "name": "Chocolate Cake",
+      "nameHi": "चॉकलेट केक",
+      "section": "cakes",
+      "cat": "bakery",
+      "image": "/images/products/birthday-cake.jpg",
+      "tax": 1800,
+      "description": "Eggless cake.",
+      "descriptionHi": "बिना अंडे का केक।",
+      "variants": [
+        {
+          "label": "1 cake",
+          "unit": "pc",
+          "price": 750
+        }
+      ]
+    },
+    {
+      "name": "Premium Birthday Cake",
+      "nameHi": "प्रीमियम बर्थडे केक",
+      "section": "cakes",
+      "cat": "bakery",
+      "image": "/images/products/birthday-cake.jpg",
+      "tax": 1800,
+      "description": "Eggless cake.",
+      "descriptionHi": "बिना अंडे का केक।",
+      "variants": [
+        {
+          "label": "1 cake",
+          "unit": "pc",
+          "price": 1000
+        }
+      ]
+    }
+  ]
+}

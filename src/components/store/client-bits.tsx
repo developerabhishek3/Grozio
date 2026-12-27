@@ -68,7 +68,7 @@ export function FloatingCartBar() {
   if (n === 0 || path.startsWith("/cart") || path.startsWith("/checkout")) return null;
   const total = Object.values(cart).reduce((s, sc) => s + Object.values(sc.lines).reduce((m, l) => m + l.qty * l.pricePaise, 0), 0);
   return (
-    <Link href="/cart" className="fixed inset-x-3 bottom-[4.5rem] z-40 flex items-center justify-between rounded-xl bg-brand-green px-4 py-3 text-white shadow-lg md:hidden">
+    <Link href="/cart" className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between rounded-xl bg-brand-green px-4 py-3 text-white shadow-lg md:hidden">
       <span className="text-sm font-semibold">
         {n} {n === 1 ? t("common.item") : t("common.items")} · {formatPaise(total)}
       </span>

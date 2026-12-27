@@ -6,16 +6,41 @@ import { ServiceWorker } from "@/components/service-worker";
 import { getLang } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getSettings } from "@/server/settings";
+import { absoluteUrl, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return {
-    title: { default: `${s.brand.name} — ${s.brand.tagline}`, template: `%s · ${s.brand.name}` },
-    description: s.brand.tagline,
+    title: { default: SITE_TITLE, template: `%s · ${s.brand.name}` },
+    description: SITE_DESCRIPTION,
     applicationName: s.brand.name,
-    metadataBase: new URL(process.env.APP_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(SITE_URL),
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    ...(process.env.GOOGLE_SITE_VERIFICATION
+      ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
+      : {}),
+    openGraph: {
+      type: "website",
+      siteName: "DwaarTak",
+      locale: "en_IN",
+      title: SITE_TITLE,
+      description: SITE_DESCRIPTION,
+      images: [{ url: absoluteUrl("/og-dwaartak.png"), width: 1200, height: 630, alt: "DwaarTak" }],
+    },
     appleWebApp: { capable: true, title: s.brand.name, statusBarStyle: "default" },
-    icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/icon.svg" }], apple: "/icons/apple-touch-icon.png" },
+    other: { "apple-mobile-web-app-capable": "yes" },
+    icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/icon.svg" }], apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
     manifest: "/manifest.webmanifest",
   };
 }
@@ -31,6 +56,32 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} className="h-full">
       <body className="min-h-full antialiased">
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                "@id": `${SITE_URL}/#website`,
+                name: "DwaarTak",
+                alternateName: ["Dwaar Tak", "Dwaartak.in", "द्वार तक"],
+                url: `${SITE_URL}/`,
+                inLanguage: ["en-IN", "hi-IN"],
+                publisher: { "@id": `${SITE_URL}/#organization` },
+              },
+              {
+                "@type": "Organization",
+                "@id": `${SITE_URL}/#organization`,
+                name: "DwaarTak",
+                alternateName: ["Dwaar Tak", "द्वार तक"],
+                url: `${SITE_URL}/`,
+                logo: absoluteUrl("/icons/icon-512.png"),
+                description: SITE_DESCRIPTION,
+                areaServed: { "@type": "City", name: "Niwari" },
+              },
+            ],
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dtInstallPrompt=e;});window.addEventListener('appinstalled',function(){window.__dtInstallPrompt=null;});`,

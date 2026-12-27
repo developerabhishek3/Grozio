@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
@@ -7,7 +8,7 @@ import { EmptyState, PageHeader } from "@/components/ui";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: t("nav.offers") };
+  return pageMetadata({ title: t("nav.offers"), description: "See current offers on food, sweets and groceries delivered by DwaarTak in Niwari.", path: "/offers" });
 }
 
 export default async function OffersPage() {

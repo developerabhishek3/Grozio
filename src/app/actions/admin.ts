@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { OrderStatus, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { isRemovedShop } from "@/lib/removed-shops";
 import { rupeesToPaise } from "@/lib/money";
 import { normalizeIndianMobile } from "@/lib/phone";
 import type { ActionResult } from "@/components/action-form";
@@ -132,6 +133,9 @@ export async function adminShopStatus(_: ActionResult, fd: FormData): Promise<Ac
     const op = fdString(fd, "op");
     const shop = await db.shop.findUniqueOrThrow({ where: { id: shopId }, include: { vendor: true } });
     const patch: Prisma.ShopUpdateInput = {};
+    if (isRemovedShop(shop.slug) && (op === "activate" || op === "pending")) {
+      return { ok: false, error: "This shop has been removed from the store." };
+    }
     if (op === "verifyOwner") patch.ownerVerified = true;
     else if (op === "unverifyOwner") patch.ownerVerified = false;
     else if (op === "verifyCompliance") patch.complianceVerified = true;

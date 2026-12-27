@@ -12,10 +12,13 @@ import { formatPaise } from "@/lib/money";
 import { Alert, Button, Card, EmptyState, Input, LinkButton, Textarea, cn } from "@/components/ui";
 
 type Addr = { id: string; label: string; text: string; isDefault: boolean };
-type Quote = BillQuote & { ok: boolean; couponIssue: string | null; coupon: { code: string } | null; belowMinOrderByPaise: number; gate: { orderable: boolean }; lines: { issue: string | null }[] };
+type Quote = BillQuote & { ok: boolean; couponIssue: string | null; coupon: { code: string } | null; belowMinOrderByPaise: number; gate: { orderable: boolean }; lines: { issue: string | null; variantId: string; variantLabel?: string }[] };
 
 function newKey() {
-  return crypto.randomUUID().replace(/-/g, "");
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID().replace(/-/g, "");
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export function CheckoutClient({
@@ -173,7 +176,7 @@ export function CheckoutClient({
             {Object.values(sc.lines).map((l) => (
               <li key={l.variantId} className="flex justify-between">
                 <span className="truncate">
-                  {l.qty} × {pick(l.name, l.nameHi)} ({l.label})
+                  {l.qty} × {pick(l.name, l.nameHi)} ({q?.lines.find((line) => line.variantId === l.variantId)?.variantLabel ?? l.label})
                 </span>
               </li>
             ))}

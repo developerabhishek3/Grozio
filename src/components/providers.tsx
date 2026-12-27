@@ -186,16 +186,26 @@ function RealtimeListener({ onEvent }: { onEvent: (t: Omit<Toast, "id">) => void
           });
           if (ev.sound || isOrder) beep();
           if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-            const n = new Notification(ev.title, { body: ev.body, tag: ev.orderId ?? ev.type });
-            n.onclick = () => {
-              window.focus();
-              if (ev.link) router.push(ev.link);
-              else {
-                window.dispatchEvent(new CustomEvent("gz:open-notifications"));
-                router.push("/account/notifications");
+            try {
+              const n = new Notification(ev.title, { body: ev.body, tag: ev.orderId ?? ev.type });
+              n.onclick = () => {
+                window.focus();
+                if (ev.link) router.push(ev.link);
+                else {
+                  window.dispatchEvent(new CustomEvent("gz:open-notifications"));
+                  router.push("/account/notifications");
+                }
+                n.close();
+              };
+            } catch {
+              // Mobile browsers require notifications to be shown by a service worker.
+              if ("serviceWorker" in navigator) {
+                void navigator.serviceWorker
+                  .getRegistration()
+                  .then((reg) => reg?.showNotification(ev.title!, { body: ev.body, tag: ev.orderId ?? ev.type, data: { link: ev.link } }))
+                  .catch(() => {});
               }
-              n.close();
-            };
+            }
           }
         }
         if (refreshTimer.current) clearTimeout(refreshTimer.current);

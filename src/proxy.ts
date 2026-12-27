@@ -12,6 +12,17 @@ const CSRF_EXEMPT = ["/api/webhooks/", "/api/cron/"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const host = (req.headers.get("host") ?? "").toLowerCase().split(":")[0];
+
+  // Keep public pages on one canonical domain.
+  if (
+    (req.method === "GET" || req.method === "HEAD") &&
+    (host === "www.dwaartak.in" || host === "grozio-ttev.onrender.com") &&
+    !pathname.startsWith("/api/")
+  ) {
+    const url = new URL(pathname + req.nextUrl.search, "https://dwaartak.in");
+    return NextResponse.redirect(url, 308);
+  }
 
   // CSRF: state-changing API calls must come from our own origin.
   if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
