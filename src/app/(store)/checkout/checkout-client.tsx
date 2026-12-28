@@ -29,6 +29,7 @@ export function CheckoutClient({
   isMock,
   brand,
   promoCreditPaise,
+  ordersOpen,
 }: {
   shopId: string;
   addresses: Addr[];
@@ -37,6 +38,7 @@ export function CheckoutClient({
   isMock: boolean;
   brand: string;
   promoCreditPaise: number;
+  ordersOpen: boolean;
 }) {
   const { t, pick } = useI18n();
   const toast = useToast();
@@ -52,6 +54,7 @@ export function CheckoutClient({
   const [q, setQ] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
   const [mock, setMock] = useState<{ checkout: CheckoutInfo; orderId: string } | null>(null);
+  const [launchNotice, setLaunchNotice] = useState(false);
   const items = useMemo(() => (sc ? Object.values(sc.lines).map((l) => ({ variantId: l.variantId, qty: l.qty })) : []), [sc]);
   // One idempotency key per checkout attempt: double-taps/retries can never create two orders.
   const idemSig = JSON.stringify([addressId, method, coupon, useCredit, items]);
@@ -88,6 +91,10 @@ export function CheckoutClient({
 
   async function place() {
     if (!addressId) return toast({ title: t("checkout.selectAddress"), tone: "error" });
+    if (!ordersOpen) {
+      setLaunchNotice(true);
+      return;
+    }
     setBusy(true);
     const res = await fetch("/api/orders", {
       method: "POST",
@@ -97,6 +104,10 @@ export function CheckoutClient({
     const j = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
+      if (j.code === "orders_not_open") {
+        setLaunchNotice(true);
+        return;
+      }
       return toast({ title: j.error ?? t("common.error"), tone: "error" });
     }
     if (!j.checkout) return finish(j.orderId);
@@ -224,6 +235,20 @@ export function CheckoutClient({
           </Button>
         </Card>
       </div>
+
+      {launchNotice && (
+        <div className="fixed inset-0 z-[960] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="orders-open-title">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
+            <h2 id="orders-open-title" className="text-lg font-black text-brand-ink">
+              {t("checkout.ordersOpenTitle")}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-gray-600">{t("checkout.ordersOpenBody")}</p>
+            <Button className="mt-5 w-full" autoFocus onClick={() => setLaunchNotice(false)}>
+              {t("checkout.ordersOpenOk")}
+            </Button>
+          </div>
+        </div>
+      )}
 
       {mock && (
         <MockGatewayModal

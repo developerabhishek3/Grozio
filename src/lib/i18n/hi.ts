@@ -202,6 +202,9 @@ export const hi: Dict = {
   "checkout.mockNote": "डेवलपमेंट मोड — असली पैसा नहीं कटता।",
   "checkout.mockSuccess": "सफल भुगतान",
   "checkout.mockFail": "विफल भुगतान",
+  "checkout.ordersOpenTitle": "ऑर्डर 1 जनवरी 2027 से शुरू होंगे",
+  "checkout.ordersOpenBody": "ऐप्लिकेशन 1 जनवरी 2027 से ऑर्डर लेना शुरू करेगा। तब तक आप दुकानें देख सकते हैं और सामान कार्ट में रख सकते हैं।",
+  "checkout.ordersOpenOk": "ठीक है",
 
   "status.PENDING_PAYMENT": "भुगतान बाकी",
   "status.PAYMENT_FAILED": "भुगतान विफल",

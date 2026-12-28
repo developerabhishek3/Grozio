@@ -34,6 +34,7 @@ const MESSAGES: Record<string, [string, string]> = {
   cannot_cancel: ["This order can no longer be cancelled", "यह ऑर्डर अब रद्द नहीं हो सकता"],
   rider_not_verified: ["Rider is not verified", "राइडर सत्यापित नहीं है"],
   not_assignable: ["Order can't be assigned at this stage", "इस स्थिति में ऑर्डर असाइन नहीं हो सकता"],
+  orders_not_open: ["We will start accepting orders from 1 January 2027", "हम 1 जनवरी 2027 से ऑर्डर लेना शुरू करेंगे"],
   already_assigned: ["Order already has a rider", "ऑर्डर पर पहले से राइडर है"],
   offer_closed: ["This request is no longer available", "यह अनुरोध अब उपलब्ध नहीं है"],
   invalid_amount: ["Invalid amount", "अमान्य राशि"],

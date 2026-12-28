@@ -209,6 +209,9 @@ export const en = {
   "checkout.mockNote": "Development mode — no real money moves.",
   "checkout.mockSuccess": "Simulate success",
   "checkout.mockFail": "Simulate failure",
+  "checkout.ordersOpenTitle": "Orders open on 1 January 2027",
+  "checkout.ordersOpenBody": "The application will start accepting orders from 1 January 2027. You can browse shops and keep items in your cart until then.",
+  "checkout.ordersOpenOk": "OK",
 
   // order statuses
   "status.PENDING_PAYMENT": "Awaiting payment",

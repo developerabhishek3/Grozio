@@ -8,6 +8,7 @@ import { getSettings } from "@/server/settings";
 import { isMock } from "@/server/payments/gateway";
 import { PageHeader } from "@/components/ui";
 import { CheckoutClient } from "./checkout-client";
+import { ordersAreOpen } from "@/lib/order-window";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -40,6 +41,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
         isMock={isMock()}
         brand={pick(lang, settings.brand.name, settings.brand.nameHi)}
         promoCreditPaise={me.promoCreditPaise}
+        ordersOpen={ordersAreOpen()}
       />
     </div>
   );

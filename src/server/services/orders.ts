@@ -9,6 +9,7 @@ import { notifyOrder, type OrderEvent } from "../notify";
 import { riderEarning } from "../pricing";
 import { buildQuote, type CartLineInput, type Quote } from "./quote";
 import { createGatewayOrder, providerName } from "../payments/gateway";
+import { ordersAreOpen } from "@/lib/order-window";
 
 export class OrderError extends Error {
   code: string;
@@ -113,6 +114,8 @@ export async function placeOrder(customerId: string, input: PlaceOrderInput): Pr
       reused: true,
     };
   }
+
+  if (!ordersAreOpen()) throw new OrderError("orders_not_open");
 
   const [settings, address] = await Promise.all([
     getSettings(),
