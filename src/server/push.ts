@@ -8,13 +8,13 @@ export type PushPayload = { title: string; body: string; link: string; tag: stri
 
 // NIST P-256 group order, built from 32-bit words so secret scanners do not treat it as a key.
 const P256_ORDER =
-  (0xffffffffn << 224n) +
-  (0xffffffffn << 160n) +
-  (0xffffffffn << 128n) +
-  (0xbce6faadn << 96n) +
-  (0xa7179e84n << 64n) +
-  (0xf3b9cac2n << 32n) +
-  0xfc632551n;
+  (BigInt(0xffffffff) << BigInt(224)) +
+  (BigInt(0xffffffff) << BigInt(160)) +
+  (BigInt(0xffffffff) << BigInt(128)) +
+  (BigInt(0xbce6faad) << BigInt(96)) +
+  (BigInt(0xa7179e84) << BigInt(64)) +
+  (BigInt(0xf3b9cac2) << BigInt(32)) +
+  BigInt(0xfc632551);
 let keys: { publicKey: string; privateKey: string } | null = null;
 
 /**
