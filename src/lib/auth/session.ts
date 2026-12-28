@@ -36,18 +36,27 @@ export async function createSession(userId: string, role: Role) {
   });
 }
 
-/** Re-issue the cookie after a role change (e.g. customer -> vendor registration). */
+/**
+ * Re-issue the cookie after a role change (e.g. customer -> vendor registration).
+ * Next.js only allows cookie writes in actions and route handlers, so this is skipped while a page
+ * renders. That is safe: access is always decided from the database role, never the cookie's.
+ */
 export async function refreshSessionRole(sessionId: string, userId: string, role: Role) {
   const s = await db.session.findUnique({ where: { id: sessionId } });
   if (!s) return;
   const token = await signSession({ sid: sessionId, uid: userId, role });
-  (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    expires: s.expiresAt,
-  });
+  const jar = await cookies();
+  try {
+    jar.set(SESSION_COOKIE, token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      expires: s.expiresAt,
+    });
+  } catch {
+    // Page render: keep the existing cookie, which is still a valid login.
+  }
 }
 
 export async function destroySession() {
@@ -69,10 +78,8 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
   const u = session.user;
   if (u.status !== "ACTIVE") return null;
-  // Cookie role can lag the DB (e.g. admin phone re-promoted, or shop register in another tab).
-  if (claims.role !== u.role) {
-    await refreshSessionRole(session.id, u.id, u.role);
-  }
+  // The cookie's role can lag the DB (e.g. promoted by an admin), so always use the DB role.
+  // Do not rewrite the cookie here: this runs during page render, where that crashes every page.
   return { id: u.id, phone: u.phone, name: u.name, email: u.email, role: u.role, sessionId: session.id };
 });
 
