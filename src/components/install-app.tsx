@@ -9,8 +9,10 @@ import {
   getInstallPrompt,
   getServerInstallPrompt,
   installApp,
+  openInBrowser,
   subscribeInstallPrompt,
 } from "@/lib/install-prompt";
+import { detectDevice } from "@/lib/device";
 
 function DownloadIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -56,17 +58,16 @@ export function DownloadAppBanner() {
   );
 }
 
-function getInstructions(hi: boolean) {
+function getInstructions(hi: boolean): { title: string; inApp: boolean; browser?: string; steps: string[] } {
   const ua = navigator.userAgent;
-  const ios = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
-  const android = /Android/i.test(ua);
-  const inApp = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|musical_ly|Twitter|; wv\)/i.test(ua);
+  const { ios, android, inApp } = detectDevice(ua, navigator.maxTouchPoints);
   const macSafari = /Macintosh/.test(ua) && /Safari/.test(ua) && !/Chrome|Chromium|CriOS|Edg|OPR|Firefox|FxiOS/.test(ua);
 
   if (inApp) {
     return {
-      title: hi ? "ब्राउज़र में खोलें" : "Open in your browser",
+      title: hi ? "अगर न खुले, तो ऐसे खोलें" : "If it doesn’t open, do this",
       inApp: true,
+      browser: ios ? "Safari" : android ? "Chrome" : undefined,
       steps: ios
         ? hi
           ? ["इस ऐप के मेनू (•••) को खोलें और “Safari में खोलें” या “ब्राउज़र में खोलें” चुनें।", "Safari में शेयर बटन दबाएँ, फिर “होम स्क्रीन में जोड़ें” चुनें।", "“जोड़ें” दबाएँ।"]
@@ -74,6 +75,15 @@ function getInstructions(hi: boolean) {
         : hi
           ? ["इस ऐप के मेनू (⋮) को खोलें और “Chrome में खोलें” या “ब्राउज़र में खोलें” चुनें।", "Chrome के मेनू में “ऐप इंस्टॉल करें” या “होम स्क्रीन में जोड़ें” चुनें।"]
           : ["Open this app’s menu (⋮) and choose “Open in Chrome” or “Open in browser”.", "In Chrome’s menu, choose “Install app” or “Add to Home screen”."],
+    };
+  }
+  if (ios && /CriOS\//.test(ua)) {
+    return {
+      title: hi ? "iPhone या iPad पर Chrome से इंस्टॉल करें" : "Install from Chrome on iPhone or iPad",
+      inApp: false,
+      steps: hi
+        ? ["Chrome के एड्रेस बार में शेयर बटन दबाएँ।", "नीचे स्क्रॉल करें और “होम स्क्रीन में जोड़ें” चुनें।", "“जोड़ें” दबाएँ।", "अगर यह विकल्प न दिखे, तो dwaartak.in को Safari में खोलकर यही करें।"]
+        : ["Tap the Share button in Chrome’s address bar.", "Scroll down and choose “Add to Home Screen”.", "Tap “Add”.", "If you don’t see that option, open dwaartak.in in Safari and do the same."],
     };
   }
   if (ios) {
@@ -212,6 +222,15 @@ export function InstallAppBanner() {
         <div className="px-6 pb-6 pt-3">
           <h2 id="install-app-title" className="text-2xl font-extrabold leading-tight tracking-tight">{t("common.installApp")}</h2>
           <p id="install-app-description" className="mx-auto mt-2 text-balance text-sm leading-6 text-gray-600">{t("common.installHint")}</p>
+          {instructions && instruction.browser && (
+            <button
+              type="button"
+              onClick={openInBrowser}
+              className="mt-4 flex min-h-12 w-full items-center justify-center rounded-xl bg-brand-green px-4 py-2 text-base font-bold text-white transition-colors hover:bg-brand-green-dark"
+            >
+              {hi ? `${instruction.browser} में खोलकर इंस्टॉल करें` : `Open in ${instruction.browser} to install`}
+            </button>
+          )}
           {instructions && (
             <div ref={instructionRef} role="status" className="mt-4 rounded-xl border border-brand-yellow/50 bg-brand-yellow/15 p-3 text-left text-sm leading-5 text-brand-ink">
               <p className="mb-2 font-bold">{instruction.title}</p>
@@ -229,7 +248,7 @@ export function InstallAppBanner() {
             </div>
           )}
           <div className="mt-5 space-y-2.5">
-            {(!instructions || event) && (
+            {(!instructions || (event && !instruction.inApp)) && (
               <button
                 type="button"
                 disabled={busy}

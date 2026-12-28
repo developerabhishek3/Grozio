@@ -43,7 +43,15 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   const orderableIds = new Set(located.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true)).map((s) => s.id));
   const platformId = located.find((s) => s.slug === PLATFORM_SHOP_SLUG)?.id;
   const preferred = platformId ? new Set([platformId]) : undefined;
-  let sorted = dedupeProductsByName(products, orderableIds, preferred);
+  const sweetsCategoryId = categories.find((c) => c.slug === "sweets")?.id;
+  const deduped = new Set(
+    dedupeProductsByName(
+      products.filter((p) => p.categoryId !== sweetsCategoryId),
+      orderableIds,
+      preferred,
+    ).map((p) => p.id),
+  );
+  let sorted = products.filter((p) => p.categoryId === sweetsCategoryId || deduped.has(p.id));
   if (sp.sort === "eta") {
     sorted = [...sorted].sort((a, b) => {
       const ea = byId.get(a.shopId)?.delivery;

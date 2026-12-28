@@ -96,13 +96,20 @@ export default async function ShopPage({
   ]);
   if (slug === "bikaner-misthan-bhandar") {
     // Show the sweets updated from the shop's photos first.
-    const sections = ["barfi", "peda", "ladoo", "syrup", "gazak"];
+    const sections = ["barfi", "peda", "ladoo", "syrup", "gazak", "chaap"];
     const rank = (tags: string[]) => {
       const section = tags.find((tag) => tag.startsWith("menu:"))?.slice(5);
       const index = section ? sections.indexOf(section) : -1;
       return index < 0 ? sections.length : index;
     };
     products.sort((x, y) => rank(x.tags) - rank(y.tags));
+  }
+  if (slug === "bikaner-misthan-bhandar" || slug === "mohit-sweets") {
+    const listRank = (tags: string[]) => {
+      const tag = tags.find((value) => value.startsWith("sweets-list:"));
+      return tag ? Number(tag.slice("sweets-list:".length)) : 1000;
+    };
+    products.sort((x, y) => listRank(x.tags) - listRank(y.tags));
   }
   const cats =
     slug === "dwaartak-fresh" && sp.cat

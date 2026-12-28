@@ -160,15 +160,16 @@ export async function failDelivery(orderId: string, riderUserId: string, reason:
 export async function recordLocation(riderUserId: string, lat: number, lng: number, accuracyM?: number) {
   const rider = await db.deliveryProfile.findUnique({ where: { userId: riderUserId } });
   if (!rider) throw new OrderError("forbidden");
-  const active = await db.deliveryAssignment.findFirst({
+  // A rider can carry more than one order, and every customer should see them move.
+  const active = await db.deliveryAssignment.findMany({
     where: { riderId: rider.id, status: { in: ["ACCEPTED", "PICKED_UP"] } },
     include: { order: { select: { id: true, customerId: true, status: true } } },
   });
   await db.deliveryProfile.update({ where: { id: rider.id }, data: { lastLat: lat, lastLng: lng, lastSeenAt: new Date() } });
-  if (active) {
-    await db.deliveryTracking.create({ data: { assignmentId: active.id, riderId: rider.id, lat, lng, accuracyM } });
+  for (const a of active) {
+    await db.deliveryTracking.create({ data: { assignmentId: a.id, riderId: rider.id, lat, lng, accuracyM } });
     // Fan out as soon as the rider is on an active job (to shop or to customer).
-    await publish({ type: "rider.location", userIds: [active.order.customerId], orderId: active.order.id });
+    await publish({ type: "rider.location", userIds: [a.order.customerId], orderId: a.order.id });
   }
 }
 

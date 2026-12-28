@@ -1,7 +1,9 @@
 // DwaarTak service worker: installable PWA + offline fallback.
 // Pages and APIs stay network-first so prices, stock and order status are never stale.
-const CACHE = "dt-static-v3";
-const PRECACHE = ["/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/icons/icon-maskable-512.png", "/offline.html"];
+const CACHE = "dt-static-v4";
+// Local development reuses file names after edits, so cached files would show old screens.
+const LOCAL = ["localhost", "127.0.0.1"].includes(self.location.hostname);
+const PRECACHE = ["/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/icons/icon-maskable-512.png", "/splash/logo.svg", "/splash/art.webp", "/offline.html"];
 const OFFLINE_HTML =
   '<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline · DwaarTak</title><body style="font-family:system-ui;padding:2rem;text-align:center"><h1>You are offline</h1><p>Please check your internet connection and try again.</p><p>आप ऑफ़लाइन हैं। कृपया इंटरनेट कनेक्शन जाँचें।</p></body>';
 
@@ -30,8 +32,9 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   if (req.headers.has("range")) return;
+  if (LOCAL && url.pathname.startsWith("/_next/")) return;
 
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/images/")) {
+  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/") || url.pathname.startsWith("/splash/") || url.pathname.startsWith("/images/")) {
     const response = caches
       .open(CACHE)
       .then((c) => c.match(req))
@@ -66,6 +69,46 @@ self.addEventListener("fetch", (e) => {
   }
 });
 
+// Order alerts for admins and subadmins. These arrive even when DwaarTak is closed.
+self.addEventListener("push", (e) => {
+  let data = {};
+  try {
+    data = e.data ? e.data.json() : {};
+  } catch {
+    // Browsers require a notification for every push, so fall back to the text below.
+  }
+  e.waitUntil(
+    self.registration.showNotification(data.title || "DwaarTak", {
+      body: data.body || "",
+      icon: "/icons/icon-192.png",
+      tag: data.tag || "dwaartak",
+      renotify: true,
+      requireInteraction: true,
+      vibrate: [300, 120, 300, 120, 300],
+      data: { link: data.link },
+      actions: data.action ? [{ action: "open", title: data.action }] : [],
+    }),
+  );
+});
+
+// The browser can replace a subscription while the app is closed; save the new one so alerts continue.
+self.addEventListener("pushsubscriptionchange", (e) => {
+  e.waitUntil(
+    (async () => {
+      let subscription = e.newSubscription || (await self.registration.pushManager.getSubscription());
+      if (!subscription) {
+        const { publicKey } = await fetch("/api/push").then((r) => (r.ok ? r.json() : Promise.reject(new Error("push key unavailable"))));
+        subscription = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
+      }
+      await fetch("/api/push", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ subscription: subscription.toJSON() }),
+      });
+    })().catch(() => {}),
+  );
+});
+
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();
   const link = e.notification.data && e.notification.data.link;
@@ -75,13 +118,20 @@ self.addEventListener("notificationclick", (e) => {
     if (candidate.origin === self.location.origin) target = candidate;
   }
   e.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if ("focus" in client && "navigate" in client) {
-          return client.focus().then((c) => c.navigate(target.href));
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const isPortal = (c) => /^\/(sub)?admin(\/|$)/.test(new URL(c.url).pathname);
+      const client = windows.find((c) => c.url === target.href) || windows.find(isPortal) || windows[0];
+      if (client) {
+        try {
+          const focused = await client.focus();
+          if (focused.url !== target.href) await focused.navigate(target.href);
+          return;
+        } catch {
+          // This window cannot be moved to the order, so open a new one.
         }
       }
-      return self.clients.openWindow(target.href);
-    }),
+      await self.clients.openWindow(target.href);
+    })(),
   );
 });

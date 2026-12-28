@@ -3,7 +3,9 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { makeT, type Lang } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
+import { isStaffPushEvent, type StaffPushEvent } from "@/lib/push-events";
 import { publish } from "./realtime";
+import { pushToStaff } from "./push";
 import { sendSms, sendWhatsAppTemplate } from "./messaging";
 import { getSettings } from "./settings";
 
@@ -61,6 +63,12 @@ const EVENT_STATUS_KEY: Record<OrderEvent, Parameters<ReturnType<typeof makeT>>[
   unaccepted_alert: "vendor.acceptOverdue",
 };
 
+const PUSH_TITLE: Record<StaffPushEvent, Record<Lang, string>> = {
+  new: { en: "🛒 New order", hi: "🛒 नया ऑर्डर" },
+  unaccepted_alert: { en: "⏰ Order still waiting", hi: "⏰ ऑर्डर अभी भी बाकी है" },
+  cancel_requested: { en: "❗ Cancellation requested", hi: "❗ रद्द करने का अनुरोध" },
+};
+
 let adminCache: { ids: { id: string; lang: string }[]; at: number } | null = null;
 async function admins() {
   if (adminCache && Date.now() - adminCache.at < 60_000) return adminCache.ids;
@@ -101,7 +109,7 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
       .map((r) => {
         const t = makeT((r.lang as Lang) ?? "en");
         const link =
-          r.role === "subadmin"
+          r.role === "subadmin" || (r.role === "admin" && isStaffPushEvent(event))
             ? `/subadmin/orders/${order.id}`
             : r.role === "customer"
             ? `/orders/${order.id}`
@@ -134,6 +142,26 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
         }),
       ),
     );
+
+    // Reaches admins and subadmins whose app is closed. Tapping opens the order for processing.
+    if (isStaffPushEvent(event)) {
+      const staff = recipients.filter((r) => r.role === "admin" || r.role === "subadmin");
+      void pushToStaff(
+        staff.map((r) => {
+          const lang: Lang = r.lang === "hi" ? "hi" : "en";
+          return {
+            userId: r.id,
+            payload: {
+              title: `${PUSH_TITLE[event][lang]} #${order.orderNo}`,
+              body: `${lang === "hi" ? order.shop.nameHi || order.shop.name : order.shop.name} · ${formatPaise(order.totalPaise)} · ${order.paymentMethod === "COD" ? "COD" : lang === "hi" ? "ऑनलाइन" : "Online"}`,
+              link: `/subadmin/orders/${order.id}`,
+              tag: order.id,
+              action: lang === "hi" ? "ऑर्डर खोलें" : "Open order",
+            },
+          };
+        }),
+      );
+    }
 
     // Out-of-band alerts: critical events must not depend on an open browser tab.
     const settings = await getSettings();

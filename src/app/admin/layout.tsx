@@ -37,7 +37,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: "/admin/settings", label: t("admin.settings"), icon: "⚙️" },
   ];
   return (
-    <PortalShell title={t("admin.panel")} nav={nav}>
+    <PortalShell title={t("admin.panel")} nav={nav} orderAlerts>
       {children}
     </PortalShell>
   );

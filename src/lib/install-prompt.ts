@@ -1,9 +1,9 @@
+import { INSTALL_PARAM, detectDevice, externalBrowserUrl } from "./device";
+
 export type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void> | void;
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
-
-export const INSTALL_DISMISSED_KEY = "dt-install-dismissed";
 
 type State = {
   open: boolean;
@@ -29,14 +29,6 @@ function update(next: Partial<State>) {
   listeners.forEach((listener) => listener());
 }
 
-function dismissed() {
-  try {
-    return localStorage.getItem(INSTALL_DISMISSED_KEY) === "1" || sessionStorage.getItem(INSTALL_DISMISSED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 function isStandalone() {
   return (
     window.matchMedia("(display-mode: standalone)").matches ||
@@ -47,15 +39,6 @@ function isStandalone() {
 }
 
 export function dismissInstallPrompt() {
-  try {
-    localStorage.setItem(INSTALL_DISMISSED_KEY, "1");
-  } catch {
-    try {
-      sessionStorage.setItem(INSTALL_DISMISSED_KEY, "1");
-    } catch {
-      // Keep the in-memory dismissal when browser storage is unavailable.
-    }
-  }
   update({ open: false, instructions: false });
 }
 
@@ -68,9 +51,22 @@ function initialize() {
     ...initial,
     ready: true,
     installed: standalone,
-    open: !standalone && !dismissed(),
     event: window.__dtInstallPrompt ?? null,
   };
+
+  const url = new URL(window.location.href);
+  if (url.searchParams.has(INSTALL_PARAM)) {
+    // Arrived from the download button in another app, so continue with the install step.
+    const device = detectDevice(navigator.userAgent, navigator.maxTouchPoints);
+    if (!standalone) state = { ...state, open: true, instructions: device.ios || device.inApp };
+    // Remove the marker so a refresh or a shared link does not open the dialog again.
+    setTimeout(() => {
+      const now = new URL(window.location.href);
+      if (!now.searchParams.has(INSTALL_PARAM)) return;
+      now.searchParams.delete(INSTALL_PARAM);
+      window.history.replaceState(window.history.state, "", now);
+    }, 1500);
+  }
 
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
@@ -87,9 +83,6 @@ function initialize() {
     if (isStandalone() !== state.installed && isStandalone()) {
       update({ installed: true, open: false, instructions: false });
     }
-  });
-  window.addEventListener("storage", (e) => {
-    if (e.key === INSTALL_DISMISSED_KEY && e.newValue === "1") update({ open: false, instructions: false });
   });
 }
 
@@ -114,11 +107,50 @@ export function clearInstallEvent() {
   update({ event: null });
 }
 
+/** Leaves an in-app browser for Chrome or Safari. Shows the manual steps if the app does not allow it. */
+export function openInBrowser() {
+  const target = externalBrowserUrl(window.location.href, detectDevice(navigator.userAgent, navigator.maxTouchPoints));
+  if (target) window.location.href = target;
+  setTimeout(
+    () => {
+      if (document.visibilityState === "visible") update({ open: true, instructions: true });
+    },
+    target ? 1800 : 0,
+  );
+}
+
+/** Chrome announces that the app can be installed a moment after the page loads. */
+function waitForInstallEvent() {
+  if (!("onbeforeinstallprompt" in window)) return Promise.resolve(null);
+  return new Promise<BeforeInstallPromptEvent | null>((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      listeners.delete(check);
+      resolve(state.event);
+    };
+    const check = () => {
+      if (state.event) done();
+    };
+    // Chrome accepts the click for five seconds, so stop well before that.
+    const timer = setTimeout(done, 3000);
+    listeners.add(check);
+  });
+}
+
 /** Must be called directly from a click so the browser retains the user gesture. */
 export async function installApp() {
   initialize();
   if (state.busy) return;
-  const event = state.event ?? window.__dtInstallPrompt ?? null;
+  if (detectDevice(navigator.userAgent, navigator.maxTouchPoints).inApp) {
+    openInBrowser();
+    return;
+  }
+  let event = state.event ?? window.__dtInstallPrompt ?? null;
+  if (!event) {
+    update({ busy: true });
+    event = await waitForInstallEvent();
+    update({ busy: false });
+  }
   if (!event) {
     update({ open: true, instructions: true });
     return;

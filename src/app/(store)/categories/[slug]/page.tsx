@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { getShopsForLocation } from "@/server/store";
-import { dedupeProductsByName } from "@/lib/catalogue";
+import { dedupeProductsByName, MENU_HIDDEN_CATEGORY_SLUGS } from "@/lib/catalogue";
 import { isPlatformOwnStockCategory, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { ProductCard } from "@/components/store/cards";
 import { HScroll } from "@/components/h-scroll";
@@ -22,7 +22,7 @@ export default async function CategoryPage({ params, searchParams }: { params: P
   if (slug === "fruits-vegetables") {
     redirect(sp.shop ? `/categories/vegetables?shop=${encodeURIComponent(sp.shop)}` : "/categories/vegetables");
   }
-  const [category, all] = await Promise.all([db.category.findUnique({ where: { slug } }), db.category.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } })]);
+  const [category, all] = await Promise.all([db.category.findUnique({ where: { slug } }), db.category.findMany({ where: { active: true, slug: { notIn: MENU_HIDDEN_CATEGORY_SLUGS } }, orderBy: { sortOrder: "asc" } })]);
   if (!category || !category.active) notFound();
   const shops = await getShopsForLocation();
   const platformShop = shops.find((s) => s.slug === PLATFORM_SHOP_SLUG);
@@ -35,14 +35,30 @@ export default async function CategoryPage({ params, searchParams }: { params: P
       : { in: shops.map((s) => s.id) };
   const orderable = new Set(shops.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true)).map((s) => s.id));
   const preferred = platformShop ? new Set([platformShop.id]) : undefined;
+  const showAllSweets = category.slug === "sweets";
   const productsRaw = await db.product.findMany({
-    where: { categoryId: category.id, active: true, adminDisabled: false, shopId: shopFilter },
+    where: {
+      categoryId: category.id,
+      active: true,
+      adminDisabled: false,
+      shopId: showAllSweets
+        ? { in: shops.filter((s) => !sp.shop || s.id === sp.shop).map((s) => s.id) }
+        : shopFilter,
+      ...(showAllSweets ? { variants: { some: { active: true } } } : {}),
+    },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
     orderBy: [{ soldCount: "desc" }, { name: "asc" }],
-    take: 200,
+    ...(showAllSweets ? {} : { take: 200 }),
   });
-  // Category browse: one card per product name (keeps cheapest / orderable shop). Shop pages keep full catalogues.
-  const products = sp.shop ? productsRaw : dedupeProductsByName(productsRaw, orderable, preferred);
+  if (showAllSweets) {
+    const rank = (tags: string[]) => {
+      const tag = tags.find((value) => value.startsWith("sweets-list:"));
+      return tag ? Number(tag.slice("sweets-list:".length)) : 1000;
+    };
+    productsRaw.sort((a, b) => rank(a.tags) - rank(b.tags));
+  }
+  // Sweets include every shop's listing. Other categories show one card per product name.
+  const products = sp.shop || showAllSweets ? productsRaw : dedupeProductsByName(productsRaw, orderable, preferred);
 
   return (
     <div className="flex gap-3">
@@ -67,7 +83,16 @@ export default async function CategoryPage({ params, searchParams }: { params: P
         ) : (
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
             {products.map((p) => (
-              <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable={orderable.has(p.shopId)} categoryIcon={category.icon} />
+              showAllSweets ? (
+                <div key={p.id} className="flex min-w-0 flex-col [&>div:first-child]:flex-1">
+                  <ProductCard product={p} shop={p.shop} lang={lang} t={t} orderable={orderable.has(p.shopId)} categoryIcon={category.icon} />
+                  <Link href={`/shops/${p.shop.slug}`} className="mt-1 truncate px-1 py-1 text-xs text-gray-600 hover:underline">
+                    {pick(lang, p.shop.name, p.shop.nameHi)}
+                  </Link>
+                </div>
+              ) : (
+                <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable={orderable.has(p.shopId)} categoryIcon={category.icon} />
+              )
             ))}
           </div>
         )}

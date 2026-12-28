@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n, useToast } from "@/components/providers";
 import { cn } from "@/components/ui";
+import { publishRiderGps } from "@/lib/rider-gps";
 import { toggleOnline } from "@/app/actions/delivery";
 
 function currentPosition(): Promise<GeolocationPosition | null> {
@@ -48,8 +49,36 @@ export function OnlineToggle({ online, disabled }: { online: boolean; disabled?:
   );
 }
 
-/** While online, streams the rider's GPS position (throttled) so customers can track deliveries live. */
-export function LocationHeartbeat({ active }: { active: boolean }) {
+/** Keeps the screen on, because phones stop sharing GPS from a web page once the screen locks. */
+function useScreenAwake(on: boolean) {
+  useEffect(() => {
+    if (!on || !("wakeLock" in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    let stopped = false;
+    const request = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const next = await navigator.wakeLock.request("screen");
+        if (stopped) void next.release();
+        else lock = next;
+      } catch {
+        // Refused, for example in battery saver. Tracking still works while the screen is on.
+      }
+    };
+    void request();
+    // The browser drops the lock when the rider switches apps, so ask again when they return.
+    document.addEventListener("visibilitychange", request);
+    return () => {
+      stopped = true;
+      document.removeEventListener("visibilitychange", request);
+      void lock?.release();
+    };
+  }, [on]);
+}
+
+/** While online or delivering, streams the rider's GPS position (throttled) so customers can track deliveries live. */
+export function LocationHeartbeat({ active, delivering }: { active: boolean; delivering: boolean }) {
+  useScreenAwake(delivering);
   const { t } = useI18n();
   const last = useRef(0);
   const [status, setStatus] = useState<"idle" | "ok" | "denied">("idle");
@@ -58,6 +87,8 @@ export function LocationHeartbeat({ active }: { active: boolean }) {
     const id = navigator.geolocation.watchPosition(
       (pos) => {
         setStatus("ok");
+        // Move the rider's own map right away instead of waiting for the server.
+        publishRiderGps(pos.coords.latitude, pos.coords.longitude);
         if (Date.now() - last.current < 4_000) return;
         last.current = Date.now();
         void fetch("/api/rider/location", {

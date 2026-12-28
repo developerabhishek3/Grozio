@@ -1,18 +1,22 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import "leaflet/dist/leaflet.css";
 import type { Map as LMap, Marker as LMarker, Polyline } from "leaflet";
 import { useI18n } from "@/components/providers";
 import { addSatelliteBasemap, addStreetBasemap, bindCoarseMapPan, leafletMapOptions } from "@/lib/map-basemap";
 import {
+  fetchGoogleRoute,
   googleMapsBrowserKey,
   loadGoogleMaps,
-  type GDirectionsRenderer,
+  reportGoogleMapsFailure,
+  useGoogleMapsAvailable,
   type GMap,
   type GMarker,
+  type GPolyline,
 } from "@/lib/google-maps";
-import { haversineKm } from "@/lib/geo";
+import { followRoute, haversineKm, heading, routeIsFresh, type Point, type RouteRequest } from "@/lib/geo";
+import { useRiderGps } from "@/lib/rider-gps";
 import { cn } from "@/components/ui";
 
 type TrackPayload = {
@@ -27,8 +31,12 @@ type TrackPayload = {
 
 type Pin = { lat: number; lng: number; label: string; color: string; key: string };
 type RouteInfo = { distanceKm: number; durationMin: number };
+type Route = RouteInfo & { path: Point[] };
+
+type NavTarget = "shop" | "drop";
 
 const POLL_MS = 5_000;
+const NAVIGATE_EVENT = "dt:navigate";
 
 export type LiveTrackingMapProps = {
   orderId: string;
@@ -43,13 +51,36 @@ export type LiveTrackingMapProps = {
 };
 
 function pinHtml(color: string, label: string) {
-  return `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);filter:drop-shadow(0 3px 8px rgba(0,0,0,.35));pointer-events:none">
+  return `<div style="display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35));pointer-events:none">
     <svg width="42" height="54" viewBox="0 0 36 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M18 0C8.06 0 0 8.06 0 18c0 13.5 18 30 18 30s18-16.5 18-30C36 8.06 27.94 0 18 0z" fill="${color}"/>
       <circle cx="18" cy="18" r="7.5" fill="#fff"/>
     </svg>
     <span style="margin-top:-8px;padding:4px 9px;border-radius:999px;background:#111;color:#fff;font:700 11px/1.2 system-ui,sans-serif;white-space:nowrap;border:2px solid #fff">${label}</span>
   </div>`;
+}
+
+/** Delivery bike seen from above, facing north at 0 degrees. */
+function bikeSvg(degrees: number) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 48 48"><g transform="rotate(${degrees} 24 24)">
+    <circle cx="24" cy="24" r="22" fill="#2563EB" opacity=".18"/>
+    <rect x="21.5" y="4" width="5" height="10" rx="2.5" fill="#111"/>
+    <rect x="12" y="12" width="24" height="3.5" rx="1.75" fill="#111"/>
+    <path d="M19 12h10l2 12v8H17v-8z" fill="#F5B301" stroke="#fff"/>
+    <circle cx="24" cy="21" r="6" fill="#E23744" stroke="#fff" stroke-width="1.5"/>
+    <rect x="15" y="28" width="18" height="14" rx="2.5" fill="#0C831F" stroke="#fff" stroke-width="1.5"/>
+  </g></svg>`;
+}
+
+const asRoute = (r: RouteInfo & { path: [number, number][] }): Route => ({ ...r, path: r.path.map(([lat, lng]) => ({ lat, lng })) });
+
+/** Distance and time still to go, counted down along the route as the rider moves. */
+function remaining(route: Route | null, rider: TrackPayload["rider"]): RouteInfo | null {
+  if (!route) return null;
+  if (rider?.lat == null || rider.lng == null) return route;
+  const { leftKm } = followRoute(route.path, { lat: rider.lat, lng: rider.lng });
+  const share = route.distanceKm ? Math.min(1, leftKm / route.distanceKm) : 1;
+  return { distanceKm: leftKm, durationMin: Math.max(1, Math.ceil(route.durationMin * share)) };
 }
 
 async function fetchOsrmRoute(from: { lat: number; lng: number }, to: { lat: number; lng: number }): Promise<(RouteInfo & { path: [number, number][] }) | null> {
@@ -80,8 +111,12 @@ async function fetchOsrmRoute(from: { lat: number; lng: number }, to: { lat: num
   }
 }
 
-function routeEndpoints(data: TrackPayload): { from: { lat: number; lng: number }; to: { lat: number; lng: number } } | null {
+function routeEndpoints(data: TrackPayload, target: NavTarget | null): { from: { lat: number; lng: number }; to: { lat: number; lng: number } } | null {
   if (!data.shop || !data.drop) return null;
+  if (target && data.rider?.lat != null && data.rider.lng != null) {
+    const to = data[target]!;
+    return { from: { lat: data.rider.lat, lng: data.rider.lng }, to: { lat: to.lat, lng: to.lng } };
+  }
   const from =
     data.phase === "to_customer" && data.rider?.lat != null && data.rider.lng != null
       ? { lat: data.rider.lat, lng: data.rider.lng }
@@ -116,6 +151,8 @@ function useTrackingData(orderId: string, initial?: LiveTrackingMapProps["initia
       : null,
   );
   const [live, setLive] = useState(false);
+  // Set only on the rider's own phone, where GPS is quicker than asking the server.
+  const gps = useRiderGps();
 
   const load = useCallback(async () => {
     try {
@@ -146,7 +183,110 @@ function useTrackingData(orderId: string, initial?: LiveTrackingMapProps["initia
     };
   }, [load, orderId]);
 
-  return { data, live };
+  const merged = useMemo(
+    () => (data?.rider && gps ? { ...data, rider: { ...data.rider, lat: gps.lat, lng: gps.lng, lastSeenAt: gps.at } } : data),
+    [data, gps],
+  );
+  return { data: merged, live };
+}
+
+/** GPS is often a few metres off, so within this distance the bike is drawn on the road itself. */
+const SNAP_KM = 0.03;
+
+type RiderFrame = { at: Point; heading: number; /** Road ahead; null when the line doesn't need redrawing. */ ahead: Point[] | null };
+
+/**
+ * Moves the bike smoothly to each new position over the time until the next update, keeps it on the road,
+ * turns it in the direction of travel, and shortens the route line behind it.
+ */
+function useRiderMotion() {
+  const state = useRef({
+    target: null as Point | null,
+    shown: { lat: 0, lng: 0 } as Point,
+    at: 0,
+    frame: 0,
+    heading: 0,
+    route: null as Point[] | null,
+    lineAt: 0,
+    draw: null as ((f: RiderFrame) => void) | null,
+  });
+  useEffect(() => {
+    const s = state.current;
+    return () => cancelAnimationFrame(s.frame);
+  }, []);
+
+  return useMemo(() => {
+    const show = (p: Point, last: boolean) => {
+      const s = state.current;
+      s.shown = p;
+      const road = s.route && followRoute(s.route, p);
+      const onRoad = road && road.offKm < SNAP_KM;
+      if (onRoad) s.heading = road.heading;
+      // The line is heavier to redraw than the bike, so a few times a second is enough.
+      const now = performance.now();
+      const redrawLine = Boolean(road) && (last || now - s.lineAt > 200);
+      if (redrawLine) s.lineAt = now;
+      s.draw?.({ at: onRoad ? road.at : p, heading: s.heading, ahead: redrawLine ? road!.ahead : null });
+    };
+    return {
+      moveTo(to: Point, draw: (f: RiderFrame) => void) {
+        const s = state.current;
+        s.draw = draw;
+        if (s.target?.lat === to.lat && s.target.lng === to.lng) return show(s.shown, true);
+        const now = performance.now();
+        const from = s.shown;
+        const movedKm = haversineKm(from.lat, from.lng, to.lat, to.lng);
+        const jump = !s.target || movedKm > 1;
+        const duration = Math.min(4_000, Math.max(300, now - s.at));
+        s.target = to;
+        s.at = now;
+        cancelAnimationFrame(s.frame);
+        if (jump) return show(to, true);
+        if (movedKm > 0.005) s.heading = heading(from, to);
+        const step = (time: number) => {
+          const k = Math.min(1, Math.max(0, (time - now) / duration));
+          show({ lat: from.lat + (to.lat - from.lat) * k, lng: from.lng + (to.lng - from.lng) * k }, k === 1);
+          if (k < 1) s.frame = requestAnimationFrame(step);
+        };
+        s.frame = requestAnimationFrame(step);
+      },
+      setRoute(path: Point[] | null) {
+        const s = state.current;
+        s.route = path;
+        if (s.target) show(s.shown, true);
+      },
+      /** How far a position is from the route on screen. */
+      offRouteKm: (p: Point) => (state.current.route ? followRoute(state.current.route, p).offKm : Infinity),
+    };
+  }, []);
+}
+
+/** Rider button that shows the live route to the shop or customer on the map on the same page. */
+export function NavigateButton({ orderId, target, label }: { orderId: string; target: NavTarget; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={() => window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: { orderId, target } }))}
+      className="font-semibold text-brand-green"
+    >
+      🧭 {label}
+    </button>
+  );
+}
+
+function useNavTarget(orderId: string, el: RefObject<HTMLDivElement | null>) {
+  const [target, setTarget] = useState<NavTarget | null>(null);
+  useEffect(() => {
+    const onNavigate = (e: Event) => {
+      const detail = (e as CustomEvent<{ orderId: string; target: NavTarget }>).detail;
+      if (detail.orderId !== orderId) return;
+      setTarget(detail.target);
+      el.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.addEventListener(NAVIGATE_EVENT, onNavigate);
+    return () => window.removeEventListener(NAVIGATE_EVENT, onNavigate);
+  }, [orderId, el]);
+  return [target, setTarget] as const;
 }
 
 function TrackingChrome({
@@ -157,6 +297,8 @@ function TrackingChrome({
   routeInfo,
   mode,
   setMode,
+  target,
+  onStopNavigation,
   children,
 }: {
   height: number;
@@ -166,6 +308,8 @@ function TrackingChrome({
   routeInfo: RouteInfo | null;
   mode: "street" | "satellite";
   setMode: (m: "street" | "satellite") => void;
+  target: NavTarget | null;
+  onStopNavigation: () => void;
   children: ReactNode;
 }) {
   const { lang, t } = useI18n();
@@ -176,8 +320,23 @@ function TrackingChrome({
   const lastSeen = data?.rider?.lastSeenAt ? new Date(data.rider.lastSeenAt) : null;
   const seenAgoSec = lastSeen ? Math.max(0, Math.round((Date.now() - lastSeen.getTime()) / 1000)) : null;
 
+  const hi = lang === "hi";
+  const hasRider = data?.rider?.lat != null;
+  let headline: string | null = null;
+  if (data?.phase === "to_customer") {
+    if (!hasRider || seenAgoSec == null || seenAgoSec > 180) headline = hi ? "ऑर्डर रास्ते में है · राइडर की लोकेशन का इंतज़ार" : "Order is on the way · waiting for rider's location";
+    else if (riderKm != null && riderKm < 0.1) headline = hi ? "राइडर बस पहुँच गया" : "Rider is almost there";
+    else if (routeInfo) headline = hi ? `${routeInfo.durationMin} मिनट में पहुँचेगा` : `Arriving in ${routeInfo.durationMin} min`;
+    else headline = hi ? "ऑर्डर रास्ते में है" : "Order is on the way";
+  } else if (data?.phase === "to_shop") headline = hi ? "राइडर दुकान की ओर जा रहा है" : "Rider is going to the shop";
+
   return (
     <div className={cn("overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm", className)}>
+      {headline && !target && (
+        <div className="bg-brand-green px-4 py-3 text-lg font-black text-white" aria-live="polite">
+          🛵 {headline}
+        </div>
+      )}
       <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-3 py-2 text-xs">
         <span className="font-bold text-gray-700">
           {lang === "hi" ? "लाइव ट्रैकिंग" : "Live tracking"}
@@ -206,13 +365,31 @@ function TrackingChrome({
           </span>
         </div>
       </div>
+      {target && (
+        <div className="flex items-center justify-between gap-2 bg-brand-green px-3 py-2 text-sm font-bold text-white">
+          <span>
+            🧭{" "}
+            {target === "shop" ? (lang === "hi" ? "दुकान तक रास्ता" : "Route to shop") : lang === "hi" ? "ग्राहक तक रास्ता" : "Route to customer"}
+            {data?.rider?.lat == null
+              ? lang === "hi"
+                ? " · GPS चालू करें"
+                : " · Turn on GPS"
+              : routeInfo
+                ? ` · ${routeInfo.distanceKm.toFixed(1)} ${lang === "hi" ? "किमी" : "km"} · ~${routeInfo.durationMin} ${lang === "hi" ? "मि" : "min"}`
+                : ""}
+          </span>
+          <button type="button" onClick={onStopNavigation} className="min-h-11 shrink-0 rounded-lg bg-white/15 px-3 text-xs">
+            {lang === "hi" ? "पूरा नक्शा" : "Full map"}
+          </button>
+        </div>
+      )}
       <div style={{ height }} className="gz-map relative w-full bg-[#e8eef3]">
         {children}
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 bg-gray-50 px-3 py-2 text-xs text-gray-600">
-        <span className="inline-flex items-center gap-1 font-semibold text-[#E23744]">● {lang === "hi" ? "पिकअप (दुकान)" : "Pickup (shop)"}</span>
-        <span className="inline-flex items-center gap-1 font-semibold text-[#0C831F]">● {lang === "hi" ? "डिलीवरी (घर)" : "Drop (home)"}</span>
-        <span className="inline-flex items-center gap-1 font-semibold text-[#2563EB]">● {lang === "hi" ? "राइडर" : "Rider"}</span>
+        <span className="inline-flex items-center gap-1 font-semibold text-[#E23744]">🏪 {lang === "hi" ? "पिकअप (दुकान)" : "Pickup (shop)"}</span>
+        <span className="inline-flex items-center gap-1 font-semibold text-[#0C831F]">🏠 {lang === "hi" ? "डिलीवरी (घर)" : "Drop (home)"}</span>
+        <span className="inline-flex items-center gap-1 font-semibold text-[#2563EB]">🛵 {lang === "hi" ? "राइडर" : "Rider"}</span>
         {routeInfo && (
           <span className="font-semibold text-brand-green">
             {lang === "hi"
@@ -246,22 +423,26 @@ function TrackingChrome({
   );
 }
 
-/** Google Maps — Zomato/Blinkit-style streets + Directions. */
+/** Google Maps — Zomato/Blinkit-style streets + Routes API. */
 function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTrackingMapProps) {
   const { lang } = useI18n();
   const apiKey = googleMapsBrowserKey();
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<GMap | null>(null);
   const markersRef = useRef<Map<string, GMarker>>(new Map());
-  const directionsRef = useRef<GDirectionsRenderer | null>(null);
-  const routeKeyRef = useRef("");
+  const routeLineRef = useRef<GPolyline | null>(null);
+  const bikeAngleRef = useRef<number | null>(null);
+  const lastRouteRef = useRef<RouteRequest | null>(null);
+  const followingRef = useRef<NavTarget | null>(null);
   const lastFitKeyRef = useRef("");
   const userZoomedRef = useRef(false);
   const { data, live } = useTrackingData(orderId, initial);
-  const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
+  const [route, setRoute] = useState<Route | null>(null);
+  const routeInfo = useMemo(() => remaining(route, data?.rider), [route, data?.rider]);
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<"street" | "satellite">("street");
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [target, setTarget] = useNavTarget(orderId, el);
+  const motion = useRiderMotion();
 
   useEffect(() => {
     let cancelled = false;
@@ -277,6 +458,7 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
           fullscreenControl: false,
           streetViewControl: false,
           mapTypeControl: false,
+          maxZoom: 19,
           zoomControl: true,
           zoomControlOptions: { position: gmaps.ControlPosition.RIGHT_TOP },
           clickableIcons: true,
@@ -284,12 +466,7 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
           styles: [], // default Google look
         });
         mapRef.current = map;
-        directionsRef.current = new gmaps.DirectionsRenderer({
-          map,
-          suppressMarkers: true,
-          preserveViewport: true,
-          polylineOptions: { strokeColor: "#0C831F", strokeWeight: 6, strokeOpacity: 0.95 },
-        });
+        routeLineRef.current = new gmaps.Polyline({ map, path: [], strokeColor: "#0C831F", strokeWeight: 6, strokeOpacity: 0.95 });
         gmaps.event.addListener(map, "dragstart", () => {
           userZoomedRef.current = true;
           window.setTimeout(() => {
@@ -298,15 +475,16 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
         });
         setReady(true);
       } catch (e) {
-        console.error("[maps] Google Maps failed", e);
-        setLoadError(lang === "hi" ? "Google Maps लोड नहीं हुआ — API key जाँचें" : "Google Maps failed to load — check API key");
+        reportGoogleMapsFailure(e);
       }
     })();
     return () => {
       cancelled = true;
       markersRef.current.forEach((m) => m.setMap(null));
       markersRef.current.clear();
-      directionsRef.current?.setMap(null);
+      routeLineRef.current?.setMap(null);
+      routeLineRef.current = null;
+      lastRouteRef.current = null;
       mapRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -343,72 +521,77 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
       }
     }
     for (const p of pins) {
-      const existing = markersRef.current.get(p.key);
-      if (existing) {
-        existing.setPosition({ lat: p.lat, lng: p.lng });
-      } else {
-        const letter = p.key === "shop" ? "P" : p.key === "drop" ? "D" : "R";
-        const m = new gmaps.Marker({
+      let marker = markersRef.current.get(p.key);
+      if (!marker) {
+        marker = new gmaps.Marker({
           map,
           position: { lat: p.lat, lng: p.lng },
           title: p.label,
-          label: { text: letter, color: "#fff", fontWeight: "700", fontSize: "12px" },
-          icon: {
-            path: gmaps.SymbolPath.CIRCLE,
-            scale: 12,
-            fillColor: p.color,
-            fillOpacity: 1,
-            strokeColor: "#fff",
-            strokeWeight: 3,
-          },
           zIndex: p.key === "rider" ? 999 : 100,
+          ...(p.key === "rider"
+            ? {}
+            : {
+                label: { text: p.key === "shop" ? "🏪" : "🏠", fontSize: "18px" },
+                icon: { path: gmaps.SymbolPath.CIRCLE, scale: 17, fillColor: "#fff", fillOpacity: 1, strokeColor: p.color, strokeWeight: 3 },
+              }),
         });
-        markersRef.current.set(p.key, m);
+        markersRef.current.set(p.key, marker);
+        bikeAngleRef.current = null;
       }
+      if (p.key !== "rider") {
+        marker.setPosition({ lat: p.lat, lng: p.lng });
+        continue;
+      }
+      const bike = marker;
+      motion.moveTo({ lat: p.lat, lng: p.lng }, (f) => {
+        bike.setPosition(f.at);
+        const angle = Math.round(f.heading / 10) * 10;
+        if (angle !== bikeAngleRef.current) {
+          bikeAngleRef.current = angle;
+          bike.setIcon({ url: `data:image/svg+xml,${encodeURIComponent(bikeSvg(angle))}`, scaledSize: new gmaps.Size(52, 52), anchor: new gmaps.Point(26, 26) });
+        }
+        if (f.ahead) routeLineRef.current?.setOptions({ path: f.ahead });
+      });
     }
 
-    const fitKey = pins.map((p) => `${p.key}:${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join("|");
-    if (fitKey !== lastFitKeyRef.current && !userZoomedRef.current) {
+    // Once the order is picked up, frame only the rider and the home, so the map closes in as they get near.
+    const framed = data.phase === "to_customer" && pins.length === 3 ? pins.filter((p) => p.key !== "shop") : pins;
+    const fitKey = framed.map((p) => `${p.key}:${p.lat.toFixed(3)},${p.lng.toFixed(3)}`).join("|");
+    const rider = target ? pins.find((p) => p.key === "rider") : undefined;
+    const startFollowing = Boolean(rider) && followingRef.current !== target;
+    if (followingRef.current && !rider) userZoomedRef.current = false;
+    followingRef.current = rider ? target : null;
+    if (rider) {
+      lastFitKeyRef.current = "";
+      if (startFollowing || !userZoomedRef.current) map.panTo({ lat: rider.lat, lng: rider.lng });
+      if (startFollowing) map.setZoom(17);
+    } else if (fitKey !== lastFitKeyRef.current && !userZoomedRef.current) {
       lastFitKeyRef.current = fitKey;
       const bounds = new gmaps.LatLngBounds();
-      for (const p of pins) bounds.extend({ lat: p.lat, lng: p.lng });
+      for (const p of framed) bounds.extend({ lat: p.lat, lng: p.lng });
       map.fitBounds(bounds, { top: 72, bottom: 48, left: 48, right: 48 });
     }
 
-    const ends = routeEndpoints(data);
-    if (!ends || !directionsRef.current) return;
-    const rk = `${ends.from.lat.toFixed(4)},${ends.from.lng.toFixed(4)}>${ends.to.lat.toFixed(4)},${ends.to.lng.toFixed(4)}`;
-    if (rk === routeKeyRef.current) return;
-    routeKeyRef.current = rk;
+    const ends = routeEndpoints(data, target);
+    if (!ends) return;
+    const request: RouteRequest = { ...ends, at: Date.now() };
+    if (routeIsFresh(lastRouteRef.current, request, motion.offRouteKm(ends.from))) return;
+    lastRouteRef.current = request;
 
-    const svc = new gmaps.DirectionsService();
-    void svc.route(
-      {
-        origin: ends.from,
-        destination: ends.to,
-        travelMode: gmaps.TravelMode.DRIVING,
-      },
-      (result, status) => {
-        if (status === "OK" && result && directionsRef.current) {
-          directionsRef.current.setDirections(result);
-          const leg = result.routes[0]?.legs[0];
-          if (leg) {
-            setRouteInfo({
-              distanceKm: (leg.distance?.value ?? 0) / 1000,
-              durationMin: Math.max(1, Math.round((leg.duration?.value ?? 0) / 60)),
-            });
-          }
-        }
-      },
-    );
-  }, [data, lang, ready]);
+    void (async () => {
+      const result = (await fetchGoogleRoute(gmaps, ends.from, ends.to)) ?? (await fetchOsrmRoute(ends.from, ends.to));
+      // Ignore a slow answer if a newer route was requested or the map has closed.
+      if (lastRouteRef.current !== request || !routeLineRef.current) return;
+      const next = result && asRoute(result);
+      routeLineRef.current.setOptions({ path: next?.path ?? [ends.from, ends.to], strokeOpacity: next ? 0.95 : 0.4 });
+      motion.setRoute(next?.path ?? null);
+      setRoute(next);
+    })();
+  }, [data, lang, ready, target, motion]);
 
   return (
-    <TrackingChrome height={height} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode}>
+    <TrackingChrome height={height} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode} target={target} onStopNavigation={() => setTarget(null)}>
       <div ref={el} className="absolute inset-0" />
-      {loadError && (
-        <div className="absolute inset-x-0 bottom-2 z-10 px-3 text-center text-xs font-semibold text-red-700">{loadError}</div>
-      )}
     </TrackingChrome>
   );
 }
@@ -422,7 +605,8 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
   const routeRef = useRef<Polyline | null>(null);
   const routeCasRef = useRef<Polyline | null>(null);
   const LRef = useRef<typeof import("leaflet") | null>(null);
-  const routeKeyRef = useRef("");
+  const lastRouteRef = useRef<RouteRequest | null>(null);
+  const followingRef = useRef<NavTarget | null>(null);
   const lastFitKeyRef = useRef("");
   const programmaticMoveRef = useRef(false);
   const userZoomedRef = useRef(false);
@@ -430,7 +614,10 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
   const { data, live } = useTrackingData(orderId, initial);
   const [mapReady, setMapReady] = useState(false);
   const [mode, setMode] = useState<"street" | "satellite">("street");
-  const [routeInfo, setRouteInfo] = useState<RouteInfo | null>(null);
+  const [route, setRoute] = useState<Route | null>(null);
+  const routeInfo = useMemo(() => remaining(route, data?.rider), [route, data?.rider]);
+  const [target, setTarget] = useNavTarget(orderId, el);
+  const motion = useRiderMotion();
 
   useEffect(() => {
     let cancelled = false;
@@ -474,6 +661,7 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
       markersRef.current.clear();
       routeRef.current = null;
       routeCasRef.current = null;
+      lastRouteRef.current = null;
       LRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -508,7 +696,7 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
     }
 
     const makeIcon = (color: string, label: string) =>
-      L.divIcon({ className: "gz-map-pin", html: pinHtml(color, label), iconSize: [44, 72], iconAnchor: [22, 72] });
+      L.divIcon({ className: "gz-map-pin", html: pinHtml(color, label), iconSize: [44, 72], iconAnchor: [22, 54] });
 
     const keep = new Set(pins.map((p) => p.key));
     for (const [key, marker] of markersRef.current) {
@@ -518,23 +706,49 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
       }
     }
     for (const p of pins) {
-      const existing = markersRef.current.get(p.key);
-      if (existing) {
-        existing.setLatLng([p.lat, p.lng]);
-        existing.setIcon(makeIcon(p.color, p.label));
-      } else {
-        markersRef.current.set(
-          p.key,
-          L.marker([p.lat, p.lng], { icon: makeIcon(p.color, p.label), zIndexOffset: p.key === "rider" ? 800 : 400 }).addTo(map),
-        );
+      const icon = p.key === "rider" ? null : makeIcon(p.color, p.label);
+      let marker = markersRef.current.get(p.key);
+      if (!marker) {
+        marker = L.marker([p.lat, p.lng], {
+          icon: icon ?? L.divIcon({ className: "gz-map-pin", html: bikeSvg(0), iconSize: [52, 52], iconAnchor: [26, 26] }),
+          zIndexOffset: icon ? 400 : 800,
+        }).addTo(map);
+        markersRef.current.set(p.key, marker);
+      } else if (icon) {
+        marker.setLatLng([p.lat, p.lng]);
+        marker.setIcon(icon);
       }
+      if (icon) continue;
+      const bike = marker;
+      motion.moveTo({ lat: p.lat, lng: p.lng }, (f) => {
+        bike.setLatLng(f.at);
+        bike.getElement()?.querySelector("g")?.setAttribute("transform", `rotate(${Math.round(f.heading)} 24 24)`);
+        if (!f.ahead) return;
+        routeRef.current?.setLatLngs(f.ahead);
+        routeCasRef.current?.setLatLngs(f.ahead);
+      });
     }
 
-    const fitKey = pins.map((p) => `${p.key}:${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join("|");
-    if (fitKey !== lastFitKeyRef.current && !userZoomedRef.current) {
+    // Once the order is picked up, frame only the rider and the home, so the map closes in as they get near.
+    const framed = data.phase === "to_customer" && pins.length === 3 ? pins.filter((p) => p.key !== "shop") : pins;
+    const fitKey = framed.map((p) => `${p.key}:${p.lat.toFixed(3)},${p.lng.toFixed(3)}`).join("|");
+    const rider = target ? pins.find((p) => p.key === "rider") : undefined;
+    const startFollowing = Boolean(rider) && followingRef.current !== target;
+    if (followingRef.current && !rider) userZoomedRef.current = false;
+    followingRef.current = rider ? target : null;
+    if (rider) {
+      lastFitKeyRef.current = "";
+      if (startFollowing || !userZoomedRef.current) {
+        programmaticMoveRef.current = true;
+        map.setView([rider.lat, rider.lng], startFollowing ? 17 : map.getZoom(), { animate: true });
+        window.setTimeout(() => {
+          programmaticMoveRef.current = false;
+        }, 900);
+      }
+    } else if (fitKey !== lastFitKeyRef.current && !userZoomedRef.current) {
       lastFitKeyRef.current = fitKey;
       map.invalidateSize({ animate: false });
-      const bounds = L.latLngBounds(pins.map((p) => [p.lat, p.lng] as [number, number]));
+      const bounds = L.latLngBounds(framed.map((p) => [p.lat, p.lng] as [number, number]));
       const spanKm = haversineKm(data.shop.lat, data.shop.lng, data.drop.lat, data.drop.lng);
       const maxZoom = spanKm < 1 ? 17 : spanKm < 3 ? 16 : 15;
       programmaticMoveRef.current = true;
@@ -544,16 +758,15 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
       }, 900);
     }
 
-    const ends = routeEndpoints(data);
+    const ends = routeEndpoints(data, target);
     if (!ends) return;
-    const rk = `${ends.from.lat.toFixed(4)},${ends.from.lng.toFixed(4)}>${ends.to.lat.toFixed(4)},${ends.to.lng.toFixed(4)}`;
-    if (rk === routeKeyRef.current && routeRef.current) return;
-    routeKeyRef.current = rk;
+    const request: RouteRequest = { ...ends, at: Date.now() };
+    if (routeIsFresh(lastRouteRef.current, request, motion.offRouteKm(ends.from))) return;
+    lastRouteRef.current = request;
 
-    let cancelled = false;
     (async () => {
       const result = await fetchOsrmRoute(ends.from, ends.to);
-      if (cancelled || !mapRef.current) return;
+      if (lastRouteRef.current !== request || !mapRef.current) return;
       routeRef.current?.remove();
       routeCasRef.current?.remove();
       const latlngs =
@@ -562,7 +775,8 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
           [ends.from.lat, ends.from.lng],
           [ends.to.lat, ends.to.lng],
         ] as [number, number][]);
-      setRouteInfo(result ? { distanceKm: result.distanceKm, durationMin: result.durationMin } : null);
+      const next = result && asRoute(result);
+      setRoute(next);
       routeCasRef.current = L.polyline(latlngs, { color: "#fff", weight: 10, opacity: 0.95, lineJoin: "round", lineCap: "round" }).addTo(map);
       routeRef.current = L.polyline(latlngs, {
         color: "#0C831F",
@@ -572,14 +786,12 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
         lineCap: "round",
         dashArray: result ? undefined : "10 10",
       }).addTo(map);
+      motion.setRoute(next?.path ?? null);
     })();
-    return () => {
-      cancelled = true;
-    };
-  }, [data, lang, mapReady]);
+  }, [data, lang, mapReady, target, motion]);
 
   return (
-    <TrackingChrome height={height} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode}>
+    <TrackingChrome height={height} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode} target={target} onStopNavigation={() => setTarget(null)}>
       <div ref={el} className="absolute inset-0" />
     </TrackingChrome>
   );
@@ -590,7 +802,6 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
  * (Zomato/Blinkit-style); otherwise free Leaflet + OSM.
  */
 export function LiveTrackingMap(props: LiveTrackingMapProps) {
-  const key = googleMapsBrowserKey();
-  if (key) return <GoogleLiveMap {...props} height={props.height ?? 400} />;
+  if (useGoogleMapsAvailable()) return <GoogleLiveMap {...props} height={props.height ?? 400} />;
   return <LeafletLiveMap {...props} height={props.height ?? 400} />;
 }

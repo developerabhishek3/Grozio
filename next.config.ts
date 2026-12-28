@@ -6,7 +6,7 @@ const nextConfig: NextConfig = {
   // Every page in this app depends on per-request session/language cookies,
   // so we render dynamically instead of using Cache Components.
   cacheComponents: false,
-  serverExternalPackages: ["pg", "@prisma/client", "sharp"],
+  serverExternalPackages: ["pg", "@prisma/client", "sharp", "web-push"],
   experimental: {
     // Phone camera proof photos are often 2–8 MB; the default 1 MB limit 500s the rider page.
     serverActions: { bodySizeLimit: "12mb" },

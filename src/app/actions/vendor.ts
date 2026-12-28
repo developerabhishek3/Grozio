@@ -1,5 +1,7 @@
 "use server";
 
+import { syncStandardQuantities } from "@/server/standard-quantities";
+
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { Prisma, ShopType } from "@prisma/client";
@@ -258,6 +260,7 @@ export async function saveProduct(_: ActionResult, fd: FormData): Promise<Action
 
     const productId = await db.$transaction(async (tx) => {
       let pid = id;
+      const before = pid ? await tx.productVariant.findMany({ where: { productId: pid, product: { shopId: shop.id } } }) : [];
       if (pid) {
         const own = await tx.product.findFirst({ where: { id: pid, shopId: shop.id } });
         if (!own) throw new OrderError("not_found");
@@ -285,7 +288,8 @@ export async function saveProduct(_: ActionResult, fd: FormData): Promise<Action
           if (v.stock) await tx.inventoryMovement.create({ data: { variantId: nv.id, delta: v.stock, reason: "MANUAL", actorId: user.id } });
         }
       }
-      return pid;
+      await syncStandardQuantities(tx, pid!, before);
+      return pid!;
     });
     revalidatePath("/vendor/products");
     return { ok: true, message: "✓", redirect: id ? undefined : `/vendor/products/${productId}?saved=1` };
@@ -338,6 +342,7 @@ export async function importProductsCsv(_: ActionResult, fd: FormData): Promise<
     const errors: string[] = [];
     let created = 0;
     let updated = 0;
+    const importedProducts = new Map<string, Awaited<ReturnType<typeof db.productVariant.findMany>>>();
     for (const [n, r] of rows.slice(1).entries()) {
       const get = (k: string) => (idx(k) >= 0 ? (r[idx(k)] ?? "").trim() : "");
       const line = n + 2;
@@ -364,6 +369,9 @@ export async function importProductsCsv(_: ActionResult, fd: FormData): Promise<
               data: { shopId: shop.id, name, nameHi: get("name_hi") || null, categoryId: cat.id, brand: get("brand") || null, description: get("description") || null, taxRateBps: tax * 100 },
             });
           }
+          if (!importedProducts.has(product.id)) {
+            importedProducts.set(product.id, await tx.productVariant.findMany({ where: { productId: product.id } }));
+          }
           const existing = await tx.productVariant.findFirst({ where: { productId: product.id, label } });
           const data = { unit: get("unit") || "pc", pricePaise: rupeesToPaise(price), mrpPaise: mrp ? rupeesToPaise(mrp) : null, sku: get("sku") || null, barcode: get("barcode") || null, active: true };
           if (existing) {
@@ -379,6 +387,9 @@ export async function importProductsCsv(_: ActionResult, fd: FormData): Promise<
       } catch (e) {
         errors.push(`Row ${line}: ${(e as Error).message}`);
       }
+    }
+    for (const [importedId, before] of importedProducts) {
+      await db.$transaction((tx) => syncStandardQuantities(tx, importedId, before));
     }
     revalidatePath("/vendor/products");
     const summary = `Created ${created}, updated ${updated}${errors.length ? `, ${errors.length} errors — ${errors.slice(0, 5).join("; ")}` : ""}`;

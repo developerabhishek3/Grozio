@@ -60,6 +60,37 @@ textarea {
   outline-offset: 2px;
 }
 
+.quantity-select {
+  container-type: inline-size;
+}
+
+@container (max-width: 124px) {
+  .quantity-select-price {
+    display: none;
+  }
+}
+
+.quantity-select select {
+  -webkit-appearance: none;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+.quantity-select select:focus,
+.quantity-select select:focus-visible {
+  outline: none;
+}
+
+.quantity-select:focus-within {
+  border-color: #0c831f;
+  background-color: #fff;
+  box-shadow: 0 0 0 2px rgba(12, 131, 47, 0.12);
+}
+
+.quantity-select:focus-within svg {
+  color: #0c831f;
+}
+
 .scrollbar-none::-webkit-scrollbar,
 .scroll-x::-webkit-scrollbar {
   display: none;
@@ -152,6 +183,54 @@ textarea {
 .install-overlay {
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
+}
+
+/* Launch screen of the installed app. scripts/build-splash.ts uses the same layout for iPhone images. */
+.app-splash {
+  --splash-art-width: min(100vw, 57dvh);
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  overflow: hidden;
+  background: #01230a;
+  animation: app-splash-out 0.35s ease-in 1.5s forwards;
+}
+
+.app-splash[data-show] {
+  display: block;
+}
+
+.app-splash-logo {
+  position: absolute;
+  inset: 3dvh 0 auto;
+  height: calc(97dvh - var(--splash-art-width) * 1.295);
+  background: url("/splash/logo.svg") center / auto min(80%, 50vw) no-repeat;
+}
+
+.app-splash-art {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: var(--splash-art-width);
+  aspect-ratio: 1080 / 1470;
+  transform: translateX(-50%);
+  background: url("/splash/art.webp") center / 100% 100% no-repeat;
+}
+
+/* On tablets the artwork is narrower than the screen, so soften its sides. */
+@media (min-aspect-ratio: 3/5) {
+  .app-splash-art {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+}
+
+@keyframes app-splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 /* Prevent iOS Safari from zooming into form controls. */

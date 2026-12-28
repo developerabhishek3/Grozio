@@ -20,7 +20,7 @@ export default async function SubadminLayout({ children }: { children: React.Rea
     ...(user.role === "ADMIN" ? [{ href: "/admin", label: "Super Admin", icon: "📊" }] : []),
   ];
   return (
-    <PortalShell title="Subadmin" nav={nav}>
+    <PortalShell title="Subadmin" nav={nav} orderAlerts>
       {children}
     </PortalShell>
   );

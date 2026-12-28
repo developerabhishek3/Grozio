@@ -13,7 +13,7 @@ from the Super Admin panel (remotely, from Indore). Installable as a PWA; no app
 
 Stack: Next.js 16 (App Router, server actions) · PostgreSQL + Prisma · Razorpay · Firebase Phone Authentication ·
 WhatsApp Cloud API (optional) · Server-Sent Events over Postgres `LISTEN/NOTIFY` for real-time updates ·
-Maps: set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` for Google Maps + Directions (Zomato/Blinkit-style).
+Maps: set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` for Google Maps + live routes (Zomato/Blinkit-style).
 Without the key, free Leaflet + OSM is used.
 
 ## Run locally
@@ -139,10 +139,10 @@ MSG91 remains available as an optional legacy login provider by setting `SMS_PRO
 
 ## Google Maps setup
 
-1. [Google Cloud Console](https://console.cloud.google.com/) → enable **Maps JavaScript API** and **Directions API**.
-2. Create an API key → Application restrictions: HTTP referrers → `http://localhost:3000/*` and `https://dwaartak.in/*`.
+1. [Google Cloud Console](https://console.cloud.google.com/) → enable **Maps JavaScript API** and **Routes API**. Billing must be on. The Google project used for Firebase login works.
+2. Create an API key → Application restrictions: Websites → `https://dwaartak.in/*`, `http://localhost:3000/*` and `http://127.0.0.1:3000/*`. API restrictions → only the two APIs above.
 3. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` in `.env` (local) and in Render → Environment.
-4. Restart `npm run dev` / redeploy. Live tracking + address pin pickers use Google; without the key they fall back to OSM.
+4. Restart `npm run dev` / redeploy. Live tracking, rider routes and address pins use Google. Without a key, or if Google rejects it, they use the free map.
 
 ## Known limitations
 

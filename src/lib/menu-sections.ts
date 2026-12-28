@@ -134,6 +134,7 @@ export const MENU_SECTIONS: Record<string, MenuSection[]> = {
     { "id": "ladoo", "en": "Ladoo", "hi": "लड्डू" },
     { "id": "barfi", "en": "Barfi & Peda", "hi": "बर्फी और पेड़ा" },
     { "id": "other", "en": "Chhena & Halwa", "hi": "छैना और हलवा" },
+    { "id": "chaap", "en": "Chaap", "hi": "चाप" },
     { "id": "cakes", "en": "Cakes", "hi": "केक" }
   ]
 };

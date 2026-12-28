@@ -6,7 +6,7 @@ import { pick } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth/session";
 import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation, getStoreLocation } from "@/server/store";
-import { pickEverydayStaples } from "@/lib/catalogue";
+import { MENU_HIDDEN_CATEGORY_SLUGS, pickEverydayStaples } from "@/lib/catalogue";
 import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { ProductCard, ShopCard } from "@/components/store/cards";
 import { HScroll } from "@/components/h-scroll";
@@ -93,7 +93,43 @@ export default async function HomePage() {
     : [];
   const orderableIds = new Set(liveIds);
   const preferred = platformShop ? new Set([platformShop.id]) : undefined;
-  const popularUnique = pickEverydayStaples(staplePool, 12, orderableIds, undefined, preferred);
+  const essentialCategories = ["fruits", "vegetables", "dairy-bread"];
+  const essentialPool = platformShop
+    ? await db.product.findMany({
+        where: {
+          shopId: platformShop.id,
+          active: true,
+          adminDisabled: false,
+          requiresPrescription: false,
+          category: { active: true, slug: { in: essentialCategories } },
+          variants: { some: { active: true, stock: { gt: 0 } } },
+        },
+        include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true, category: true },
+        orderBy: [{ soldCount: "desc" }, { name: "asc" }],
+      })
+    : [];
+  const preferredEssentials = [
+    "apple", "banana", "orange", "guava",
+    "potato", "onion", "tomato", "carrot",
+    "milk (₹60/kg)", "dahi (curd)", "paneer", "bread",
+  ];
+  const essentialRank = (name: string) => {
+    const index = preferredEssentials.indexOf(name.toLowerCase());
+    return index < 0 ? preferredEssentials.length : index;
+  };
+  const essentialGroups = essentialCategories.map((slug) =>
+    essentialPool
+      .filter((p) => p.category.slug === slug)
+      .sort((a, b) => essentialRank(a.name) - essentialRank(b.name) || b.soldCount - a.soldCount || a.name.localeCompare(b.name)),
+  );
+  const interleavedEssentials: typeof essentialPool = [];
+  const longestGroup = Math.max(0, ...essentialGroups.map((group) => group.length));
+  for (let i = 0; i < longestGroup; i++) {
+    for (const group of essentialGroups) {
+      if (group[i]) interleavedEssentials.push(group[i]!);
+    }
+  }
+  const popularUnique = interleavedEssentials.slice(0, 12);
   const recommendedUnique = pickEverydayStaples(
     staplePool,
     6,
@@ -173,7 +209,7 @@ export default async function HomePage() {
       <section>
         <h2 className="mb-3 text-lg font-bold">{t("home.shopByCategory")}</h2>
         <div className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-          {categories.map((c) => (
+          {categories.filter((c) => !MENU_HIDDEN_CATEGORY_SLUGS.includes(c.slug)).map((c) => (
             <Link key={c.id} href={`/categories/${c.slug}`} className="flex flex-col items-center rounded-xl bg-white p-2 text-center hover:ring-2 hover:ring-brand-green">
               <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-blue-50 text-3xl" aria-hidden>
                 {c.icon}
@@ -228,8 +264,25 @@ export default async function HomePage() {
       </section>
 
       {popularUnique.length > 0 && (
-        <section>
-          <h2 className="mb-3 text-lg font-bold">{t("home.popularProducts")}</h2>
+        <section aria-labelledby="everyday-essentials">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 id="everyday-essentials" className="text-lg font-bold">{t("home.popularProducts")}</h2>
+            <div className="flex flex-wrap gap-2">
+              {essentialCategories.map((slug) => {
+                const category = categories.find((c) => c.slug === slug);
+                return category ? (
+                  <Link
+                    key={slug}
+                    href={`/categories/${slug}`}
+                    className="inline-flex min-h-11 items-center rounded-full border border-gray-200 bg-white px-3 text-sm font-semibold text-brand-green hover:border-brand-green"
+                  >
+                    <span aria-hidden className="mr-1">{category.icon}</span>
+                    {pick(lang, category.name, category.nameHi)}
+                  </Link>
+                ) : null;
+              })}
+            </div>
+          </div>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-6">
             {popularUnique.map((p) => (
               <ProductCard key={p.id} product={p} shop={p.shop} lang={lang} t={t} orderable categoryIcon={p.category.icon} />

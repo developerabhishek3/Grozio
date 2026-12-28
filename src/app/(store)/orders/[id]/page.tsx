@@ -45,6 +45,8 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
   const unpaid = order.paymentMethod === "ONLINE" && (order.status === "PENDING_PAYMENT" || order.status === "PAYMENT_FAILED");
   const showMap = !unpaid && !["CANCELLED", "REJECTED", "REFUNDED", "REFUND_INITIATED", "DELIVERY_FAILED", "DELIVERED"].includes(order.status);
   const eta = order.placedAt && !["DELIVERED", "CANCELLED", "REJECTED", "REFUNDED"].includes(order.status) ? Math.max(1, Math.round(minutesUntil(new Date(order.placedAt.getTime() + order.etaMinutes * 60_000)))) : null;
+  // After pickup the map shows the live arrival time, so don't show the original estimate next to it.
+  const liveEta = ["PICKED_UP", "OUT_FOR_DELIVERY"].includes(order.status) && order.rider?.lastLat != null;
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -57,7 +59,7 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
               {t("orders.orderNo")} #{order.orderNo} · {formatDateTime(order.createdAt, lang)}
             </div>
             <h1 className="text-xl font-black">{t(`status.${order.status}`)}</h1>
-            {eta && ["PLACED", "ACCEPTED", "PREPARING", "READY_FOR_PICKUP", "RIDER_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY"].includes(order.status) && (
+            {eta && !liveEta && ["PLACED", "ACCEPTED", "PREPARING", "READY_FOR_PICKUP", "RIDER_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY"].includes(order.status) && (
               <p className="text-sm font-semibold text-brand-green">⏱ {t("orders.eta", { min: eta })}</p>
             )}
           </div>

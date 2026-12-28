@@ -8,8 +8,9 @@ import { LocationHeartbeat } from "./rider-client";
 export default async function DeliveryLayout({ children }: { children: React.ReactNode }) {
   const { rider, user } = await getRiderContext();
   const { t } = await getT();
-  const [offers, unread] = await Promise.all([
+  const [offers, delivering, unread] = await Promise.all([
     db.deliveryAssignment.count({ where: { riderId: rider.id, status: "OFFERED" } }),
+    db.deliveryAssignment.count({ where: { riderId: rider.id, status: { in: ["ACCEPTED", "PICKED_UP"] } } }),
     db.notification.count({ where: { userId: user.id, readAt: null } }),
   ]);
   const nav = [
@@ -30,7 +31,8 @@ export default async function DeliveryLayout({ children }: { children: React.Rea
           <Alert tone="red">⛔ {t("vendor.suspended")}</Alert>
         </div>
       )}
-      <LocationHeartbeat active={rider.isOnline} />
+      {/* A rider can be given an order while offline; the customer still needs to see them. */}
+      <LocationHeartbeat active={rider.isOnline || delivering > 0} delivering={delivering > 0} />
       {children}
     </PortalShell>
   );

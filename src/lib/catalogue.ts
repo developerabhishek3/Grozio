@@ -3,6 +3,8 @@ import { PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 /** Normalize product titles so cross-shop near-duplicates collapse on browse. */
 export function normalizeProductNameKey(name: string): string {
   let s = name.trim().toLowerCase();
+  // Preserve distinct price options written in parentheses, such as Milk (₹50/kg).
+  const priceOption = s.match(/\(₹\s*(\d+(?:\.\d+)?)\s*\/\s*(kg|l)\)/);
   // Drop shop / kitchen tags: "(Dhaba)", "(Bikaner)", "(Shankar)"
   s = s.replace(/\([^)]*\)/g, " ");
   // Drop pack sizes: "750 ml", "250 g", "1 L", "500ml"
@@ -17,7 +19,8 @@ export function normalizeProductNameKey(name: string): string {
     tea: "tata tea gold",
     "tata tea": "tata tea gold",
   };
-  return aliases[s] ?? s;
+  const key = aliases[s] ?? s;
+  return priceOption ? `${key} ₹${priceOption[1]}/${priceOption[2]}` : key;
 }
 
 type DedupeProduct = {
@@ -175,3 +178,9 @@ export function pickEverydayStaples<T extends DedupeProduct>(
     .filter((p) => everydayStapleScore(p.name) > 0 || (p.soldCount ?? 0) > 0)
     .slice(0, limit);
 }
+
+/**
+ * Categories left out of the customer category menus for now.
+ * Their products stay on sale in shop pages and search; remove a slug to show it again.
+ */
+export const MENU_HIDDEN_CATEGORY_SLUGS: string[] = ["bakery"];

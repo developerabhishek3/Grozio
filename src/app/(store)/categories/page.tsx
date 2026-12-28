@@ -3,6 +3,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
+import { MENU_HIDDEN_CATEGORY_SLUGS } from "@/lib/catalogue";
 import { PageHeader } from "@/components/ui";
 
 export async function generateMetadata() {
@@ -13,7 +14,7 @@ export async function generateMetadata() {
 export default async function CategoriesPage() {
   const { t, lang } = await getT();
   const categories = await db.category.findMany({
-    where: { active: true },
+    where: { active: true, slug: { notIn: MENU_HIDDEN_CATEGORY_SLUGS } },
     orderBy: { sortOrder: "asc" },
     include: { _count: { select: { products: { where: { active: true, adminDisabled: false, shop: { status: "ACTIVE" } } } } } },
   });

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { AppSplash } from "@/components/app-splash";
 import { InstallAppBanner } from "@/components/install-app";
 import { Providers } from "@/components/providers";
 import { ServiceWorker } from "@/components/service-worker";
@@ -7,6 +8,8 @@ import { getLang } from "@/lib/i18n/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { getSettings } from "@/server/settings";
 import { absoluteUrl, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/seo";
+import { AUTO_OPEN_CHROME_SCRIPT } from "@/lib/device";
+import { APPLE_STARTUP_IMAGES } from "@/lib/splash-screens";
 import { JsonLd } from "@/components/json-ld";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -38,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: SITE_DESCRIPTION,
       images: [{ url: absoluteUrl("/og-dwaartak.png"), width: 1200, height: 630, alt: "DwaarTak" }],
     },
-    appleWebApp: { capable: true, title: s.brand.name, statusBarStyle: "default" },
+    appleWebApp: { capable: true, title: s.brand.name, statusBarStyle: "default", startupImage: APPLE_STARTUP_IMAGES },
     other: { "apple-mobile-web-app-capable": "yes" },
     icons: { icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }, { url: "/icons/icon.svg" }], apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }] },
     manifest: "/manifest.webmanifest",
@@ -56,6 +59,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} className="h-full">
       <body className="min-h-full antialiased">
+        <script dangerouslySetInnerHTML={{ __html: AUTO_OPEN_CHROME_SCRIPT }} />
+        <AppSplash />
         <JsonLd
           data={{
             "@context": "https://schema.org",

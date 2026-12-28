@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { isStaffPushEvent } from "@/lib/push-events";
+import { pushActive } from "@/lib/push-client";
 import { LANG_COOKIE, makeT, pick as pickLang, type Lang, type TFn } from "@/lib/i18n";
 
 type I18nCtx = { lang: Lang; t: TFn; pick: (en: string, hi?: string | null) => string; setLang: (l: Lang) => void };
@@ -185,7 +187,8 @@ function RealtimeListener({ onEvent }: { onEvent: (t: Omit<Toast, "id">) => void
             tone: isOrder ? "success" : "info",
           });
           if (ev.sound || isOrder) beep();
-          if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+          const pushed = pushActive() && isStaffPushEvent(ev.type.replace("order.", ""));
+          if (!pushed && document.hidden && "Notification" in window && Notification.permission === "granted") {
             try {
               const n = new Notification(ev.title, { body: ev.body, tag: ev.orderId ?? ev.type });
               n.onclick = () => {
@@ -208,6 +211,8 @@ function RealtimeListener({ onEvent }: { onEvent: (t: Omit<Toast, "id">) => void
             }
           }
         }
+        // The map fetches rider positions itself; reloading the page every few seconds would waste data.
+        if (ev.type === "rider.location") return;
         if (refreshTimer.current) clearTimeout(refreshTimer.current);
         refreshTimer.current = setTimeout(() => router.refresh(), 300);
       };

@@ -2,12 +2,11 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
-import { googleMapsDirections } from "@/lib/geo";
 import { formatPaise } from "@/lib/money";
 import { displayPhone } from "@/lib/phone";
 import { getRiderContext } from "@/server/rider";
 import { ActionForm } from "@/components/action-form";
-import { LiveTrackingMap } from "@/components/live-tracking-map";
+import { LiveTrackingMap, NavigateButton } from "@/components/live-tracking-map";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, Field, Input, Select } from "@/components/ui";
 import { completeDeliveryAction, respondOffer, riderStep } from "@/app/actions/delivery";
@@ -27,6 +26,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
   const o = a.order;
   const addr = o.addressSnapshot as Record<string, string | null>;
   const accepted = a.status === "ACCEPTED" || a.status === "PICKED_UP";
+  const showMap = !["CANCELLED", "DECLINED", "FAILED", "COMPLETED"].includes(a.status);
   const step = (op: string, label: string, variant: "primary" | "yellow" = "primary") => (
     <ActionForm action={riderStep} submitLabel={label} submitVariant={variant} submitClassName="w-full h-12 text-base">
       <input type="hidden" name="orderId" value={o.id} />
@@ -55,7 +55,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
       )}
       {["CANCELLED", "DECLINED"].includes(a.status) && <Alert tone="red">{pick(lang, "This delivery is no longer assigned to you.", "यह डिलीवरी अब आपको असाइन नहीं है।")}</Alert>}
 
-      {!["CANCELLED", "DECLINED", "FAILED", "COMPLETED"].includes(a.status) && (
+      {showMap && (
         <LiveTrackingMap
           orderId={o.id}
           height={380}
@@ -81,9 +81,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
           {o.shop.landmark && ` · ${o.shop.landmark}`}
         </div>
         <div className="mt-2 flex gap-3">
-          <a href={googleMapsDirections(o.shop.lat, o.shop.lng)} target="_blank" rel="noreferrer" className="font-semibold text-brand-green">
-            🧭 {t("rider.navigate")}
-          </a>
+          {showMap && <NavigateButton orderId={o.id} target="shop" label={t("rider.navigate")} />}
           {accepted && o.shop.contactPhone && (
             <a href={`tel:+${o.shop.contactPhone}`} className="font-semibold text-brand-green">
               📞 {t("common.call")}
@@ -103,9 +101,7 @@ export default async function AssignmentPage({ params }: { params: Promise<{ id:
             {(addr.instructions || o.instructions) && <div className="mt-1 rounded bg-yellow-50 p-2">📝 {[addr.instructions, o.instructions].filter(Boolean).join(" · ")}</div>}
             {accepted && (
               <div className="mt-2 flex gap-3">
-                <a href={googleMapsDirections(o.dropLat, o.dropLng)} target="_blank" rel="noreferrer" className="font-semibold text-brand-green">
-                  🧭 {t("rider.navigate")}
-                </a>
+                <NavigateButton orderId={o.id} target="drop" label={t("rider.navigate")} />
                 {addr.contactPhone && (
                   <a href={`tel:+${addr.contactPhone}`} className="font-semibold text-brand-green">
                     📞 {displayPhone(addr.contactPhone)}

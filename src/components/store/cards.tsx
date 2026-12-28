@@ -4,6 +4,8 @@ import { pick, type Lang, type TFn } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
 import type { ShopView } from "@/server/store";
 import { AddToCart } from "./client-bits";
+import { QuantityCard } from "./quantity-card";
+import { parseMeasure } from "@/lib/quantities";
 import { StoreImage } from "./store-image";
 import { Badge } from "@/components/ui";
 
@@ -28,18 +30,41 @@ export function ProductCard({
   orderable: boolean;
   categoryIcon?: string;
 }) {
-  const v = product.variants[0];
+  const quantitative = product.variants.length > 1 && (product.variants.some((variant) => parseMeasure(variant.label)) || product.tags.includes("fixed-packets"));
+  const v = quantitative
+    ? product.variants.find((variant) => parseMeasure(variant.label)?.amount === 1000 && variant.stock > 0)
+      ?? product.variants.find((variant) => variant.stock > 0)
+      ?? product.variants[0]
+    : product.variants[0];
   if (!v) return null;
   const name = pick(lang, product.name, product.nameHi);
   const off = v.mrpPaise && v.mrpPaise > v.pricePaise ? Math.round(((v.mrpPaise - v.pricePaise) / v.mrpPaise) * 100) : 0;
   return (
     <div className="relative flex flex-col rounded-xl border border-gray-200 bg-white p-2.5">
-      {off > 0 && <span className="absolute left-2 top-2 z-10 rounded-md bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{off}% {t("product.off")}</span>}
+      {!quantitative && off > 0 && <span className="absolute left-2 top-2 z-10 rounded-md bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white">{off}% {t("product.off")}</span>}
       <Link href={`/products/${product.id}`} className="block">
         <ProductImage url={product.imageUrl} name={name} icon={categoryIcon} />
         <div className="mt-2 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-tight">{name}</div>
-        <div className="mt-0.5 text-xs text-gray-500">{v.label}</div>
+        {!quantitative && <div className="mt-0.5 text-xs text-gray-500">{v.label}</div>}
       </Link>
+      {quantitative ? (
+        <QuantityCard
+          disabled={!orderable || product.requiresPrescription}
+          shop={{ shopId: shop.id, shopName: shop.name, shopNameHi: shop.nameHi, shopSlug: shop.slug }}
+          initialId={v.id}
+          variants={product.variants.map((variant) => ({
+            variantId: variant.id,
+            productId: product.id,
+            name: product.name,
+            nameHi: product.nameHi,
+            label: variant.label,
+            pricePaise: variant.pricePaise,
+            mrpPaise: variant.mrpPaise,
+            imageUrl: product.imageUrl,
+            stock: variant.stock,
+          }))}
+        />
+      ) : (
       <div className="mt-auto flex items-end justify-between gap-1 pt-2">
         <div className="leading-tight">
           <div className="text-sm font-bold">{formatPaise(v.pricePaise)}</div>
@@ -57,6 +82,7 @@ export function ProductCard({
           />
         )}
       </div>
+      )}
     </div>
   );
 }

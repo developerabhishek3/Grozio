@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { OrderStatus, Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
+import { syncStandardQuantities } from "@/server/standard-quantities";
 import { isRemovedShop } from "@/lib/removed-shops";
 import { rupeesToPaise } from "@/lib/money";
 import { normalizeIndianMobile } from "@/lib/phone";
@@ -314,6 +315,7 @@ export async function adminSaveProduct(_: ActionResult, fd: FormData): Promise<A
     };
 
     await db.$transaction(async (tx) => {
+      const before = await tx.productVariant.findMany({ where: { productId } });
       await tx.product.update({ where: { id: productId }, data: productData });
       for (const [i, v] of variants.entries()) {
         if (v.id) {
@@ -363,6 +365,7 @@ export async function adminSaveProduct(_: ActionResult, fd: FormData): Promise<A
           }
         }
       }
+      await syncStandardQuantities(tx, productId, before);
     });
 
     await log("product.admin_update", "product", productId, undefined, {

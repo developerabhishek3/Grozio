@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { SPLASH_BACKGROUND } from "@/lib/splash-screens";
 import { getSettings } from "@/server/settings";
 
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
@@ -12,7 +13,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     scope: "/",
     display: "standalone",
     orientation: "portrait-primary",
-    background_color: "#ffffff",
+    background_color: SPLASH_BACKGROUND,
     theme_color: "#F8CB46",
     lang: "en-IN",
     categories: ["food", "shopping"],

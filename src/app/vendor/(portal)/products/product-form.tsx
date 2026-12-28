@@ -88,7 +88,7 @@ export function ProductForm({ product, categories, shopType, lang, t, action = s
 
       <Card className="p-4">
         <h2 className="font-bold">{pick(lang, "Variants, price & stock", "वैरिएंट, कीमत और स्टॉक")}</h2>
-        <p className="mb-2 text-xs text-gray-500">{pick(lang, "Clear the label of an existing variant to remove it.", "किसी वैरिएंट को हटाने के लिए उसका लेबल खाली करें।")}</p>
+        <p className="mb-2 text-xs text-gray-500">{pick(lang, "Clear the label of an existing variant to remove it. Loose products (brand left empty) sold by weight or volume automatically include 250 g, 500 g, 750 g, and 1–5 kg (or the equivalent volume). Changing the price of one size updates the other sizes proportionally. Products with a brand keep only the pack sizes you enter.", "किसी वैरिएंट को हटाने के लिए उसका लेबल खाली करें। वजन या मात्रा के अनुसार बिकने वाले खुले उत्पादों (ब्रांड खाली) में 250 ग्राम, 500 ग्राम, 750 ग्राम और 1–5 किलो (या समान मात्रा) अपने आप जुड़ जाते हैं। एक आकार की कीमत बदलने पर अन्य आकारों की कीमत भी उसी अनुपात में बदल जाती है। ब्रांड वाले उत्पादों में केवल आपके दर्ज किए पैक आकार रहते हैं।")}</p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-sm">
             <thead className="text-left text-xs text-gray-500">

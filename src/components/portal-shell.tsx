@@ -7,12 +7,13 @@ import { NotificationBell } from "./notification-bell";
 import { LangToggle, LogoutButton } from "./store/client-bits";
 import { useI18n } from "./providers";
 import { HScroll } from "./h-scroll";
+import { OrderAlerts } from "./order-alerts";
 import { DownloadAppBanner, DownloadAppButton } from "./install-app";
 import { cn } from "./ui";
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number };
 
-export function PortalShell({ title, nav, headerExtra, children }: { title: string; nav: NavItem[]; headerExtra?: ReactNode; children: ReactNode }) {
+export function PortalShell({ title, nav, headerExtra, orderAlerts = false, children }: { title: string; nav: NavItem[]; headerExtra?: ReactNode; orderAlerts?: boolean; children: ReactNode }) {
   const path = usePathname();
   const root = nav[0]?.href;
   const active = (href: string) => (href === root ? path === href : path === href || path.startsWith(`${href}/`));
@@ -28,7 +29,7 @@ export function PortalShell({ title, nav, headerExtra, children }: { title: stri
           <div className="ml-auto flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
             {headerExtra}
             <NotificationBell />
-            <EnableAlerts />
+            {!orderAlerts && <EnableAlerts />}
             <DownloadAppButton className="hidden md:inline-flex" />
             <LangToggle />
             <LogoutButton className="whitespace-nowrap" />
@@ -60,6 +61,7 @@ export function PortalShell({ title, nav, headerExtra, children }: { title: stri
           </nav>
         </aside>
         <main className="min-w-0 flex-1">
+          {orderAlerts && <OrderAlerts />}
           <div className="md:hidden"><DownloadAppBanner /></div>
           {children}
         </main>

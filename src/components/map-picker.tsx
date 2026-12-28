@@ -5,7 +5,7 @@ import "leaflet/dist/leaflet.css";
 import type { Map as LMap, Marker as LMarker } from "leaflet";
 import { useI18n } from "@/components/providers";
 import { addStreetBasemap, leafletMapOptions } from "@/lib/map-basemap";
-import { googleMapsBrowserKey, loadGoogleMaps, type GMap, type GMarker } from "@/lib/google-maps";
+import { googleMapsBrowserKey, loadGoogleMaps, reportGoogleMapsFailure, useGoogleMapsAvailable, type GMap, type GMarker } from "@/lib/google-maps";
 
 const NIWARI = { lat: 25.3505, lng: 78.8005 };
 
@@ -206,7 +206,7 @@ function GoogleMapPicker({ name = "", initial, onChange, height = 320, readOnly,
         set(lat, lng);
         map.panTo({ lat, lng });
       });
-    })().catch((e) => console.error("[map-picker] Google init failed", e));
+    })().catch(reportGoogleMapsFailure);
 
     return () => {
       cancelled = true;
@@ -385,6 +385,6 @@ function LeafletMapPicker({ name = "", initial, onChange, height = 320, readOnly
  * otherwise free Leaflet/OSM. Writes `${name}Lat` / `${name}Lng` for server actions.
  */
 export function MapPicker(props: MapPickerProps) {
-  if (googleMapsBrowserKey()) return <GoogleMapPicker {...props} />;
+  if (useGoogleMapsAvailable()) return <GoogleMapPicker {...props} />;
   return <LeafletMapPicker {...props} />;
 }
