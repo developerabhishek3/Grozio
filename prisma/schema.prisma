@@ -200,6 +200,7 @@ model User {
   orders         Order[]           @relation("CustomerOrders")
   notifications  Notification[]
   pushSubscriptions PushSubscription[]
+  mobilePushTokens  MobilePushToken[]
   tickets        SupportTicket[]
   reviews        Review[]
   couponRedemptions CouponRedemption[]
@@ -234,9 +235,28 @@ model Session {
   createdAt  DateTime  @default(now())
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   pushSubscriptions PushSubscription[]
+  mobilePushTokens  MobilePushToken[]
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// FCM device token for the native Android/iOS app (any role). Tied to login session.
+model MobilePushToken {
+  id        String   @id @default(cuid())
+  userId    String
+  sessionId String
+  token     String   @unique
+  platform  String   @default("android")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
+  @@map("mobile_push_tokens")
 }
 
 /// A device that receives order alerts while the app is closed. Ends with its login session.

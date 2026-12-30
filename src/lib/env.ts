@@ -67,6 +67,8 @@ export const env = {
   firebaseProjectId: process.env.FIREBASE_PROJECT_ID ?? "",
   firebaseAppId: process.env.FIREBASE_APP_ID ?? "",
   firebaseAuthDomain: process.env.FIREBASE_AUTH_DOMAIN ?? "",
+  /** Firebase Admin SDK service account JSON (raw or base64) — required to send FCM to the native app. */
+  firebaseServiceAccountJson: process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "",
   msg91AuthKey: process.env.MSG91_AUTH_KEY ?? "",
   /** MSG91 OTP section template id (must contain ##OTP##). */
   msg91OtpTemplateId: process.env.MSG91_OTP_TEMPLATE_ID ?? "",

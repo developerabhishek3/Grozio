@@ -5,6 +5,7 @@ import { makeT, type Lang } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
 import { isStaffPushEvent, type StaffPushEvent } from "@/lib/push-events";
 import { publish } from "./realtime";
+import { sendFcmToUsers } from "./fcm";
 import { pushToStaff } from "./push";
 import { sendSms, sendWhatsAppTemplate } from "./messaging";
 import { getSettings } from "./settings";
@@ -129,6 +130,15 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
       });
     if (rows.length) await db.notification.createMany({ data: rows });
 
+    if (rows.length) {
+      void sendFcmToUsers(
+        rows.map((r) => ({
+          userId: r.userId,
+          payload: { title: r.title, body: r.body, link: r.link, tag: order.id },
+        })),
+      );
+    }
+
     await Promise.all(
       rows.map((r) =>
         publish({
@@ -185,6 +195,7 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
 export async function notifyUser(userId: string, type: string, title: string, body: string, link?: string) {
   try {
     await db.notification.create({ data: { userId, type, title, body, link } });
+    void sendFcmToUsers([{ userId, payload: { title, body, link } }]);
     await publish({ type, userIds: [userId], title, body, link });
   } catch (e) {
     console.error("[notify] user notification failed", e);

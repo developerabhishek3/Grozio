@@ -44,6 +44,8 @@ services:
         sync: false
       - key: FIREBASE_PROJECT_ID
         sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false
       # Read at build time: redeploy after changing it.
       - key: NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
         sync: false

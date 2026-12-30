@@ -33,6 +33,7 @@ import {
   mobileVendorAction,
   mobileVendorHome,
 } from "@/server/mobile/staff";
+import { mobileRegisterPush, mobileTestPush, mobileUnregisterPush } from "@/server/mobile/push";
 
 type Ctx = { params: Promise<{ path: string[] }> };
 
@@ -93,6 +94,9 @@ export async function POST(req: Request, ctx: Ctx) {
     if (path.length === 2 && a === "vendor" && b === "action") return send(await mobileVendorAction(body));
     if (path.length === 2 && a === "rider" && b === "action") return send(await mobileRiderAction(body));
     if (path.length === 2 && a === "ops" && b === "action") return send(await mobileOpsAction(body));
+    if (path.length === 2 && a === "push" && b === "register") return send(await mobileRegisterPush(body));
+    if (path.length === 2 && a === "push" && b === "unregister") return send(await mobileUnregisterPush(body));
+    if (path.length === 2 && a === "push" && b === "test") return send(await mobileTestPush());
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   });
 }
