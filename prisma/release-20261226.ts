@@ -60,6 +60,17 @@ main()
     await db.setting.create({ data: { key, value: { appliedAt: new Date().toISOString() } } });
     console.log("Jay Mahakal Fast Food release applied.");
   })
+  .then(async () => {
+    const key = "release.20261230.chopati-evening-menu";
+    if (await db.setting.findUnique({ where: { key } })) {
+      console.log("Chopati evening menu release already applied.");
+      return;
+    }
+    const { seedChopati } = await import("./seed-chopati-niwari");
+    await seedChopati(db);
+    await db.setting.create({ data: { key, value: { appliedAt: new Date().toISOString() } } });
+    console.log("Chopati evening menu release applied.");
+  })
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;
