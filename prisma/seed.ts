@@ -23,15 +23,17 @@ const HOURS_TO_CONFIRM = {
 };
 
 export const CATEGORIES = [
-  { slug: "grocery-staples", name: "Atta, Rice & Dal", nameHi: "आटा, चावल और दाल", icon: "🌾", sortOrder: 1 },
-  { slug: "oil-masala", name: "Oil, Ghee & Masala", nameHi: "तेल, घी और मसाले", icon: "🫙", sortOrder: 2 },
-  { slug: "dairy-bread", name: "Dairy & Bread", nameHi: "दूध, दही और ब्रेड", icon: "🥛", sortOrder: 3 },
-  { slug: "snacks", name: "Snacks & Namkeen", nameHi: "स्नैक्स और नमकीन", icon: "🍿", sortOrder: 4 },
-  { slug: "beverages", name: "Tea, Coffee & Drinks", nameHi: "चाय, कॉफ़ी और पेय", icon: "🥤", sortOrder: 5, active: false },
-  { slug: "sweets", name: "Sweets & Mithai", nameHi: "मिठाई", icon: "🍬", sortOrder: 6 },
-  { slug: "restaurant", name: "Hot Snacks & Food", nameHi: "गरम नाश्ता और खाना", icon: "🥟", sortOrder: 7 },
-  { slug: "personal-care", name: "Personal Care", nameHi: "पर्सनल केयर", icon: "🧴", sortOrder: 8, active: false },
-  { slug: "household", name: "Cleaning & Household", nameHi: "सफ़ाई और घरेलू", icon: "🧹", sortOrder: 9, active: false },
+  { slug: "grocery-staples", name: "Atta, Flour & Grains", nameHi: "आटा, मैदा और अनाज", icon: "🌾", sortOrder: 1 },
+  { slug: "dairy-bread", name: "Oil, Ghee & Dairy Essentials", nameHi: "तेल, घी और डेयरी", icon: "🥛", sortOrder: 2 },
+  { slug: "oil-masala", name: "Masala & Spices", nameHi: "मसाले", icon: "🫙", sortOrder: 3 },
+  { slug: "snacks", name: "Snacks, Namkeen & Biscuits", nameHi: "स्नैक्स, नमकीन और बिस्कुट", icon: "🍿", sortOrder: 4 },
+  { slug: "pulses", name: "Pulses & Dals", nameHi: "दालें", icon: "🫘", sortOrder: 5 },
+  { slug: "kitchen-essentials", name: "Daily Kitchen Essentials", nameHi: "रोज़ के किचन सामान", icon: "🧂", sortOrder: 6 },
+  { slug: "beverages", name: "Tea, Coffee & Drinks", nameHi: "चाय, कॉफ़ी और पेय", icon: "🥤", sortOrder: 7, active: false },
+  { slug: "sweets", name: "Sweets & Mithai", nameHi: "मिठाई", icon: "🍬", sortOrder: 8 },
+  { slug: "restaurant", name: "Hot Snacks & Food", nameHi: "गरम नाश्ता और खाना", icon: "🥟", sortOrder: 9 },
+  { slug: "personal-care", name: "Personal Care", nameHi: "पर्सनल केयर", icon: "🧴", sortOrder: 14, active: false },
+  { slug: "household", name: "Cleaning & Household", nameHi: "सफ़ाई और घरेलू", icon: "🧹", sortOrder: 15, active: false },
   { slug: "vegetables", name: "Vegetables", nameHi: "सब्ज़ियाँ", icon: "🥦", sortOrder: 10 },
   { slug: "fruits", name: "Fruits", nameHi: "फल", icon: "🍎", sortOrder: 11 },
   { slug: "stationery", name: "Stationery", nameHi: "स्टेशनरी", icon: "✏️", sortOrder: 11, active: false },
@@ -77,7 +79,7 @@ const LEADS: {
     phone: "918120662855",
     zone: "Tigela",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "vegetables", "fruits", "bakery"],
+    categories: ["grocery-staples", "pulses", "oil-masala", "dairy-bread", "snacks", "kitchen-essentials", "vegetables", "fruits", "bakery"],
   },
   {
     slug: "ramraja-super-mart",
@@ -91,7 +93,7 @@ const LEADS: {
     phone: "918109987708",
     zone: "Civil Line",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks", "vegetables", "fruits", "bakery"],
+    categories: ["grocery-staples", "pulses", "oil-masala", "dairy-bread", "snacks", "kitchen-essentials", "vegetables", "fruits", "bakery"],
   },
   {
     slug: "rimjhim-general-store",
@@ -192,7 +194,7 @@ const LEADS: {
     phone: "919752427268",
     zone: "Kena",
     commissionBps: 700,
-    categories: ["grocery-staples", "oil-masala", "dairy-bread", "snacks"],
+    categories: ["grocery-staples", "pulses", "oil-masala", "dairy-bread", "snacks", "kitchen-essentials"],
   },
   {
     // Kirana / general store listing in Tigela area · phone +91 78694 48243.
@@ -207,7 +209,7 @@ const LEADS: {
     phone: "917869448243",
     zone: "Tigela",
     commissionBps: 800,
-    categories: ["grocery-staples", "oil-masala", "snacks"],
+    categories: ["grocery-staples", "pulses", "oil-masala", "snacks", "kitchen-essentials"],
   },
 ];
 

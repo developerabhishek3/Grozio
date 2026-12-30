@@ -49,6 +49,7 @@ export default async function ShopPage({
     getT(),
   ]);
   if (REMOVED_STORE_SLUGS.includes(slug)) permanentRedirect("/shops/dwaartak-fresh");
+  if (isRemovedShop(slug)) notFound();
   const shops = await getShopsForLocation();
   const shop = shops.find((s) => s.slug === slug);
   if (!shop) notFound();

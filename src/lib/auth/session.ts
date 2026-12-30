@@ -19,7 +19,12 @@ export async function clientIp(): Promise<string> {
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
 }
 
-export async function createSession(userId: string, role: Role) {
+function bearerFrom(header: string | null): string | undefined {
+  const m = header?.match(/^Bearer\s+(\S+)/i);
+  return m?.[1];
+}
+
+export async function createSession(userId: string, role: Role): Promise<string> {
   const h = await headers();
   const expiresAt = new Date(Date.now() + SESSION_TTL_DAYS * 86400_000);
   const session = await db.session.create({
@@ -34,6 +39,7 @@ export async function createSession(userId: string, role: Role) {
     path: "/",
     expires: expiresAt,
   });
+  return token;
 }
 
 /**
@@ -61,7 +67,8 @@ export async function refreshSessionRole(sessionId: string, userId: string, role
 
 export async function destroySession() {
   const jar = await cookies();
-  const claims = await verifySession(jar.get(SESSION_COOKIE)?.value);
+  const h = await headers();
+  const claims = await verifySession(bearerFrom(h.get("authorization")) || jar.get(SESSION_COOKIE)?.value);
   if (claims) await db.session.updateMany({ where: { id: claims.sid }, data: { revokedAt: new Date() } });
   jar.delete(SESSION_COOKIE);
 }
@@ -69,7 +76,8 @@ export async function destroySession() {
 /** Validates the JWT *and* the server-side session row, so logout/blocking take effect immediately. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const jar = await cookies();
-  const claims = await verifySession(jar.get(SESSION_COOKIE)?.value);
+  const h = await headers();
+  const claims = await verifySession(bearerFrom(h.get("authorization")) || jar.get(SESSION_COOKIE)?.value);
   if (!claims) return null;
   const session = await db.session.findUnique({
     where: { id: claims.sid },

@@ -48,6 +48,7 @@ const SHOP_ZONES: Record<string, string> = {
   "avadh-foods-niwari": "Niwari Bypass Road",
   "niwari-chopati": "Chhota Bazar & Main Market",
   "niwari-meetup-place": "Chhota Bazar & Main Market",
+  "jay-mahakal-fast-food": "Chhota Bazar & Main Market",
 };
 
 function nearestZone(lat: number, lng: number) {

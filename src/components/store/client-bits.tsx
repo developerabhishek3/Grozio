@@ -45,16 +45,21 @@ export function CartButton() {
   const n = cartCount(cart);
   const total = Object.values(cart).reduce((s, sc) => s + Object.values(sc.lines).reduce((m, l) => m + l.qty * l.pricePaise, 0), 0);
   return (
-    <Link href="/cart" className="hidden h-11 items-center gap-2 rounded-lg bg-brand-green px-3 text-sm font-bold text-white md:inline-flex">
+    <Link href="/cart" className="hidden h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand-green px-2.5 text-sm font-bold text-white md:inline-flex xl:gap-2 xl:px-3">
       <span aria-hidden>🛒</span>
       {n > 0 ? (
-        <span className="leading-tight">
-          {n} {n === 1 ? t("common.item") : t("common.items")}
-          <br />
-          {formatPaise(total)}
-        </span>
+        <>
+          <span className="whitespace-nowrap leading-tight xl:hidden">
+            {n} · {formatPaise(total)}
+          </span>
+          <span className="hidden leading-tight xl:inline">
+            {n} {n === 1 ? t("common.item") : t("common.items")}
+            <br />
+            {formatPaise(total)}
+          </span>
+        </>
       ) : (
-        t("nav.cart")
+        <span className="whitespace-nowrap">{t("nav.cart")}</span>
       )}
     </Link>
   );

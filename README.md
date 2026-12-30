@@ -95,7 +95,10 @@ turn off `ALLOW_TEST_PROVIDERS`, and follow the go-live checklist below.
    tick “owner verified”, verify bank details, then set status `ACTIVE`.
    Pharmacy and food stay disabled until the licences are verified and the feature flags are enabled in
    Admin → Settings.
-9. **Policies** — edit About / Terms / Privacy / Refund / FAQ text in Admin → Settings → Policies, and
+9. **Native Android app** — after deploy, verify mobile JSON APIs (used by `native/`):
+   `curl -sS -H "X-Client: dwaartak-mobile" https://dwaartak.in/api/mobile/home | head -c 80`
+   must return `"ok":true`, not HTML 404.
+10. **Policies** — edit About / Terms / Privacy / Refund / FAQ text in Admin → Settings → Policies, and
    have them reviewed before launch.
 
 ## Money & data rules

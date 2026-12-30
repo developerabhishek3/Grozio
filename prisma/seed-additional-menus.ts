@@ -1,8 +1,9 @@
 /**
- * Dhanushdhari Restaurant, Chaap Darbar, and Bikaner Misthan Bhandar
- * from the supplied PDF and shop photos.
+ * Dhanushdhari Restaurant, Chaap Darbar, Mohit Sweets, Jay Mahakal Fast Food,
+ * and Bikaner Misthan Bhandar from the supplied PDF and shop photos.
  *
  *   npm run db:seed-additional-menus
+ *   npx tsx prisma/seed-additional-menus.ts --shop=jay-mahakal-fast-food
  */
 import { PrismaClient } from "@prisma/client";
 import data from "./additional-menus.json";
@@ -67,6 +68,18 @@ export async function seedAdditionalMenus(db: PrismaClient, onlySlug?: string) {
         contactPhone: null,
         imageUrl: "/images/shops/mohit-sweets.webp",
         publicListingNote: "Mohit Sweets from the supplied shop photo. Address and map location need confirmation. Cake selection and intermediate cake prices are suggested.",
+      },
+      {
+        slug: "jay-mahakal-fast-food",
+        name: "Jay Mahakal Fast Food",
+        nameHi: "जय महाकाल फास्ट फूड",
+        description: "Vegetarian pizza, sandwiches and burgers from Jay Mahakal Fast Food at Niwari Chopati.",
+        descriptionHi: "निवाड़ी चौपाटी पर जय महाकाल फास्ट फूड के शाकाहारी पिज़्ज़ा, सैंडविच और बर्गर।",
+        addressLine: "Chopati, Niwari, Madhya Pradesh 472442",
+        landmark: "Niwari Chopati",
+        contactPhone: null,
+        imageUrl: "/images/shops/jay-mahakal-fast-food.webp",
+        publicListingNote: "Jay Mahakal Fast Food menu from the supplied board. Chopati location and opening hours need confirmation. Board items printed as मेज are listed as veg.",
       },
     ];
 

@@ -1,6 +1,5 @@
 /**
  * Niwari Chopati evening street-food section. Orders accepted daily 3–7 PM IST.
- * Prices are typical local estimates; confirm them with the vendors before launch.
  *
  *   npx tsx prisma/seed-chopati-niwari.ts
  */
@@ -9,43 +8,50 @@ import { join } from "path";
 import { PrismaClient } from "@prisma/client";
 import { CHOPATI_HOURS, CHOPATI_SLUG, type ChopatiCategory } from "../src/lib/chopati";
 
-type Item = [ChopatiCategory, string, string, number, string?];
+type MenuVariant = { label: string; unit: string; price: number };
+type MenuItem = {
+  sections: ChopatiCategory[];
+  name: string;
+  nameHi: string;
+  image?: string;
+  variants: MenuVariant[];
+  aliases?: string[];
+};
 
-export const CHOPATI_MENU: Item[] = [
-  ["kabab", "Veg Seekh Kabab", "वेज सीख कबाब", 60, "restaurants/veg-seekh"],
-  ["kabab", "Paneer Kabab", "पनीर कबाब", 80, "restaurants/paneer-tikka"],
-  ["kabab", "Hara Bhara Kabab", "हरा भरा कबाब", 60, "restaurants/hara-bhara"],
+const SHOP_DESCRIPTION = "Evening street food from Niwari Chopati: pani puri, momos, chowmein, french fries and dosa. Orders daily from 3 PM to 7 PM.";
+const SHOP_DESCRIPTION_HI = "निवाड़ी चौपाटी का शाम का स्ट्रीट फूड: पानी पूरी, मोमोज़, चाउमीन, फ्रेंच फ्राइज़ और डोसा। रोज़ दोपहर 3 बजे से शाम 7 बजे तक ऑर्डर।";
 
-  ["paratha", "Aloo Paratha", "आलू पराठा", 40, "aloo-paratha"],
-  ["paratha", "Paneer Paratha", "पनीर पराठा", 60, "paneer-paratha"],
-  ["paratha", "Gobi Paratha", "गोभी पराठा", 45, "gobi-paratha"],
-
-  ["rolls", "Veg Roll", "वेज रोल", 50, "restaurants/veg-roll"],
-  ["rolls", "Paneer Roll", "पनीर रोल", 70, "paneer-roll"],
-  ["rolls", "Aloo Tikka Roll", "आलू टिक्का रोल", 50, "restaurants/aloo-tikka-roll"],
-
-  ["momos", "Steamed Veg Momos", "स्टीम्ड वेज मोमोज़", 50, "veg-momos"],
-  ["momos", "Fried Veg Momos", "फ्राइड वेज मोमोज़", 60, "veg-momos"],
-  ["momos", "Tandoori Paneer Momos", "तंदूरी पनीर मोमोज़", 80, "restaurants/tandoori-momos"],
-
-  ["fingers", "Finger Chips", "फिंगर चिप्स", 40, "french-fries"],
-  ["fingers", "Masala Finger Chips", "मसाला फिंगर चिप्स", 50, "french-fries"],
-  ["fingers", "Crispy Veg Fingers", "क्रिस्पी वेज फिंगर्स", 60, "restaurants/veg-fingers"],
-  ["fingers", "Veg Manchurian", "वेज मंचूरियन", 70, "gobi-manchurian"],
-
-  ["fried-rice", "Veg Fried Rice", "वेज फ्राइड राइस", 70, "veg-fried-rice"],
-  ["fried-rice", "Schezwan Fried Rice", "शेज़वान फ्राइड राइस", 80, "restaurants/schezwan-fried-rice"],
-  ["fried-rice", "Veg Chowmein", "वेज चाउमीन", 60, "veg-chowmein"],
-
-  ["dosa", "Plain Dosa", "प्लेन डोसा", 50, "restaurants/paper-dosa"],
-  ["dosa", "Masala Dosa", "मसाला डोसा", 70, "masala-dosa"],
-  ["dosa", "Paneer Dosa", "पनीर डोसा", 90, "masala-dosa"],
-
-  ["chaat", "Pani Puri", "पानी पूरी", 30, "pani-puri"],
-  ["chaat", "Aloo Tikki Chaat", "आलू टिक्की चाट", 50, "aloo-tikki"],
-  ["chaat", "Samosa Chaat", "समोसा चाट", 40, "samosa"],
-  ["chaat", "Masala Chai", "मसाला चाय", 15, "masala-chai"],
-  ["chaat", "Nimbu Pani", "नींबू पानी", 20, "nimbu-pani"],
+export const CHOPATI_MENU: MenuItem[] = [
+  { sections: ["chaat"], name: "Pani Puri", nameHi: "पानी पूरी", image: "pani-puri", variants: [{ label: "1 plate", unit: "plate", price: 30 }] },
+  {
+    sections: ["momos"],
+    name: "Steamed Momos",
+    nameHi: "स्टीम्ड मोमोज़",
+    image: "veg-momos",
+    variants: [{ label: "4 pcs", unit: "plate", price: 10 }],
+    aliases: ["Momos", "Steamed Veg Momos"],
+  },
+  {
+    sections: ["momos"],
+    name: "Fried Momos",
+    nameHi: "फ्राइड मोमोज़",
+    image: "veg-momos",
+    variants: [{ label: "4 pcs", unit: "plate", price: 10 }],
+    aliases: ["Fried Veg Momos"],
+  },
+  {
+    sections: ["fried-rice"],
+    name: "Chowmein",
+    nameHi: "चाउमीन",
+    image: "veg-chowmein",
+    variants: [
+      { label: "Half", unit: "plate", price: 20 },
+      { label: "Full", unit: "plate", price: 40 },
+    ],
+  },
+  { sections: ["fingers"], name: "French Fries", nameHi: "फ्रेंच फ्राइज़", image: "french-fries", variants: [{ label: "1 plate", unit: "plate", price: 20 }] },
+  { sections: ["dosa"], name: "Sada Masala Dosa", nameHi: "सादा मसाला डोसा", image: "masala-dosa", variants: [{ label: "1 pc", unit: "plate", price: 40 }] },
+  { sections: ["dosa"], name: "Paneer Dosa", nameHi: "पनीर डोसा", image: "masala-dosa", variants: [{ label: "1 pc", unit: "plate", price: 50 }] },
 ];
 
 function imageUrl(stem?: string) {
@@ -58,12 +64,17 @@ function imageUrl(stem?: string) {
   return null;
 }
 
+function chopatiTags(sections: ChopatiCategory[]) {
+  return [...sections.map((s) => `chopati:${s}`), "chopati", "chaupati"];
+}
+
 export async function seedChopati(db: PrismaClient) {
   const town = await db.town.findFirst({ where: { name: "Niwari" } });
   if (!town) throw new Error("Run npm run db:seed first (Niwari town missing)");
   const category = await db.category.findUnique({ where: { slug: "restaurant" } });
   if (!category) throw new Error("Missing restaurant category");
   const zone = await db.serviceZone.findFirst({ where: { townId: town.id, name: "Chhota Bazar & Main Market" } });
+  const keepNames = CHOPATI_MENU.map((item) => item.name);
 
   await db.$transaction(async (tx) => {
     let shop = await tx.shop.findUnique({ where: { slug: CHOPATI_SLUG } });
@@ -88,8 +99,8 @@ export async function seedChopati(db: PrismaClient) {
           townId: town.id,
           zoneId: zone?.id ?? null,
           vendorId: vendor.id,
-          description: "Evening street food from Niwari Chopati: kabab, paratha, rolls, momos, finger chips, fried rice, dosa and more. Orders daily from 3 PM to 7 PM.",
-          descriptionHi: "निवाड़ी चौपाटी का शाम का स्ट्रीट फूड: कबाब, पराठा, रोल, मोमोज़, फिंगर चिप्स, फ्राइड राइस, डोसा और बहुत कुछ। रोज़ दोपहर 3 बजे से शाम 7 बजे तक ऑर्डर।",
+          description: SHOP_DESCRIPTION,
+          descriptionHi: SHOP_DESCRIPTION_HI,
           addressLine: "Chopati, Niwari, Madhya Pradesh 472442",
           landmark: "Niwari Chopati",
           lat: town.centerLat,
@@ -110,37 +121,90 @@ export async function seedChopati(db: PrismaClient) {
         },
       });
     } else {
-      await tx.shop.update({ where: { id: shop.id }, data: { openingHours: CHOPATI_HOURS } });
+      await tx.shop.update({
+        where: { id: shop.id },
+        data: { openingHours: CHOPATI_HOURS, description: SHOP_DESCRIPTION, descriptionHi: SHOP_DESCRIPTION_HI },
+      });
     }
 
-    for (const [i, [cat, name, nameHi, price, image]] of CHOPATI_MENU.entries()) {
-      const existing = await tx.product.findFirst({ where: { shopId: shop.id, name } });
-      if (existing) continue;
-      await tx.product.create({
-        data: {
-          shopId: shop.id,
-          name,
-          nameHi,
-          categoryId: category.id,
-          imageUrl: imageUrl(image),
-          tags: [`chopati:${cat}`, "chopati", "chaupati"],
-          taxRateBps: 500,
-          isVeg: true,
-          active: true,
-          description: "Niwari Chopati street food. Available daily from 3 PM to 7 PM.",
-          descriptionHi: "निवाड़ी चौपाटी का स्ट्रीट फूड। रोज़ दोपहर 3 बजे से शाम 7 बजे तक उपलब्ध।",
-          createdAt: new Date(Date.now() + i),
-          variants: {
-            create: [{
-              label: name === "Masala Chai" ? "1 cup" : cat === "momos" ? "6 pcs" : cat === "paratha" || cat === "rolls" || cat === "dosa" ? "1 pc" : cat === "chaat" && (name === "Masala Chai" || name === "Nimbu Pani") ? "1 glass" : "1 plate",
-              unit: "plate",
-              pricePaise: price * 100,
-              stock: 50,
-              sortOrder: 0,
-            }],
-          },
-        },
+    await tx.product.updateMany({
+      where: { shopId: shop.id, name: { notIn: keepNames } },
+      data: { active: false },
+    });
+
+    for (const [i, item] of CHOPATI_MENU.entries()) {
+      const names = [item.name, ...(item.aliases ?? [])];
+      const existing = await tx.product.findFirst({
+        where: { shopId: shop.id, name: { in: names } },
+        orderBy: { createdAt: "asc" },
+        include: { variants: { orderBy: { sortOrder: "asc" } } },
       });
+      const tags = chopatiTags(item.sections);
+      const product = existing
+        ? await tx.product.update({
+            where: { id: existing.id },
+            data: {
+              name: item.name,
+              nameHi: item.nameHi,
+              imageUrl: imageUrl(item.image) ?? existing.imageUrl,
+              tags,
+              isVeg: item.sections.includes("momos") ? true : existing.isVeg ?? true,
+              active: true,
+              adminDisabled: false,
+              createdAt: new Date(Date.UTC(2026, 11, 1, 0, 0, i)),
+            },
+            include: { variants: { orderBy: { sortOrder: "asc" } } },
+          })
+        : await tx.product.create({
+            data: {
+              shopId: shop.id,
+              name: item.name,
+              nameHi: item.nameHi,
+              categoryId: category.id,
+              imageUrl: imageUrl(item.image),
+              tags,
+              taxRateBps: 500,
+              isVeg: true,
+              active: true,
+              description: "Niwari Chopati street food. Available daily from 3 PM to 7 PM.",
+              descriptionHi: "निवाड़ी चौपाटी का स्ट्रीट फूड। रोज़ दोपहर 3 बजे से शाम 7 बजे तक उपलब्ध।",
+              createdAt: new Date(Date.UTC(2026, 11, 1, 0, 0, i)),
+            },
+            include: { variants: true },
+          });
+
+      const keepLabels = item.variants.map((variant) => variant.label);
+      await tx.productVariant.updateMany({
+        where: { productId: product.id, label: { notIn: keepLabels } },
+        data: { active: false },
+      });
+
+      for (const [j, variant] of item.variants.entries()) {
+        const current = product.variants.find((row) => row.label === variant.label);
+        if (current) {
+          await tx.productVariant.update({
+            where: { id: current.id },
+            data: {
+              unit: variant.unit,
+              pricePaise: variant.price * 100,
+              active: true,
+              sortOrder: j,
+              stock: current.stock > 0 ? current.stock : 50,
+            },
+          });
+        } else {
+          await tx.productVariant.create({
+            data: {
+              productId: product.id,
+              label: variant.label,
+              unit: variant.unit,
+              pricePaise: variant.price * 100,
+              stock: 50,
+              sortOrder: j,
+            },
+          });
+        }
+      }
     }
   }, { timeout: 30000 });
   console.log(`Niwari Chopati ready: ${CHOPATI_MENU.length} menu items · 3 PM–7 PM IST · /shops/${CHOPATI_SLUG}`);

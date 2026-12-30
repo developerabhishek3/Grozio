@@ -20,6 +20,7 @@ export const REMOVED_SHOP_SLUGS: readonly string[] = [
   "cafe-no-mads-niwari",
   "kaptan-mishthan-bhandar",
   "niwari-bakery-house",
+  "avadh-foods-niwari",
 ];
 
 export function isRemovedShop(slug: string | null | undefined): boolean {

@@ -142,7 +142,7 @@ async function main() {
     }));
 
   const cats: Record<string, string> = {};
-  for (const slug of ["vegetables", "fruits", "dairy-bread", "grocery-staples"]) {
+  for (const slug of ["vegetables", "fruits", "dairy-bread", "grocery-staples", "pulses", "oil-masala", "snacks", "kitchen-essentials"]) {
     const c = await db.category.findUnique({ where: { slug } });
     if (c) cats[slug] = c.id;
   }
@@ -207,6 +207,10 @@ async function main() {
             { categoryId: cats["fruits"] },
             { categoryId: cats["dairy-bread"] },
             ...(cats["grocery-staples"] ? [{ categoryId: cats["grocery-staples"] }] : []),
+            ...(cats["pulses"] ? [{ categoryId: cats["pulses"] }] : []),
+            ...(cats["oil-masala"] ? [{ categoryId: cats["oil-masala"] }] : []),
+            ...(cats["snacks"] ? [{ categoryId: cats["snacks"] }] : []),
+            ...(cats["kitchen-essentials"] ? [{ categoryId: cats["kitchen-essentials"] }] : []),
           ],
         },
       },
@@ -233,7 +237,7 @@ async function main() {
         publicListingNote: "Platform-owned shop (DwaarTak own stock).",
       },
     });
-    for (const slug of ["vegetables", "fruits", "dairy-bread", "grocery-staples"]) {
+    for (const slug of ["vegetables", "fruits", "dairy-bread", "grocery-staples", "pulses", "oil-masala", "snacks", "kitchen-essentials"]) {
       if (!cats[slug]) continue;
       await db.shopCategory.upsert({
         where: { shopId_categoryId: { shopId: shop.id, categoryId: cats[slug] } },

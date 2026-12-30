@@ -3660,5 +3660,103 @@
         }
       ]
     }
+  ],
+  "jay-mahakal-fast-food": [
+    {
+      "name": "Paneer Tikka Pizza",
+      "nameHi": "पनीर टिक्का पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-pizza.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 140 }]
+    },
+    {
+      "name": "Paneer Pizza",
+      "nameHi": "पनीर पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/paneer-pizza.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 100 }]
+    },
+    {
+      "name": "Veg Deluxe Pizza",
+      "nameHi": "वेज डीलक्स पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/veg-loaded-pizza.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 90 }]
+    },
+    {
+      "name": "Corn Pizza",
+      "nameHi": "कॉर्न पिज़्ज़ा",
+      "section": "pizza",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/corn-pizza.webp",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 80 }]
+    },
+    {
+      "name": "Bombay Sandwich",
+      "nameHi": "बॉम्बे सैंडविच",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/grilled-sandwich.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 60 }]
+    },
+    {
+      "name": "Veg Cheese Grill Sandwich",
+      "nameHi": "वेज चीज़ ग्रिल सैंडविच",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/cheese-sandwich.webp",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 50 }]
+    },
+    {
+      "name": "Corn Cheese Sandwich",
+      "nameHi": "कॉर्न चीज़ सैंडविच",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/cheese-sandwich.webp",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 50 }]
+    },
+    {
+      "name": "Veg Paneer Sandwich",
+      "nameHi": "वेज पनीर सैंडविच",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/restaurants/paneer-sandwich.webp",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 40 }]
+    },
+    {
+      "name": "Veg Sandwich",
+      "nameHi": "वेज सैंडविच",
+      "section": "sandwich",
+      "cat": "restaurant",
+      "image": "/images/products/veg-sandwich.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 30 }]
+    },
+    {
+      "name": "Veg Cheese Burger",
+      "nameHi": "वेज चीज़ बर्गर",
+      "section": "burger",
+      "cat": "restaurant",
+      "image": "/images/products/cheese-burger.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 50 }]
+    },
+    {
+      "name": "Veg Paneer Burger",
+      "nameHi": "वेज पनीर बर्गर",
+      "section": "burger",
+      "cat": "restaurant",
+      "image": "/images/products/veg-burger.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 40 }]
+    },
+    {
+      "name": "Veg Burger",
+      "nameHi": "वेज बर्गर",
+      "section": "burger",
+      "cat": "restaurant",
+      "image": "/images/products/veg-burger.jpg",
+      "variants": [{ "label": "1 pc", "unit": "pc", "price": 30 }]
+    }
   ]
 }

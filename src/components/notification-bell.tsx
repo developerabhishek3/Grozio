@@ -98,7 +98,7 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-sm font-semibold hover:bg-gray-50"
+        className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-sm font-semibold hover:bg-gray-50"
         aria-label={t("common.notifications")}
         aria-expanded={open}
       >

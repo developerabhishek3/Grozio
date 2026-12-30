@@ -31,6 +31,7 @@
     "worker": "tsx scripts/cron-worker.ts",
     "postinstall": "prisma generate",
     "test:e2e": "node scripts/e2e-smoke.mjs",
+    "verify:native": "node scripts/verify-native-mobile-flow.mjs",
     "setup:firebase": "node scripts/setup-firebase.mjs"
   },
   "dependencies": {

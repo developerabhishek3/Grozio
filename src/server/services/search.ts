@@ -2,6 +2,7 @@ import "server-only";
 import { Prisma, type ShopType } from "@prisma/client";
 import { db } from "@/lib/db";
 import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
+import { REMOVED_SHOP_SLUGS } from "@/lib/removed-shops";
 
 export type SearchFilters = {
   q: string;
@@ -82,6 +83,7 @@ export async function searchProducts(f: SearchFilters, limit = 60) {
     JOIN categories c ON c.id = p."categoryId"
     JOIN shops s ON s.id = p."shopId"
     WHERE p.active AND NOT p."adminDisabled" AND s.status = 'ACTIVE' AND c.active
+      AND s.slug NOT IN (${Prisma.join(REMOVED_SHOP_SLUGS.map((slug) => Prisma.sql`${slug}`))})
       ${f.townId ? Prisma.sql`AND s."townId" = ${f.townId}` : Prisma.empty}
       ${f.shopType ? Prisma.sql`AND s.type = ${f.shopType}::"ShopType"` : Prisma.empty}
       ${f.categoryId ? Prisma.sql`AND p."categoryId" = ${f.categoryId}` : Prisma.empty}
@@ -130,7 +132,9 @@ export async function searchShops(q: string, townId?: string) {
   const rows = await db.$queryRaw<Row[]>`
     SELECT s.id, GREATEST(similarity(s.name, ${terms[0]}), similarity(coalesce(s."nameHi", ''), ${terms[0]})) AS score
     FROM shops s
-    WHERE s.status = 'ACTIVE' ${townId ? Prisma.sql`AND s."townId" = ${townId}` : Prisma.empty}
+    WHERE s.status = 'ACTIVE'
+      AND s.slug NOT IN (${Prisma.join(REMOVED_SHOP_SLUGS.map((slug) => Prisma.sql`${slug}`))})
+      ${townId ? Prisma.sql`AND s."townId" = ${townId}` : Prisma.empty}
       AND EXISTS (
         SELECT 1 FROM products p
         JOIN categories c ON c.id = p."categoryId"

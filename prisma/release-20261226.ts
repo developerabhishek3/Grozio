@@ -49,6 +49,17 @@ main()
     await db.setting.create({ data: { key, value: { appliedAt: new Date().toISOString() } } });
     console.log("Additional menus release applied.");
   })
+  .then(async () => {
+    const key = "release.20261229.jay-mahakal-fast-food";
+    if (await db.setting.findUnique({ where: { key } })) {
+      console.log("Jay Mahakal Fast Food release already applied.");
+      return;
+    }
+    const { seedAdditionalMenus } = await import("./seed-additional-menus");
+    await seedAdditionalMenus(db, "jay-mahakal-fast-food");
+    await db.setting.create({ data: { key, value: { appliedAt: new Date().toISOString() } } });
+    console.log("Jay Mahakal Fast Food release applied.");
+  })
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

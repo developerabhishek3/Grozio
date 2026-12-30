@@ -79,7 +79,7 @@ const PRODUCE: P[] = [
 const CATALOGUE: Record<string, P[]> = {
   "laxmi-supermart": [
     // Atta, rice & dal
-    { name: "Whole Wheat Atta", nameHi: "गेहूं का आटा", cat: "grocery-staples", brand: "Aashirvaad", tags: ["atta", "aata", "flour"], tax: 0, variants: [["5 kg", "kg", 26500, 29000, 40], ["10 kg", "kg", 51000, 56000, 15]] },
+    { name: "Whole Wheat Atta", nameHi: "गेहूं का आटा", cat: "grocery-staples", brand: "Aashirvaad", tags: ["atta", "aata", "flour"], tax: 0, variants: [["5 kg", "kg", 26500, null, 40], ["10 kg", "kg", 49500, null, 15]] },
     { name: "Basmati Rice", nameHi: "बासमती चावल", cat: "grocery-staples", brand: "India Gate", tags: ["chawal", "rice"], tax: 500, variants: [["1 kg", "kg", 14000, 16500, 30]] },
     { name: "Sona Masoori Rice", nameHi: "सोना मसूरी चावल", cat: "grocery-staples", tags: ["chawal", "rice", "sona"], tax: 500, variants: [["5 kg", "kg", 32000, 36000, 25]] },
     { name: "Toor Dal", nameHi: "तूर दाल", cat: "grocery-staples", tags: ["arhar", "dal", "daal"], variants: [["1 kg", "kg", 16000, 18000, 25]] },
@@ -338,6 +338,8 @@ const IMAGES: Record<string, string> = {
   "Chikki": "chikki",
   "Chole Bhature": "chole-bhature",
   "Cumin Seeds": "cumin",
+  Sabudana: "sabudana",
+  "Black Pepper": "black-pepper",
   "Curd": "curd",
   "Dishwash Liquid": "dishwash-liquid",
   "Face Cream": "face-cream",

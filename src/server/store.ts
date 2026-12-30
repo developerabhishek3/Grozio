@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import type { Shop } from "@prisma/client";
 import { db } from "@/lib/db";
 import { REMOVED_SHOP_SLUGS } from "@/lib/removed-shops";
@@ -9,7 +9,11 @@ import { getSettings } from "./settings";
 import { quoteDelivery, type DeliveryQuote } from "./pricing";
 import { shopGate, type ShopGate } from "./shop-availability";
 
-export const getStoreLocation = cache(async (): Promise<SavedLocation | null> => parseLocation((await cookies()).get(LOC_COOKIE)?.value));
+export const getStoreLocation = cache(async (): Promise<SavedLocation | null> => {
+  const fromHeader = parseLocation((await headers()).get("x-loc") ?? undefined);
+  if (fromHeader) return fromHeader;
+  return parseLocation((await cookies()).get(LOC_COOKIE)?.value);
+});
 
 export const getDefaultTown = cache(async () => db.town.findFirst({ where: { active: true }, orderBy: { createdAt: "asc" } }));
 

@@ -8,7 +8,18 @@ const AUTH_PREFIXES = ["/admin", "/subadmin", "/vendor", "/delivery", "/account"
 const PUBLIC_WHEN_LOGGED_OUT = ["/vendor/register", "/delivery/register"];
 
 // Webhooks are authenticated by signature; cron by bearer secret.
-const CSRF_EXEMPT = ["/api/webhooks/", "/api/cron/"];
+const CSRF_EXEMPT = ["/api/webhooks/", "/api/cron/", "/api/auth/"];
+
+const CORS_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+  "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Lang, X-Loc, X-Client",
+  "Access-Control-Max-Age": "86400",
+};
+
+function corsJson(body: unknown, status: number) {
+  return NextResponse.json(body, { status, headers: CORS_HEADERS });
+}
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -24,13 +35,28 @@ export async function proxy(req: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  // CSRF: state-changing API calls must come from our own origin.
+  if (pathname.startsWith("/api/") && req.method === "OPTIONS") {
+    return new NextResponse(null, { status: 204, headers: CORS_HEADERS });
+  }
+
+  // CSRF: browsers always send Origin on mutating fetches. Native apps usually send none.
+  // A matching Origin is required when present. Bearer tokens skip the check (mobile).
   if (pathname.startsWith("/api/") && !["GET", "HEAD", "OPTIONS"].includes(req.method)) {
     if (!CSRF_EXEMPT.some((p) => pathname.startsWith(p))) {
       const origin = req.headers.get("origin");
-      const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-      if (!origin || new URL(origin).host !== host) {
-        return NextResponse.json({ error: "Cross-site request blocked" }, { status: 403 });
+      const reqHost = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
+      const bearer = req.headers.get("authorization")?.toLowerCase().startsWith("bearer ");
+      const native = req.headers.get("x-client") === "dwaartak-mobile";
+      if (origin) {
+        try {
+          if (new URL(origin).host !== reqHost) {
+            return corsJson({ error: "Cross-site request blocked" }, 403);
+          }
+        } catch {
+          return corsJson({ error: "Cross-site request blocked" }, 403);
+        }
+      } else if (!bearer && !native) {
+        return corsJson({ error: "Cross-site request blocked" }, 403);
       }
     }
     return NextResponse.next();

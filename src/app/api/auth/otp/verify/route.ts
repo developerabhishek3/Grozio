@@ -79,7 +79,13 @@ export async function POST(req: Request) {
     }
     if (user.status !== "ACTIVE") return NextResponse.json({ error: t("auth.blocked") }, { status: 403 });
 
-    await createSession(user.id, user.role);
-    return { ok: true, redirect: safeNext(body.next) ?? ROLE_HOME[user.role], needsName: !user.name };
+    const token = await createSession(user.id, user.role);
+    return {
+      ok: true,
+      token,
+      user: { id: user.id, phone: user.phone, name: user.name, email: user.email, role: user.role },
+      redirect: safeNext(body.next) ?? ROLE_HOME[user.role],
+      needsName: !user.name,
+    };
   });
 }

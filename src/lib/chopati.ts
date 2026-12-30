@@ -3,14 +3,11 @@ import { istParts } from "./time";
 export const CHOPATI_SLUG = "niwari-chopati";
 
 export const CHOPATI_CATEGORIES = [
-  { id: "kabab", en: "Kabab", hi: "कबाब", icon: "🍢" },
-  { id: "paratha", en: "Paratha", hi: "पराठा", icon: "🫓" },
-  { id: "rolls", en: "Rolls", hi: "रोल", icon: "🌯" },
+  { id: "chaat", en: "Pani Puri", hi: "पानी पूरी", icon: "🥣" },
   { id: "momos", en: "Momos", hi: "मोमोज़", icon: "🥟" },
-  { id: "fingers", en: "Finger Chips & Snacks", hi: "फिंगर चिप्स और स्नैक्स", icon: "🍟" },
-  { id: "fried-rice", en: "Fried Rice & Noodles", hi: "फ्राइड राइस और नूडल्स", icon: "🍚" },
+  { id: "fried-rice", en: "Chowmein", hi: "चाउमीन", icon: "🍜" },
+  { id: "fingers", en: "French Fries", hi: "फ्रेंच फ्राइज़", icon: "🍟" },
   { id: "dosa", en: "Dosa", hi: "डोसा", icon: "🥞" },
-  { id: "chaat", en: "Chaat & Drinks", hi: "चाट और पेय", icon: "🥤" },
 ] as const;
 
 export type ChopatiCategory = (typeof CHOPATI_CATEGORIES)[number]["id"];

@@ -11,6 +11,8 @@ const schema = z.object({
   items: z.array(z.object({ variantId: z.string(), qty: z.number().int().min(1).max(50) })).max(100),
   couponCode: z.string().max(30).optional().nullable(),
   addressId: z.string().optional().nullable(),
+  lat: z.number().min(-90).max(90).optional().nullable(),
+  lng: z.number().min(-180).max(180).optional().nullable(),
   usePromoCredit: z.boolean().optional(),
 });
 
@@ -25,6 +27,7 @@ export async function POST(req: Request) {
       const a = await db.address.findFirst({ where: { id: body.addressId, userId: user.id, deletedAt: null } });
       if (a) drop = { lat: a.lat, lng: a.lng };
     }
+    if (!drop && body.lat != null && body.lng != null) drop = { lat: body.lat, lng: body.lng };
     if (!drop) drop = parseLocation((await cookies()).get(LOC_COOKIE)?.value);
     const quote = await buildQuote({
       shopId: body.shopId,

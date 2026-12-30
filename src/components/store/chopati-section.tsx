@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { pick, type Lang, type TFn } from "@/lib/i18n";
-import { CHOPATI_CATEGORIES, CHOPATI_SLUG, chopatiCategory, isChopatiLive } from "@/lib/chopati";
+import { CHOPATI_CATEGORIES, CHOPATI_SLUG, isChopatiLive } from "@/lib/chopati";
 import type { ShopView } from "@/server/store";
 import { HScroll } from "@/components/h-scroll";
 import { ProductCard } from "./cards";
@@ -35,13 +35,6 @@ export async function ChopatiSection({ shops, lang, t }: { shops: ShopView[]; la
     },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, category: true },
     orderBy: { createdAt: "asc" },
-  });
-  const seen = new Set<string>();
-  const featured = products.filter((p) => {
-    const c = chopatiCategory(p.tags) ?? "other";
-    if (seen.has(c)) return false;
-    seen.add(c);
-    return true;
   });
   const orderable = shop.gate.orderable && (shop.delivery?.serviceable ?? true);
 
@@ -77,9 +70,9 @@ export async function ChopatiSection({ shops, lang, t }: { shops: ShopView[]; la
           </Link>
         ))}
       </HScroll>
-      {featured.length > 0 && (
+      {products.length > 0 && (
         <HScroll className="mt-3 flex snap-x gap-2.5 pb-1">
-          {featured.map((p) => (
+          {products.map((p) => (
             <div key={p.id} className="flex w-40 shrink-0 snap-start md:w-48 [&>div]:w-full">
               <ProductCard product={p} shop={shop} lang={lang} t={t} orderable={orderable} categoryIcon={p.category.icon} />
             </div>

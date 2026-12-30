@@ -29,6 +29,8 @@ type P = {
 
 const IMAGES: Record<string, string> = {
   Chole: "chole",
+  Sabudana: "sabudana",
+  "Black Pepper": "black-pepper",
   "Ragi Flour": "ragi-flour",
   Oats: "oats",
   Seviyan: "seviyan",

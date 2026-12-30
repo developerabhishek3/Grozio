@@ -33,6 +33,15 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), geolocation=(self), microphone=()" },
         ],
       },
+      {
+        source: "/api/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET,POST,PUT,PATCH,DELETE,OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Authorization, Content-Type, X-Lang, X-Loc, X-Client" },
+          { key: "Access-Control-Max-Age", value: "86400" },
+        ],
+      },
       ...[
         "admin", "subadmin", "vendor", "delivery", "account", "orders",
         "checkout", "cart", "login", "search", "invoice", "forbidden", "api",
