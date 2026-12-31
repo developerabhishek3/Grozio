@@ -212,6 +212,10 @@ export const hi: Dict = {
   "checkout.mockNote": "डेवलपमेंट मोड — असली पैसा नहीं कटता।",
   "checkout.mockSuccess": "सफल भुगतान",
   "checkout.mockFail": "विफल भुगतान",
+  "checkout.ordersOpenTitle": "ऑर्डर जल्द शुरू होंगे",
+  "checkout.ordersOpenBody": "आप दुकानें देख सकते हैं और सामान कार्ट में रख सकते हैं। ऑर्डर कल शाम 4:00 बजे से लिए जाएंगे।",
+  "checkout.ordersOpenOk": "ठीक है",
+  "checkout.ordersPausedBanner": "ऑर्डर जल्द शुरू होंगे। कल शाम 4:00 बजे से ऑर्डर लिए जाएंगे।",
 
   "status.PENDING_PAYMENT": "भुगतान बाकी",
   "status.PAYMENT_FAILED": "भुगतान विफल",

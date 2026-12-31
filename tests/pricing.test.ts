@@ -14,22 +14,23 @@ describe("quoteDelivery", () => {
     expect(q).toMatchObject({ serviceable: false, reason: "outside_zone" });
   });
 
-  it("uses the matching distance slab", () => {
+  it("keeps customer delivery free inside a serviceable zone", () => {
     const q = quoteDelivery(settings(), shop, near, [zone], 50000);
     expect(q.serviceable).toBe(true);
     if (q.serviceable) {
       expect(q.distanceKm).toBeGreaterThan(1);
       expect(q.distanceKm).toBeLessThan(2);
-      expect(q.feePaise).toBe(1500);
+      expect(q.feePaise).toBe(0);
+      expect(q.freeDelivery).toBe(true);
       expect(q.etaMinutes).toBeGreaterThanOrEqual(DEFAULT_SETTINGS.operations.deliveryPromiseMin);
     }
   });
 
-  it("supports flat and zone pricing modes", () => {
+  it("keeps delivery free for flat and zone pricing modes", () => {
     const flat = quoteDelivery(settings({ mode: "FLAT", flatFeePaise: 1999 }), shop, near, [zone], 50000);
     const byZone = quoteDelivery(settings({ mode: "ZONE" }), shop, near, [zone], 50000);
-    expect(flat.serviceable && flat.feePaise).toBe(1999);
-    expect(byZone.serviceable && byZone.feePaise).toBe(2500);
+    expect(flat.serviceable && flat.feePaise).toBe(0);
+    expect(byZone.serviceable && byZone.feePaise).toBe(0);
   });
 
   it("refuses drops beyond the shop's radius", () => {
@@ -45,7 +46,7 @@ describe("quoteDelivery", () => {
     const campaign = quoteDelivery(settings({ freeDeliveryCampaignUntil: until }), shop, near, [zone], 100);
     expect(campaign.serviceable && campaign.freeDelivery).toBe(true);
     const expired = quoteDelivery(settings({ freeDeliveryCampaignUntil: "2020-01-01T00:00:00Z" }), shop, near, [zone], 100);
-    expect(expired.serviceable && expired.feePaise).toBe(1500);
+    expect(expired.serviceable && expired.feePaise).toBe(0);
   });
 });
 

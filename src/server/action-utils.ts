@@ -29,6 +29,7 @@ const MESSAGES: Record<string, [string, string]> = {
   coupon_not_applicable: ["Coupon not applicable to these items", "कूपन इन सामानों पर लागू नहीं"],
   gateway_unavailable: ["Payment gateway unavailable — please try again or choose COD", "पेमेंट गेटवे उपलब्ध नहीं — दोबारा कोशिश करें या COD चुनें"],
   cod_only: ["Only cash on delivery is available right now", "अभी केवल कैश ऑन डिलीवरी उपलब्ध है"],
+  orders_not_open: ["Ordering will be enabled soon. Orders open tomorrow at 4:00 PM.", "ऑर्डर जल्द शुरू होंगे। कल शाम 4:00 बजे से ऑर्डर लिए जाएंगे।"],
   otp_invalid: ["Incorrect delivery OTP", "गलत डिलीवरी OTP"],
   otp_locked: ["Too many wrong OTP attempts — contact support", "बहुत ज़्यादा गलत OTP — सहायता से संपर्क करें"],
   cod_not_confirmed: ["Please confirm the cash collected", "कृपया नकद मिलने की पुष्टि करें"],

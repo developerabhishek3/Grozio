@@ -8,6 +8,7 @@ import { getShopsForLocation, getStoreLocation } from "@/server/store";
 import { NotificationBell } from "@/components/notification-bell";
 import { DownloadAppBanner, DownloadAppButton } from "@/components/install-app";
 import { BottomNav, CartButton, FloatingCartBar, LangToggle, LocationPicker } from "@/components/store/client-bits";
+import { ordersAreOpen } from "@/lib/order-window";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [{ t, lang }, user, settings, loc] = await Promise.all([getT(), getCurrentUser(), getSettings(), getStoreLocation()]);
@@ -77,6 +78,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 md:px-4">
         <DownloadAppBanner />
+        {!ordersAreOpen() && (
+          <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-950">
+            {t("checkout.ordersPausedBanner")}
+          </div>
+        )}
         {children}
       </main>
 

@@ -7,11 +7,12 @@ import { useI18n } from "@/components/providers";
 import { Bill, type BillQuote } from "@/components/store/bill";
 import { formatPaise } from "@/lib/money";
 import { Alert, Button, Card, EmptyState, LinkButton } from "@/components/ui";
+import { ordersAreOpen } from "@/lib/order-window";
 
 type QuoteLine = { variantId: string; variantLabel?: string; qty: number; requestedQty: number; stock: number; unitPricePaise: number; issue: string | null };
 type Quote = BillQuote & { ok: boolean; lines: QuoteLine[]; belowMinOrderByPaise: number; gate: { orderable: boolean; reason?: string } };
 
-function ShopCartCard({ sc, loggedIn }: { sc: ShopCart; loggedIn: boolean }) {
+function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: boolean; ordersOpen: boolean }) {
   const { t, pick } = useI18n();
   const [q, setQ] = useState<Quote | null>(null);
   const lines = Object.values(sc.lines);
@@ -92,6 +93,7 @@ function ShopCartCard({ sc, loggedIn }: { sc: ShopCart; loggedIn: boolean }) {
             </Alert>
           )}
           <Bill q={q} />
+          {!ordersOpen && <Alert tone="yellow">{t("checkout.ordersPausedBanner")}</Alert>}
           {loggedIn ? (
             <LinkButton href={`/checkout?shop=${sc.shopId}`} size="lg" className="w-full">
               {t("cart.checkout")} · {formatPaise(q.totalPaise)}
@@ -126,7 +128,7 @@ export function CartClient({ loggedIn }: { loggedIn: boolean }) {
       {shops.length > 1 && <Alert tone="blue">{t("cart.oneShopNote")}</Alert>}
       <div className="grid gap-4 md:grid-cols-2">
         {shops.map((sc) => (
-          <ShopCartCard key={sc.shopId} sc={sc} loggedIn={loggedIn} />
+          <ShopCartCard key={sc.shopId} sc={sc} loggedIn={loggedIn} ordersOpen={ordersAreOpen()} />
         ))}
       </div>
       <Button variant="ghost" onClick={() => history.back()}>

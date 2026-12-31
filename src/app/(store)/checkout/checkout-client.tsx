@@ -24,11 +24,13 @@ export function CheckoutClient({
   addresses,
   preselect,
   promoCreditPaise,
+  ordersOpen,
 }: {
   shopId: string;
   addresses: Addr[];
   preselect?: string;
   promoCreditPaise: number;
+  ordersOpen: boolean;
 }) {
   const { t, pick } = useI18n();
   const toast = useToast();
@@ -42,6 +44,7 @@ export function CheckoutClient({
   const [instructions, setInstructions] = useState("");
   const [q, setQ] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
+  const [launchNotice, setLaunchNotice] = useState(!ordersOpen);
   const items = useMemo(() => (sc ? Object.values(sc.lines).map((l) => ({ variantId: l.variantId, qty: l.qty })) : []), [sc]);
   // One idempotency key per checkout attempt: double-taps/retries can never create two orders.
   const idemSig = JSON.stringify([addressId, coupon, useCredit, items]);
@@ -78,6 +81,10 @@ export function CheckoutClient({
 
   async function place() {
     if (!addressId) return toast({ title: t("checkout.selectAddress"), tone: "error" });
+    if (!ordersOpen) {
+      setLaunchNotice(true);
+      return;
+    }
     setBusy(true);
     const res = await fetch("/api/orders", {
       method: "POST",
@@ -87,6 +94,10 @@ export function CheckoutClient({
     const j = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
+      if (j.code === "orders_not_open") {
+        setLaunchNotice(true);
+        return;
+      }
       return toast({ title: j.error ?? t("common.error"), tone: "error" });
     }
     finish(j.orderId);
@@ -183,11 +194,30 @@ export function CheckoutClient({
               <Alert tone="yellow">{t("cart.minOrderNote", { amount: formatPaise(q.belowMinOrderByPaise) })}</Alert>
             </div>
           )}
-          <Button size="lg" className="mt-4 w-full" disabled={busy || !q?.ok || !addressId} onClick={place}>
-            {busy ? t("checkout.processing") : `${t("checkout.placeOrder")} · ${formatPaise(q?.totalPaise ?? 0)}`}
+          {!ordersOpen && (
+            <div className="mt-2">
+              <Alert tone="yellow">{t("checkout.ordersPausedBanner")}</Alert>
+            </div>
+          )}
+          <Button size="lg" className="mt-4 w-full" disabled={busy || (!ordersOpen ? !addressId : !q?.ok || !addressId)} onClick={place}>
+            {busy ? t("checkout.processing") : ordersOpen ? `${t("checkout.placeOrder")} · ${formatPaise(q?.totalPaise ?? 0)}` : t("checkout.ordersOpenTitle")}
           </Button>
         </Card>
       </div>
+
+      {launchNotice && (
+        <div className="fixed inset-0 z-[960] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="orders-open-title">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
+            <h2 id="orders-open-title" className="text-lg font-black text-brand-ink">
+              {t("checkout.ordersOpenTitle")}
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-gray-600">{t("checkout.ordersOpenBody")}</p>
+            <Button className="mt-5 w-full" autoFocus onClick={() => setLaunchNotice(false)}>
+              {t("checkout.ordersOpenOk")}
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

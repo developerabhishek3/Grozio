@@ -219,6 +219,10 @@ export const en = {
   "checkout.mockNote": "Development mode — no real money moves.",
   "checkout.mockSuccess": "Simulate success",
   "checkout.mockFail": "Simulate failure",
+  "checkout.ordersOpenTitle": "Ordering will be enabled soon",
+  "checkout.ordersOpenBody": "You can browse shops and keep items in your cart. Order placement opens tomorrow at 4:00 PM.",
+  "checkout.ordersOpenOk": "OK",
+  "checkout.ordersPausedBanner": "Ordering will be enabled soon. Orders open tomorrow at 4:00 PM.",
 
   // order statuses
   "status.PENDING_PAYMENT": "Awaiting payment",

@@ -9,6 +9,7 @@ import { searchProducts, searchShops } from "@/server/services/search";
 import { MENU_HIDDEN_CATEGORY_SLUGS, pickEverydayStaples } from "@/lib/catalogue";
 import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG, isPlatformOwnStockCategory } from "@/lib/platform-stock";
 import { isRemovedShop } from "@/lib/removed-shops";
+import { ordersAreOpen } from "@/lib/order-window";
 import {
   serializeBanner,
   serializeCategory,
@@ -124,6 +125,7 @@ export async function mobileHome() {
 
   return {
     ok: true as const,
+    ordersOpen: ordersAreOpen(),
     settings: publicSettings(settings),
     location: loc,
     zones: zones.map((z) => ({

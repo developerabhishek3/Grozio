@@ -4,6 +4,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { PageHeader } from "@/components/ui";
 import { CheckoutClient } from "./checkout-client";
+import { ordersAreOpen } from "@/lib/order-window";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -32,6 +33,7 @@ export default async function CheckoutPage({ searchParams }: { searchParams: Pro
           isDefault: a.isDefault,
         }))}
         promoCreditPaise={me.promoCreditPaise}
+        ordersOpen={ordersAreOpen()}
       />
     </div>
   );
