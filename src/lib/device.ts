@@ -9,7 +9,7 @@ export function detectDevice(ua: string, touchPoints = 0): Device {
   return { ios, android, inApp: known || (ios && !/Safari\//.test(ua)) };
 }
 
-/** Marks a visit that came from the download button, so the install step opens right away. */
+/** Marks a visit that came from an in-app browser handoff to Chrome or Safari. */
 export const INSTALL_PARAM = "install";
 
 /** Address that makes an in-app browser hand the page to Chrome (Android) or Safari (iPhone). */

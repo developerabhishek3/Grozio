@@ -226,6 +226,8 @@ async function main() {
     tagline: DEFAULT_SETTINGS.brand.tagline,
     taglineHi: DEFAULT_SETTINGS.brand.taglineHi,
     supportEmail: DEFAULT_SETTINGS.brand.supportEmail,
+    supportPhone: DEFAULT_SETTINGS.brand.supportPhone,
+    whatsappNumber: DEFAULT_SETTINGS.brand.whatsappNumber,
   };
   await db.setting.upsert({
     where: { key: "brand" },

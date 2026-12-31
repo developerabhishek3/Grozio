@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { FOOD_TYPES } from "@/server/shop-availability";
 import { getShopsForLocation, getStoreLocation } from "@/server/store";
 import { MENU_HIDDEN_CATEGORY_SLUGS, pickEverydayStaples } from "@/lib/catalogue";
+import { isRetiredCustomerCoupon, isRetiredPromoBanner } from "@/lib/retired-promos";
 import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG } from "@/lib/platform-stock";
 import { ProductCard, ShopCard } from "@/components/store/cards";
 import { HScroll } from "@/components/h-scroll";
@@ -138,7 +139,10 @@ export default async function HomePage() {
     preferred,
   );
   // Home already has Food Corner tiles — hide duplicate /food promo banners.
-  const banners = bannersRaw.filter((b) => b.link !== "/food" && !/food corner|खाना कॉर्नर/i.test(`${b.title} ${b.titleHi ?? ""}`));
+  const banners = bannersRaw.filter(
+    (b) => b.link !== "/food" && !/food corner|खाना कॉर्नर/i.test(`${b.title} ${b.titleHi ?? ""}`) && !isRetiredPromoBanner(b),
+  );
+  const visibleCoupons = coupons.filter((c) => !isRetiredCustomerCoupon(c.code));
 
   return (
     <div className="space-y-7">
@@ -178,14 +182,21 @@ export default async function HomePage() {
       <ChopatiSection shops={shops} lang={lang} t={t} />
 
       {banners.length > 0 && (
-        <HScroll className="-mx-3 flex snap-x gap-3 px-3 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0">
+        <section className="grid w-full grid-cols-1 gap-3" aria-label={lang === "hi" ? "प्रचार" : "Promotions"}>
           {banners.map((b) => (
-            <Link key={b.id} href={b.link ?? "/"} className="min-w-[85%] snap-start rounded-2xl p-5 md:min-w-0" style={{ background: b.bgColor, color: b.bgColor.toLowerCase() === "#f8cb46" ? "#1c1c1c" : "#fff" }}>
-              <div className="text-xl font-black md:text-2xl">{pick(lang, b.title, b.titleHi)}</div>
-              {b.subtitle && <div className="mt-1 text-sm font-medium opacity-90">{pick(lang, b.subtitle, b.subtitleHi)}</div>}
+            <Link
+              key={b.id}
+              href={b.link ?? "/"}
+              className="block w-full min-w-0 rounded-2xl p-4 sm:p-5 md:p-6"
+              style={{ background: b.bgColor, color: b.bgColor.toLowerCase() === "#f8cb46" ? "#1c1c1c" : "#fff" }}
+            >
+              <div className="text-lg font-black leading-snug break-words sm:text-xl md:text-2xl">{pick(lang, b.title, b.titleHi)}</div>
+              {(b.subtitle || b.subtitleHi) && (
+                <div className="mt-1 text-sm font-medium opacity-90 sm:text-base">{pick(lang, b.subtitle ?? "", b.subtitleHi)}</div>
+              )}
             </Link>
           ))}
-        </HScroll>
+        </section>
       )}
 
       {loc && live.length === 0 && <EmptyState icon="📍" title={t("loc.notServiceable")}>{t("home.noShops")}</EmptyState>}
@@ -231,11 +242,11 @@ export default async function HomePage() {
         </section>
       )}
 
-      {coupons.length > 0 && (
+      {visibleCoupons.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">{t("home.offers")}</h2>
           <HScroll className="flex gap-3">
-            {coupons.map((c) => (
+            {visibleCoupons.map((c) => (
               <Link key={c.id} href="/offers" className="min-w-60 rounded-xl border-2 border-dashed border-brand-green bg-green-50 p-3">
                 <div className="font-mono text-sm font-black text-brand-green">{c.code}</div>
                 <div className="mt-1 text-sm">{pick(lang, c.description, c.descriptionHi)}</div>

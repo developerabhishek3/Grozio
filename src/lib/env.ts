@@ -83,7 +83,7 @@ export const env = {
   waTemplateLang: process.env.WHATSAPP_TEMPLATE_LANG ?? "en",
 };
 
+/** Customer checkout is cash-on-delivery only for now. Gateway keys stay for old unpaid orders. */
 export function onlinePaymentsConfigured() {
-  if (env.paymentProvider === "razorpay") return Boolean(env.razorpayKeyId && env.razorpayKeySecret);
-  return env.testMode; // mock gateway is for local + staging test deploys only
+  return false;
 }

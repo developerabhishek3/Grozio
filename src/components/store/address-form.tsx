@@ -6,38 +6,40 @@ import { MapPicker } from "@/components/map-picker";
 import { useI18n } from "@/components/providers";
 import { Field, Input, Select, Textarea } from "@/components/ui";
 import { saveAddress } from "@/app/actions/customer";
+import type { SavedLocation } from "@/lib/location";
 
-export function AddressForm({ address, defaultName, defaultPhone, returnTo }: { address?: Address | null; defaultName?: string; defaultPhone?: string; returnTo?: string }) {
+export function AddressForm({ address, defaultName, defaultPhone, returnTo, current }: { address?: Address | null; defaultName?: string; defaultPhone?: string; returnTo?: string; current?: SavedLocation | null }) {
   const { t } = useI18n();
+  const pin = address ? { lat: address.lat, lng: address.lng } : current ? { lat: current.lat, lng: current.lng } : null;
   return (
     <ActionForm action={saveAddress} className="space-y-3" submitLabel={t("addr.save")} submitClassName="w-full h-12">
       {address && <input type="hidden" name="id" value={address.id} />}
       {returnTo && <input type="hidden" name="returnTo" value={returnTo} />}
       <div>
         <div className="mb-2 text-sm font-semibold text-gray-800">{t("loc.pinHint")}</div>
-        <MapPicker name="pin" initial={address ? { lat: address.lat, lng: address.lng } : null} height={340} />
+        <MapPicker name="pin" initial={pin} height={340} />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <Field label={t("addr.house")} required>
-          <Input name="house" required defaultValue={address?.house} maxLength={80} />
+          <Input name="house" required defaultValue={address?.house ?? current?.house ?? ""} maxLength={80} />
         </Field>
         <Field label={t("addr.locality")} required>
-          <Input name="locality" required defaultValue={address?.locality} maxLength={120} placeholder="Police Colony / Tulsipuram / Talpura Mohalla…" />
+          <Input name="locality" required defaultValue={address?.locality ?? current?.locality ?? ""} maxLength={120} placeholder="Police Colony / Tulsipuram / Talpura Mohalla…" />
         </Field>
         <Field label={t("addr.landmark")}>
           <Input name="landmark" defaultValue={address?.landmark ?? ""} maxLength={120} />
         </Field>
         <Field label={t("addr.road")}>
-          <Input name="road" defaultValue={address?.road ?? ""} maxLength={120} />
+          <Input name="road" defaultValue={address?.road ?? current?.road ?? ""} maxLength={120} />
         </Field>
         <Field label={t("addr.ward")}>
           <Input name="ward" defaultValue={address?.ward ?? ""} maxLength={40} />
         </Field>
         <Field label={t("addr.pin")} required>
-          <Input name="pinCode" required pattern="\d{6}" defaultValue={address?.pinCode ?? "472442"} inputMode="numeric" />
+          <Input name="pinCode" required pattern="\d{6}" defaultValue={address?.pinCode ?? current?.pinCode ?? "472442"} inputMode="numeric" />
         </Field>
         <Field label={t("addr.city")}>
-          <Input name="city" defaultValue={address?.city ?? "Niwari"} />
+          <Input name="city" defaultValue={address?.city ?? current?.city ?? "Niwari"} />
         </Field>
         <Field label={t("addr.label")}>
           <Select name="label" defaultValue={address?.label ?? "HOME"}>

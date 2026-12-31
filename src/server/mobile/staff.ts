@@ -163,6 +163,39 @@ const OPS_TABS: Record<string, OrderStatus[] | null> = {
   all: null,
 };
 
+/** Waiting COD orders for the staff popup. Admin and subadmin only. */
+export async function staffPendingOrders() {
+  await assertSubadmin();
+  const where = { status: "PLACED" as const, placedAt: { not: null } };
+  const [orders, count] = await Promise.all([
+    db.order.findMany({
+      where,
+      orderBy: { placedAt: "asc" },
+      take: 20,
+      select: {
+        id: true,
+        orderNo: true,
+        totalPaise: true,
+        shop: { select: { name: true, nameHi: true } },
+        customer: { select: { name: true } },
+      },
+    }),
+    db.order.count({ where }),
+  ]);
+  return {
+    ok: true as const,
+    count,
+    orders: orders.map((o) => ({
+      id: o.id,
+      orderNo: o.orderNo,
+      totalPaise: o.totalPaise,
+      shopName: o.shop.name,
+      shopNameHi: o.shop.nameHi,
+      customerName: o.customer.name,
+    })),
+  };
+}
+
 export async function mobileOpsHome(tab = "new", page = 1) {
   await assertSubadmin();
   const statuses = Object.hasOwn(OPS_TABS, tab) ? OPS_TABS[tab] : OPS_TABS.new;

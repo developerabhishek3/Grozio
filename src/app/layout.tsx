@@ -55,7 +55,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [lang, user] = await Promise.all([getLang(), getCurrentUser()]);
+  const [lang, user, settings] = await Promise.all([getLang(), getCurrentUser(), getSettings()]);
   return (
     <html lang={lang} className="h-full">
       <body className="min-h-full antialiased">
@@ -82,6 +82,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 url: `${SITE_URL}/`,
                 logo: absoluteUrl("/icons/icon-512.png"),
                 description: SITE_DESCRIPTION,
+                email: settings.brand.supportEmail,
+                telephone: settings.brand.supportPhone ? `+${settings.brand.supportPhone}` : undefined,
+                contactPoint: {
+                  "@type": "ContactPoint",
+                  contactType: "customer support",
+                  email: settings.brand.supportEmail,
+                  telephone: settings.brand.supportPhone ? `+${settings.brand.supportPhone}` : undefined,
+                  areaServed: "IN",
+                  availableLanguage: ["en", "hi"],
+                },
                 areaServed: { "@type": "City", name: "Niwari" },
               },
             ],
@@ -92,7 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dtInstallPrompt=e;});window.addEventListener('appinstalled',function(){window.__dtInstallPrompt=null;});`,
           }}
         />
-        <Providers lang={lang} loggedIn={Boolean(user)}>
+        <Providers lang={lang} loggedIn={Boolean(user)} staff={user?.role === "ADMIN" || user?.role === "SUBADMIN"}>
           <InstallAppBanner />
           {children}
         </Providers>

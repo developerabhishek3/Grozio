@@ -5,6 +5,7 @@ import { pick } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
 import { formatDate } from "@/lib/time";
 import { EmptyState, PageHeader } from "@/components/ui";
+import { isRetiredCustomerCoupon } from "@/lib/retired-promos";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -19,7 +20,7 @@ export default async function OffersPage() {
     include: { shop: { select: { name: true, nameHi: true, status: true } }, category: { select: { name: true, nameHi: true } } },
     orderBy: { endsAt: "asc" },
   });
-  const visible = coupons.filter((c) => !c.shop || c.shop.status === "ACTIVE");
+  const visible = coupons.filter((c) => (!c.shop || c.shop.status === "ACTIVE") && !isRetiredCustomerCoupon(c.code));
   return (
     <div>
       <PageHeader title={t("nav.offers")} />

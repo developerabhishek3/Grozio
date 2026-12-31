@@ -33,6 +33,11 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             💬 {t("support.whatsappUs")}
           </a>
         )}
+        {settings.brand.supportEmail && (
+          <a href={`mailto:${settings.brand.supportEmail}`} className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">
+            ✉️ {settings.brand.supportEmail}
+          </a>
+        )}
         <Link href="/faq" className="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">
           ❓ {t("support.faq")}
         </Link>

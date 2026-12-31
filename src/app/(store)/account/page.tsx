@@ -8,6 +8,7 @@ import { ActionForm } from "@/components/action-form";
 import { LogoutButton } from "@/components/store/client-bits";
 import { Card, Field, Input, PageHeader } from "@/components/ui";
 import { updateProfile } from "@/app/actions/customer";
+import { CurrentLocationCard } from "@/components/store/current-location-card";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -41,6 +42,7 @@ export default async function AccountPage() {
           </Link>
         ))}
       </div>
+      <CurrentLocationCard />
       <Card className="p-4">
         <h2 className="mb-3 font-bold">{t("account.profile")}</h2>
         <ActionForm action={updateProfile} submitLabel={t("common.save")} className="space-y-3">

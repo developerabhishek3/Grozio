@@ -6,6 +6,7 @@ import { displayPhone } from "@/lib/phone";
 import { ActionForm } from "@/components/action-form";
 import { Badge, Card, EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { deleteAddress } from "@/app/actions/customer";
+import { CurrentLocationCard } from "@/components/store/current-location-card";
 
 export default async function AddressesPage() {
   const user = await requireUser("/account/addresses");
@@ -14,6 +15,9 @@ export default async function AddressesPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader title={t("account.addresses")} actions={<LinkButton href="/account/addresses/new">+ {t("addr.new")}</LinkButton>} />
+      <div className="mb-4">
+        <CurrentLocationCard />
+      </div>
       {addresses.length === 0 ? (
         <EmptyState icon="📍" title={t("common.none")} />
       ) : (

@@ -1,9 +1,7 @@
 import { z } from "zod";
 import { assertRole } from "@/lib/auth/session";
-import { env } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
 import { placeOrder, OrderError } from "@/server/services/orders";
-import { onlinePaymentsConfigured } from "@/lib/env";
 import { handle } from "@/server/http";
 
 const schema = z.object({
@@ -22,20 +20,9 @@ export async function POST(req: Request) {
     const user = await assertRole(["CUSTOMER", "ADMIN", "SUBADMIN", "VENDOR", "DELIVERY"]);
     if (!rateLimit(`order:${user.id}`, 10, 60_000).ok) throw new OrderError("rate_limited");
     const body = schema.parse(await req.json());
-    if (body.paymentMethod === "ONLINE" && !onlinePaymentsConfigured()) throw new OrderError("gateway_unavailable");
+    if (body.paymentMethod !== "COD") throw new OrderError("cod_only");
 
     const result = await placeOrder(user.id, body);
-    return {
-      ...result,
-      checkout: result.payment
-        ? {
-            provider: result.payment.provider,
-            keyId: env.razorpayKeyId || undefined,
-            gatewayOrderId: result.payment.gatewayOrderId,
-            amountPaise: result.payment.amountPaise,
-            prefill: { contact: `+${user.phone}`, name: user.name ?? undefined, email: user.email ?? undefined },
-          }
-        : null,
-    };
+    return { ...result, checkout: null };
   });
 }

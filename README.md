@@ -11,7 +11,7 @@ from the Super Admin panel (remotely, from Indore). Installable as a PWA; no app
 | Delivery portal | `/delivery` (register at `/delivery/register`) | Riders |
 | Super Admin | `/admin` | Numbers listed in `ADMIN_PHONES` |
 
-Stack: Next.js 16 (App Router, server actions) · PostgreSQL + Prisma · Razorpay · Firebase Phone Authentication ·
+Stack: Next.js 16 (App Router, server actions) · PostgreSQL + Prisma · cash on delivery · Firebase Phone Authentication ·
 WhatsApp Cloud API (optional) · Server-Sent Events over Postgres `LISTEN/NOTIFY` for real-time updates ·
 Maps: set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` for Google Maps + live routes (Zomato/Blinkit-style).
 Without the key, free Leaflet + OSM is used.

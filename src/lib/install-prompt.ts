@@ -56,10 +56,7 @@ function initialize() {
 
   const url = new URL(window.location.href);
   if (url.searchParams.has(INSTALL_PARAM)) {
-    // Arrived from the download button in another app, so continue with the install step.
-    const device = detectDevice(navigator.userAgent, navigator.maxTouchPoints);
-    if (!standalone) state = { ...state, open: true, instructions: device.ios || device.inApp };
-    // Remove the marker so a refresh or a shared link does not open the dialog again.
+    // Redirects and shared links should land on the site. Install starts from Download app.
     setTimeout(() => {
       const now = new URL(window.location.href);
       if (!now.searchParams.has(INSTALL_PARAM)) return;

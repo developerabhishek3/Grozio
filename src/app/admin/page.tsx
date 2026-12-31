@@ -2,7 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { formatPaise } from "@/lib/money";
 import { formatDateTime, startOfIstDay, startOfIstMonth } from "@/lib/time";
-import { onlinePaymentsConfigured, env } from "@/lib/env";
+import { onlinePaymentsConfigured } from "@/lib/env";
 import { ACTIVE_STATUSES } from "@/server/order-state";
 import { getSettings } from "@/server/settings";
 import { smsOtpConfigured } from "@/server/messaging";
@@ -58,7 +58,7 @@ export default async function AdminDashboard() {
           <ActionForm action={adminPing} submitLabel="Test realtime" submitVariant="secondary" />
         }
       />
-      {!onlinePaymentsConfigured() && <Alert tone="yellow">Online payments are not configured (Razorpay keys missing){env.paymentProvider === "mock" && env.testMode ? " — the mock gateway is active for testing." : "."} COD only in production.</Alert>}
+      {!onlinePaymentsConfigured() && <Alert tone="yellow">Customer checkout is cash on delivery only.</Alert>}
       {!smsOtpConfigured() && <Alert tone="yellow">SMS login is unavailable. Configure SMS_PROVIDER=firebase, FIREBASE_API_KEY, and FIREBASE_PROJECT_ID on the server.</Alert>}
       {!settings.brand.supportPhone && <Alert tone="yellow">Support phone not set — Settings → Brand & support.</Alert>}
 

@@ -9,7 +9,6 @@ import { notifyOrder, type OrderEvent } from "../notify";
 import { riderEarning } from "../pricing";
 import { buildQuote, type CartLineInput, type Quote } from "./quote";
 import { createGatewayOrder, providerName } from "../payments/gateway";
-import { ordersAreOpen } from "@/lib/order-window";
 
 export class OrderError extends Error {
   code: string;
@@ -115,7 +114,7 @@ export async function placeOrder(customerId: string, input: PlaceOrderInput): Pr
     };
   }
 
-  if (!ordersAreOpen()) throw new OrderError("orders_not_open");
+  if (input.paymentMethod !== "COD") throw new OrderError("cod_only");
 
   const [settings, address] = await Promise.all([
     getSettings(),

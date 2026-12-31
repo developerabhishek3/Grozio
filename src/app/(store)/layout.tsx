@@ -4,14 +4,13 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { pick } from "@/lib/i18n";
 import { getSettings } from "@/server/settings";
-import { getActiveZones, getShopsForLocation, getStoreLocation } from "@/server/store";
+import { getShopsForLocation, getStoreLocation } from "@/server/store";
 import { NotificationBell } from "@/components/notification-bell";
 import { DownloadAppBanner, DownloadAppButton } from "@/components/install-app";
 import { BottomNav, CartButton, FloatingCartBar, LangToggle, LocationPicker } from "@/components/store/client-bits";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [{ t, lang }, user, settings, loc, zones] = await Promise.all([getT(), getCurrentUser(), getSettings(), getStoreLocation(), getActiveZones()]);
-  const addresses = user ? await db.address.findMany({ where: { userId: user.id, deletedAt: null }, orderBy: { isDefault: "desc" }, take: 5 }) : [];
+  const [{ t, lang }, user, settings, loc] = await Promise.all([getT(), getCurrentUser(), getSettings(), getStoreLocation()]);
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   const shops = loc ? await getShopsForLocation() : [];
   const serviceable = loc ? shops.some((s) => s.delivery?.serviceable) : null;
@@ -35,12 +34,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             })()}
           </Link>
           <div className="min-w-0 max-w-[42%] flex-1 sm:max-w-[14rem] xl:max-w-[15rem] xl:flex-none">
-            <LocationPicker
-              current={loc?.label ?? null}
-              serviceable={serviceable}
-              zones={zones.map((z) => ({ id: z.id, name: z.name, nameHi: z.nameHi, lat: z.centerLat, lng: z.centerLng }))}
-              addresses={addresses.map((a) => ({ id: a.id, label: t(`addr.${a.label}`), text: [a.house, a.locality, a.landmark].filter(Boolean).join(", "), lat: a.lat, lng: a.lng }))}
-            />
+            <LocationPicker current={loc?.label ?? null} serviceable={serviceable} />
           </div>
           <form action="/search" className="hidden min-w-[12rem] flex-1 xl:block" role="search">
             <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-gray-50 px-4 text-sm outline-none focus:border-brand-green" aria-label={t("common.search")} />

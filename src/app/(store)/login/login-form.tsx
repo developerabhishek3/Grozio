@@ -5,9 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/providers";
 import { Button, Field, Input } from "@/components/ui";
-import { createFirebasePhoneClient, firebaseErrorCode, loadFirebase } from "@/lib/firebase-phone";
+import { createFirebasePhoneClient, firebaseErrorCode, type FirebaseWebConfig } from "@/lib/firebase-phone";
 
-export function LoginForm({ next, refCode, firebase = false }: { next?: string; refCode?: string; firebase?: boolean }) {
+export function LoginForm({
+  next,
+  refCode,
+  firebase = false,
+  firebaseConfig,
+}: {
+  next?: string;
+  refCode?: string;
+  firebase?: boolean;
+  firebaseConfig?: FirebaseWebConfig;
+}) {
   const { t, lang } = useI18n();
   const router = useRouter();
   const [step, setStep] = useState<"phone" | "otp">("phone");
@@ -23,13 +33,19 @@ export function LoginForm({ next, refCode, firebase = false }: { next?: string; 
   const sending = useRef(false);
 
   useEffect(() => {
-    if (!firebase) return;
-    void loadFirebase().catch(() => {});
+    if (!firebase || !firebaseConfig) return;
+    const client = firebaseClient.current ?? createFirebasePhoneClient();
+    firebaseClient.current = client;
+    const start = () => {
+      if (recaptchaContainer.current) void client.prepare(firebaseConfig, recaptchaContainer.current, lang).catch(() => {});
+    };
+    const id = window.setTimeout(start, 0);
     return () => {
-      firebaseClient.current?.reset();
+      window.clearTimeout(id);
+      client.reset();
       firebaseClient.current = null;
     };
-  }, [firebase]);
+  }, [firebase, firebaseConfig, lang]);
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
@@ -102,6 +118,10 @@ export function LoginForm({ next, refCode, firebase = false }: { next?: string; 
     setBusy(true);
     let firebaseStarted = false;
     try {
+      if (firebase && firebaseConfig && recaptchaContainer.current) {
+        if (!firebaseClient.current) firebaseClient.current = createFirebasePhoneClient();
+        void firebaseClient.current.prepare(firebaseConfig, recaptchaContainer.current, lang).catch(() => {});
+      }
       const res = await fetch("/api/auth/otp/send", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone }) });
       const j = await res.json();
       if (!res.ok) {
@@ -113,6 +133,7 @@ export function LoginForm({ next, refCode, firebase = false }: { next?: string; 
         firebaseStarted = true;
         if (!firebaseClient.current) firebaseClient.current = createFirebasePhoneClient();
         if (!recaptchaContainer.current) throw new Error("Login form is unavailable");
+        await firebaseClient.current.prepare(j.firebase, recaptchaContainer.current, lang);
         await firebaseClient.current.send(j.firebase, j.phone, j.challengeId, recaptchaContainer.current, lang);
       }
       const current = Date.now();

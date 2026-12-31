@@ -34,6 +34,11 @@ export async function getSettings(): Promise<PlatformSettings> {
     };
   }
   if (settings.tax.invoicePrefix === "GZ") settings.tax.invoicePrefix = DEFAULT_SETTINGS.tax.invoicePrefix;
+  // Checkout is COD-only; rewrite leftover prepaid refund copy stored in older DBs.
+  if (settings.policies.refund.includes("Prepaid orders")) {
+    settings.policies.refund = DEFAULT_SETTINGS.policies.refund;
+    settings.policies.refundHi = DEFAULT_SETTINGS.policies.refundHi;
+  }
   return settings;
 }
 

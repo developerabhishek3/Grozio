@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
 import { formatPaise, inclusiveTax } from "@/lib/money";
 import { formatDateTime } from "@/lib/time";
+import { displayPhone } from "@/lib/phone";
 import { getSettings } from "@/server/settings";
 import { PrintButton } from "./print-button";
 
@@ -32,6 +33,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <div>
           <div className="text-2xl font-black">{s.brand.name}</div>
           <div className="text-xs text-gray-600">Marketplace facilitator · {s.brand.supportEmail}</div>
+          {s.brand.supportPhone && <div className="text-xs text-gray-600">{displayPhone(s.brand.supportPhone)}</div>}
           {s.tax.platformGstin && <div className="text-xs">GSTIN: {s.tax.platformGstin}</div>}
         </div>
         <div className="text-right">

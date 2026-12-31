@@ -76,9 +76,9 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
     tagline: "Niwari's local shops, delivered to your door",
     taglineHi: "निवाड़ी की अपनी दुकानें, अब द्वार तक",
     logoUrl: null,
-    supportPhone: "",
-    whatsappNumber: "",
-    supportEmail: "support@dwaartak.in",
+    supportPhone: "919183633101",
+    whatsappNumber: "919183633101",
+    supportEmail: "dwaartak@gmail.com",
     grievanceOfficer: "",
   },
   operations: {
@@ -130,9 +130,9 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
     privacyHi:
       "हम आपका मोबाइल नंबर, नाम, पता और ऑर्डर विवरण केवल आपका ऑर्डर पहुँचाने के लिए लेते हैं। डिलीवरी पार्टनर को केवल डिलीवरी के लिए आवश्यक जानकारी दिखती है। [मसौदा]",
     refund:
-      "Prepaid orders cancelled before shop acceptance are refunded in full to the original payment method. Other refunds are reviewed against order status. [Draft]",
+      "DwaarTak currently accepts cash on delivery only. If an order is cancelled before delivery, no cash is collected. If cash was already collected, refunds are reviewed and paid manually. [Draft]",
     refundHi:
-      "दुकान द्वारा स्वीकार किए जाने से पहले रद्द किए गए प्रीपेड ऑर्डर का पूरा पैसा मूल भुगतान माध्यम में वापस किया जाता है। अन्य रिफंड की समीक्षा ऑर्डर की स्थिति के अनुसार होती है। [मसौदा]",
+      "द्वार तक अभी केवल कैश ऑन डिलीवरी स्वीकार करता है। डिलीवरी से पहले ऑर्डर रद्द होने पर कोई नकद नहीं लिया जाता। अगर नकद पहले ही लिया जा चुका हो, तो रिफंड की समीक्षा कर मैन्युअल भुगतान किया जाता है। [मसौदा]",
     about: "DwaarTak is a local marketplace connecting Niwari's shops with customers through fast doorstep delivery.",
     aboutHi: "द्वार तक निवाड़ी की दुकानों को ग्राहकों से जोड़ने वाला स्थानीय मार्केटप्लेस है, तेज़ होम डिलीवरी के साथ।",
   },

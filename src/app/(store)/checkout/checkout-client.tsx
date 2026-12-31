@@ -6,8 +6,6 @@ import { useRouter } from "next/navigation";
 import { clearShop, useCart } from "@/components/cart-store";
 import { useI18n, useToast } from "@/components/providers";
 import { Bill, type BillQuote } from "@/components/store/bill";
-import { MockGatewayModal } from "@/components/store/payment-modal";
-import { mockPay, openRazorpay, type CheckoutInfo } from "@/components/store/pay";
 import { formatPaise } from "@/lib/money";
 import { Alert, Button, Card, EmptyState, Input, LinkButton, Textarea, cn } from "@/components/ui";
 
@@ -25,20 +23,12 @@ export function CheckoutClient({
   shopId,
   addresses,
   preselect,
-  onlineAvailable,
-  isMock,
-  brand,
   promoCreditPaise,
-  ordersOpen,
 }: {
   shopId: string;
   addresses: Addr[];
   preselect?: string;
-  onlineAvailable: boolean;
-  isMock: boolean;
-  brand: string;
   promoCreditPaise: number;
-  ordersOpen: boolean;
 }) {
   const { t, pick } = useI18n();
   const toast = useToast();
@@ -46,18 +36,15 @@ export function CheckoutClient({
   const cart = useCart();
   const sc = cart[shopId];
   const [addressId, setAddressId] = useState(preselect ?? addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id ?? "");
-  const [method, setMethod] = useState<"ONLINE" | "COD">(onlineAvailable ? "ONLINE" : "COD");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<string | null>(null);
   const [useCredit, setUseCredit] = useState(false);
   const [instructions, setInstructions] = useState("");
   const [q, setQ] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
-  const [mock, setMock] = useState<{ checkout: CheckoutInfo; orderId: string } | null>(null);
-  const [launchNotice, setLaunchNotice] = useState(false);
   const items = useMemo(() => (sc ? Object.values(sc.lines).map((l) => ({ variantId: l.variantId, qty: l.qty })) : []), [sc]);
   // One idempotency key per checkout attempt: double-taps/retries can never create two orders.
-  const idemSig = JSON.stringify([addressId, method, coupon, useCredit, items]);
+  const idemSig = JSON.stringify([addressId, coupon, useCredit, items]);
   const [idem, setIdem] = useState(() => ({ sig: idemSig, key: newKey() }));
   if (idem.sig !== idemSig) setIdem({ sig: idemSig, key: newKey() });
   const idemKey = idem.key;
@@ -91,39 +78,18 @@ export function CheckoutClient({
 
   async function place() {
     if (!addressId) return toast({ title: t("checkout.selectAddress"), tone: "error" });
-    if (!ordersOpen) {
-      setLaunchNotice(true);
-      return;
-    }
     setBusy(true);
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shopId, items, addressId, paymentMethod: method, couponCode: coupon, usePromoCredit: useCredit, instructions: instructions || null, idempotencyKey: idemKey }),
+      body: JSON.stringify({ shopId, items, addressId, paymentMethod: "COD", couponCode: coupon, usePromoCredit: useCredit, instructions: instructions || null, idempotencyKey: idemKey }),
     });
     const j = await res.json().catch(() => ({}));
     if (!res.ok) {
       setBusy(false);
-      if (j.code === "orders_not_open") {
-        setLaunchNotice(true);
-        return;
-      }
       return toast({ title: j.error ?? t("common.error"), tone: "error" });
     }
-    if (!j.checkout) return finish(j.orderId);
-    if (j.checkout.provider === "mock") {
-      setMock({ checkout: j.checkout, orderId: j.orderId });
-      return;
-    }
-    try {
-      const outcome = await openRazorpay(j.checkout, brand, j.orderNo);
-      if (outcome === "failed") toast({ title: t("checkout.paymentFailed"), tone: "error" });
-      // Order exists either way; the tracking page shows the verified payment status and lets the customer retry.
-      finish(j.orderId);
-    } catch {
-      toast({ title: t("common.error"), tone: "error" });
-      finish(j.orderId);
-    }
+    finish(j.orderId);
   }
 
   return (
@@ -163,20 +129,7 @@ export function CheckoutClient({
 
         <Card className="p-4">
           <h2 className="mb-2 font-bold">{t("checkout.payment")}</h2>
-          <div className="space-y-2">
-            <label className={cn("flex gap-3 rounded-lg border p-3", !onlineAvailable && "opacity-50", method === "ONLINE" ? "border-brand-green bg-green-50" : "border-gray-200")}>
-              <input type="radio" name="pm" disabled={!onlineAvailable} checked={method === "ONLINE"} onChange={() => setMethod("ONLINE")} />
-              <div className="text-sm">
-                <div className="font-semibold">💳 {t("checkout.online")}</div>
-                {!onlineAvailable && <div className="text-xs text-red-600">{t("checkout.onlineUnavailable")}</div>}
-                {isMock && onlineAvailable && <div className="text-xs text-orange-600">{t("checkout.mockNote")}</div>}
-              </div>
-            </label>
-            <label className={cn("flex gap-3 rounded-lg border p-3", method === "COD" ? "border-brand-green bg-green-50" : "border-gray-200")}>
-              <input type="radio" name="pm" checked={method === "COD"} onChange={() => setMethod("COD")} />
-              <div className="text-sm font-semibold">💵 {t("checkout.cod")}</div>
-            </label>
-          </div>
+          <div className="rounded-lg border border-brand-green bg-green-50 p-3 text-sm font-semibold">💵 {t("checkout.cod")}</div>
         </Card>
       </div>
 
@@ -231,37 +184,10 @@ export function CheckoutClient({
             </div>
           )}
           <Button size="lg" className="mt-4 w-full" disabled={busy || !q?.ok || !addressId} onClick={place}>
-            {busy ? t("checkout.processing") : method === "COD" ? `${t("checkout.placeOrder")} · ${formatPaise(q?.totalPaise ?? 0)}` : t("checkout.payNow", { amount: formatPaise(q?.totalPaise ?? 0) })}
+            {busy ? t("checkout.processing") : `${t("checkout.placeOrder")} · ${formatPaise(q?.totalPaise ?? 0)}`}
           </Button>
         </Card>
       </div>
-
-      {launchNotice && (
-        <div className="fixed inset-0 z-[960] flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="orders-open-title">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg">
-            <h2 id="orders-open-title" className="text-lg font-black text-brand-ink">
-              {t("checkout.ordersOpenTitle")}
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-gray-600">{t("checkout.ordersOpenBody")}</p>
-            <Button className="mt-5 w-full" autoFocus onClick={() => setLaunchNotice(false)}>
-              {t("checkout.ordersOpenOk")}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {mock && (
-        <MockGatewayModal
-          amountPaise={mock.checkout.amountPaise}
-          onResult={async (o) => {
-            if (o !== "dismissed") {
-              const r = await mockPay(mock.checkout.gatewayOrderId, o);
-              if (r === "failed") toast({ title: t("checkout.paymentFailed"), tone: "error" });
-            }
-            finish(mock.orderId);
-          }}
-        />
-      )}
     </div>
   );
 }

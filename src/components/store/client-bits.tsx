@@ -6,7 +6,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useI18n, useToast } from "@/components/providers";
 import { cartCount, setQty, useCart, type CartLine, type ShopCart } from "@/components/cart-store";
-import { setLocationCookie } from "@/lib/location";
+import { needsPlaceRefresh, readLocationCookie, resolveCurrentPlace, setLocationCookie, type SavedLocation } from "@/lib/location";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/components/ui";
 import { getInstallPrompt, getServerInstallPrompt, subscribeInstallPrompt } from "@/lib/install-prompt";
@@ -113,11 +113,8 @@ export function BottomNav({ loggedIn }: { loggedIn: boolean }) {
   );
 }
 
-export type ZoneOption = { id: string; name: string; nameHi: string | null; lat: number; lng: number };
-export type AddressOption = { id: string; label: string; text: string; lat: number; lng: number };
-
-export function LocationPicker({ current, zones, addresses, serviceable }: { current: string | null; zones: ZoneOption[]; addresses: AddressOption[]; serviceable: boolean | null }) {
-  const { t, pick } = useI18n();
+export function LocationPicker({ current, serviceable }: { current: string | null; serviceable: boolean | null }) {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const [pickerOpen, setPickerOpen] = useState(!current);
@@ -132,10 +129,11 @@ export function LocationPicker({ current, zones, addresses, serviceable }: { cur
     setManualOpen(value && pathname === "/login");
   };
   const installPrompt = useSyncExternalStore(subscribeInstallPrompt, getInstallPrompt, getServerInstallPrompt);
-  // Show the first-visit install prompt first, and allow users to complete login before choosing a location.
+  // Allow users to complete login before choosing a location. Install help opens only from Download app.
   const open = pickerOpen && !installPrompt.open && (pathname !== "/login" || manualOpen);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [found, setFound] = useState<SavedLocation | null>(null);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -151,67 +149,78 @@ export function LocationPicker({ current, zones, addresses, serviceable }: { cur
     };
   }, [open]);
 
-  const choose = (lat: number, lng: number, label: string) => {
-    setLocationCookie({ lat, lng, label });
+  const choose = (loc: SavedLocation) => {
+    setLocationCookie(loc);
+    setFound(null);
     setOpen(false);
     router.refresh();
   };
 
+  useEffect(() => {
+    const saved = readLocationCookie();
+    if (!needsPlaceRefresh(saved)) return;
+    let cancelled = false;
+    void resolveCurrentPlace(saved!.lat, saved!.lng, saved!.label || t("loc.current")).then((next) => {
+      if (cancelled || (!next.formatted && !next.nearby && !next.road)) return;
+      setLocationCookie(next);
+      router.refresh();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [current, router, t]);
+
   const modal = open ? (
-        <div className="fixed inset-0 z-[900] flex items-end justify-center bg-black/40 md:items-center" role="dialog" aria-modal onClick={() => current && setOpen(false)}>
+        <div className="fixed inset-0 z-[900] flex items-end justify-center bg-black/40 md:items-center" role="dialog" aria-modal aria-labelledby="loc-select-title" onClick={() => current && setOpen(false)}>
           <div className="max-h-[85vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">{t("loc.select")}</h2>
+              <h2 id="loc-select-title" className="text-lg font-bold">{t("loc.select")}</h2>
               {current && (
                 <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xl">
                   ✕
                 </button>
               )}
             </div>
-            <button
-              type="button"
-              disabled={busy}
-              className="min-h-12 w-full rounded-lg border border-brand-green px-4 py-3 text-left font-semibold text-brand-green"
-              onClick={() => {
-                if (!navigator.geolocation) return setErr(t("loc.denied"));
-                setBusy(true);
-                navigator.geolocation.getCurrentPosition(
-                  (p) => {
-                    setBusy(false);
-                    choose(p.coords.latitude, p.coords.longitude, `📍 ${t("loc.current")}`);
-                  },
-                  () => {
-                    setBusy(false);
-                    setErr(t("loc.denied"));
-                  },
-                  { enableHighAccuracy: true, timeout: 15000 },
-                );
-              }}
-            >
-              📍 {busy ? t("loc.detecting") : t("loc.useCurrent")}
-            </button>
-            {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
-            {addresses.length > 0 && (
-              <div className="mt-4">
-                <div className="mb-2 text-xs font-bold uppercase text-gray-500">{t("account.addresses")}</div>
-                {addresses.map((a) => (
-                  <button key={a.id} type="button" className="block min-h-11 w-full border-b py-3 text-left text-sm" onClick={() => choose(a.lat, a.lng, a.label)}>
-                    <span className="font-semibold">{a.label}</span> <span className="text-gray-600">· {a.text}</span>
-                  </button>
-                ))}
+            {!current && !found && <p className="mb-3 text-sm text-gray-600">{t("loc.required")}</p>}
+            {found ? (
+              <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm">
+                <div className="text-xs font-bold uppercase text-gray-500">{t("loc.found")}</div>
+                <div className="mt-1 font-semibold text-gray-900">{found.label}</div>
+                <p className="mt-1 text-gray-700">{found.formatted || [found.nearby, found.road, found.locality, found.city, found.pinCode].filter(Boolean).join(", ")}</p>
+                {found.nearby ? <p className="mt-1 text-gray-600">{t("loc.nearby")}: {found.nearby}</p> : null}
+                <p className="mt-2 text-[11px] text-gray-500">{t("loc.osmCredit")}</p>
+                <button type="button" className="mt-3 min-h-12 w-full rounded-lg bg-brand-green px-4 py-3 font-semibold text-white" onClick={() => choose(found)}>
+                  {t("loc.useThis")}
+                </button>
               </div>
+            ) : (
+              <button
+                type="button"
+                disabled={busy}
+                className="min-h-12 w-full rounded-lg border border-brand-green px-4 py-3 text-left font-semibold text-brand-green disabled:opacity-60"
+                onClick={() => {
+                  if (!navigator.geolocation) return setErr(t("loc.denied"));
+                  setBusy(true);
+                  setErr(null);
+                  navigator.geolocation.getCurrentPosition(
+                    (p) => {
+                      void resolveCurrentPlace(p.coords.latitude, p.coords.longitude, `📍 ${t("loc.current")}`).then((loc) => {
+                        setBusy(false);
+                        setFound(loc);
+                      });
+                    },
+                    () => {
+                      setBusy(false);
+                      setErr(t("loc.denied"));
+                    },
+                    { enableHighAccuracy: true, timeout: 15000 },
+                  );
+                }}
+              >
+                📍 {busy ? t("loc.lookingUp") : t("loc.useCurrent")}
+              </button>
             )}
-            <div className="mt-4">
-              <div className="mb-2 text-xs font-bold uppercase text-gray-500">{t("loc.chooseArea")}</div>
-              <div className="grid grid-cols-2 gap-2">
-                {zones.map((z) => (
-                  <button key={z.id} type="button" className="min-h-11 rounded-lg border border-gray-200 px-3 py-2.5 text-left text-sm font-medium hover:border-brand-green" onClick={() => choose(z.lat, z.lng, `${pick(z.name, z.nameHi)}, Niwari`)}>
-                    <span className="block">{pick(z.name, z.nameHi)}</span>
-                  </button>
-                ))}
-              </div>
-              {zones.length === 0 && <p className="text-sm text-gray-600">{t("home.noShops")}</p>}
-            </div>
+            {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
           </div>
         </div>
   ) : null;

@@ -279,28 +279,9 @@ async function main() {
     await db.setting.update({ where: { key: "operations" }, data: { value: ops?.value ?? {} } });
   }
 
-  section("Online order (mock gateway) → reject → auto refund");
+  section("Online payment is disabled");
   const onl = await api("/api/orders", { method: "POST", cookie: customer.cookie, body: { shopId: shop.id, items: [{ variantId: variant.id, qty: 1 }], addressId: address.id, paymentMethod: "ONLINE", idempotencyKey: randomUUID().replace(/-/g, "") } });
-  check("online order created in PENDING_PAYMENT", onl.json?.status === "PENDING_PAYMENT" && onl.json?.checkout?.gatewayOrderId, onl.text);
-  const earlyAccept = await processAsSubadmin({ db, login, action, page }, onl.json.orderId, "accept");
-  check("subadmin cannot accept an unpaid order", !earlyAccept.ok);
-  const pay = await api("/api/payments/mock", { method: "POST", cookie: customer.cookie, body: { gatewayOrderId: onl.json.checkout.gatewayOrderId, outcome: "success" } });
-  check("mock payment captured server-side", pay.json?.ok === true, pay.text);
-  const paid = await db.order.findUniqueOrThrow({ where: { id: onl.json.orderId } });
-  check("paid order moves to PLACED", paid.status === "PLACED" && paid.paymentStatus === "CAPTURED", paid.status + "/" + paid.paymentStatus);
-  const replay = await api("/api/payments/mock", { method: "POST", cookie: customer.cookie, body: { gatewayOrderId: onl.json.checkout.gatewayOrderId, outcome: "success" } });
-  check("replayed capture is idempotent", replay.json?.outcome !== "confirmed" || replay.json?.ok, replay.json);
-  const rej = await processAsSubadmin({ db, login, action, page }, onl.json.orderId, "reject", { reason: "Items out of stock" });
-  check("subadmin rejects paid order", rej.ok, rej.error);
-  await new Promise((r) => setTimeout(r, 500));
-  const refunded = await db.order.findUniqueOrThrow({ where: { id: onl.json.orderId }, include: { refunds: true } });
-  check("rejection triggers a refund", refunded.refunds.length === 1 && ["REFUNDED", "REFUND_INITIATED"].includes(refunded.status), { status: refunded.status, refunds: refunded.refunds.map((r) => r.status) });
-
-  section("Failed payment");
-  const f = await api("/api/orders", { method: "POST", cookie: customer.cookie, body: { shopId: shop.id, items: [{ variantId: variant.id, qty: 1 }], addressId: address.id, paymentMethod: "ONLINE", idempotencyKey: randomUUID().replace(/-/g, "") } });
-  const fail = await api("/api/payments/mock", { method: "POST", cookie: customer.cookie, body: { gatewayOrderId: f.json.checkout.gatewayOrderId, outcome: "failure" } });
-  const failed = await db.order.findUniqueOrThrow({ where: { id: f.json.orderId } });
-  check("failed payment marks order PAYMENT_FAILED", fail.status === 402 && failed.status === "PAYMENT_FAILED", failed.status);
+  check("online checkout is rejected", onl.status >= 400 && onl.json?.code === "cod_only", onl.text);
 
   section("Admin: refunds, COD deposit, payout, reports, cron");
   const pend = await db.refund.findFirst({ where: { status: "REQUESTED" } });

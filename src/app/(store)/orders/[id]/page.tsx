@@ -14,7 +14,7 @@ import { LiveTrackingMap } from "@/components/live-tracking-map";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, Field, Select, Textarea, cn } from "@/components/ui";
 import { cancelMyOrder, createTicket, submitReview } from "@/app/actions/customer";
-import { ReorderButton, RetryPayment } from "./order-actions";
+import { ReorderButton } from "./order-actions";
 
 export const metadata = { title: "Order" };
 
@@ -69,9 +69,8 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
         </div>
 
         {unpaid && (
-          <div className="mt-3 space-y-2">
-            <Alert tone={order.status === "PAYMENT_FAILED" ? "red" : "yellow"}>{order.status === "PAYMENT_FAILED" ? t("checkout.paymentFailed") : t("status.PENDING_PAYMENT")}</Alert>
-            <RetryPayment orderId={order.id} brand={pick(lang, settings.brand.name, settings.brand.nameHi)} />
+          <div className="mt-3">
+            <Alert tone="yellow">{t("checkout.codOnlyPending")}</Alert>
           </div>
         )}
 

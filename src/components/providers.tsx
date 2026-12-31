@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { isStaffPushEvent } from "@/lib/push-events";
 import { pushActive } from "@/lib/push-client";
 import { LANG_COOKIE, makeT, pick as pickLang, type Lang, type TFn } from "@/lib/i18n";
+import { StaffNewOrderAlert } from "./staff-new-order-alert";
 
 type I18nCtx = { lang: Lang; t: TFn; pick: (en: string, hi?: string | null) => string; setLang: (l: Lang) => void };
 const I18nContext = createContext<I18nCtx | null>(null);
@@ -20,7 +21,7 @@ type Toast = {
 };
 const ToastContext = createContext<(t: Omit<Toast, "id">) => void>(() => {});
 
-export function Providers({ lang, loggedIn, children }: { lang: Lang; loggedIn: boolean; children: ReactNode }) {
+export function Providers({ lang, loggedIn, staff = false, children }: { lang: Lang; loggedIn: boolean; staff?: boolean; children: ReactNode }) {
   const router = useRouter();
   const value = useMemo<I18nCtx>(
     () => ({
@@ -63,7 +64,8 @@ export function Providers({ lang, loggedIn, children }: { lang: Lang; loggedIn: 
     <I18nContext.Provider value={value}>
       <ToastContext.Provider value={push}>
         {children}
-        {loggedIn && <RealtimeListener onEvent={push} />}
+        {loggedIn && <RealtimeListener onEvent={push} staff={staff} />}
+        {staff && <StaffNewOrderAlert />}
         <div className="pointer-events-none fixed inset-x-0 top-3 z-[1000] flex flex-col items-center gap-2 px-3" aria-live="polite">
           {toasts.map((t) => {
             const order = t.kind === "order";
@@ -160,7 +162,7 @@ function beep() {
 type ServerEvent = { type: string; orderId?: string; title?: string; body?: string; link?: string; sound?: boolean };
 
 /** Subscribes to /api/stream (SSE). Refreshes server-rendered data and alerts on important events. */
-function RealtimeListener({ onEvent }: { onEvent: (t: Omit<Toast, "id">) => void }) {
+function RealtimeListener({ onEvent, staff }: { onEvent: (t: Omit<Toast, "id">) => void; staff: boolean }) {
   const router = useRouter();
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -179,13 +181,17 @@ function RealtimeListener({ onEvent }: { onEvent: (t: Omit<Toast, "id">) => void
         window.dispatchEvent(new CustomEvent("gz:event", { detail: ev }));
         if (ev.title && ev.type !== "rider.location") {
           const isOrder = ev.type.startsWith("order.") || ev.type.startsWith("assignment.") || !!ev.orderId;
-          onEvent({
-            title: ev.title,
-            body: ev.body,
-            link: ev.link,
-            kind: isOrder ? "order" : "info",
-            tone: isOrder ? "success" : "info",
-          });
+          // Staff get a lasting popup for new orders; keep the toast for other updates.
+          const staffNewOrder = staff && ev.type === "order.new";
+          if (!staffNewOrder) {
+            onEvent({
+              title: ev.title,
+              body: ev.body,
+              link: ev.link,
+              kind: isOrder ? "order" : "info",
+              tone: isOrder ? "success" : "info",
+            });
+          }
           if (ev.sound || isOrder) beep();
           const pushed = pushActive() && isStaffPushEvent(ev.type.replace("order.", ""));
           if (!pushed && document.hidden && "Notification" in window && Notification.permission === "granted") {
@@ -226,6 +232,6 @@ function RealtimeListener({ onEvent }: { onEvent: (t: Omit<Toast, "id">) => void
       es?.close();
       if (retry) clearTimeout(retry);
     };
-  }, [router, onEvent]);
+  }, [router, onEvent, staff]);
   return null;
 }

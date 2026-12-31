@@ -210,9 +210,6 @@ async function main() {
     }),
   });
   const placedJson = await placed.json();
-  if (placed.status !== 200 && placedJson?.code === "orders_not_open") {
-    notes.push("Set ALLOW_TEST_PROVIDERS=true in grozio/.env and restart npm run dev (order window opens Jan 2027 in production).");
-  }
   check("POST /api/orders → PLACED", placed.status === 200 && placedJson.status === "PLACED", placedJson);
   const orderId = placedJson.orderId;
   if (!orderId) throw new Error("no orderId");

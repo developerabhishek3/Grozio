@@ -65,7 +65,7 @@ const EVENT_STATUS_KEY: Record<OrderEvent, Parameters<ReturnType<typeof makeT>>[
 };
 
 const PUSH_TITLE: Record<StaffPushEvent, Record<Lang, string>> = {
-  new: { en: "🛒 New order", hi: "🛒 नया ऑर्डर" },
+  new: { en: "You received a new order", hi: "आपको नया ऑर्डर मिला" },
   unaccepted_alert: { en: "⏰ Order still waiting", hi: "⏰ ऑर्डर अभी भी बाकी है" },
   cancel_requested: { en: "❗ Cancellation requested", hi: "❗ रद्द करने का अनुरोध" },
 };
@@ -109,6 +109,8 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
       .filter((r) => (seen.has(r.id) ? false : (seen.add(r.id), true)))
       .map((r) => {
         const t = makeT((r.lang as Lang) ?? "en");
+        const lang: Lang = r.lang === "hi" ? "hi" : "en";
+        const staff = r.role === "admin" || r.role === "subadmin";
         const link =
           r.role === "subadmin" || (r.role === "admin" && isStaffPushEvent(event))
             ? `/subadmin/orders/${order.id}`
@@ -119,11 +121,15 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
               : r.role === "rider"
                 ? `/delivery/assignments/${order.id}`
                 : `/admin/orders/${order.id}`;
+        const shop = lang === "hi" ? order.shop.nameHi || order.shop.name : order.shop.name;
         return {
           userId: r.id,
           type: `order.${event}`,
-          title: `#${order.orderNo} · ${t(EVENT_STATUS_KEY[event])}`,
-          body: extra ?? `${order.shop.name} · ${formatPaise(order.totalPaise)}`,
+          title:
+            staff && event === "new"
+              ? `${lang === "hi" ? "आपको नया ऑर्डर मिला" : "You received a new order"} #${order.orderNo}`
+              : `#${order.orderNo} · ${t(EVENT_STATUS_KEY[event])}`,
+          body: extra ?? `${shop} · ${formatPaise(order.totalPaise)}`,
           link,
           data: { orderId: order.id, event },
         };
