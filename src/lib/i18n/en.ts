@@ -103,6 +103,8 @@ export const en = {
   "loc.denied": "Location permission is off. Enable location to continue.",
   "loc.deniedHelp": "If no popup appears, turn Location on for this site in your browser settings, then tap Enable location again.",
   "loc.inAppHelp": "This browser blocked location. Open dwaartak.in in Safari or Chrome, then allow location.",
+  "loc.iosChromeHelp": "iPhone Chrome can keep location blocked for this site. Open Settings → Chrome → Location → While Using the App, then tap Enable location again. If it still fails, open dwaartak.in in Safari.",
+  "loc.openSafari": "Open in Safari",
   "loc.enableTitle": "Enable your location",
   "loc.enableBody": "Allow location so DwaarTak can find shops near you and deliver to your door.",
   "loc.enableCta": "Enable location",

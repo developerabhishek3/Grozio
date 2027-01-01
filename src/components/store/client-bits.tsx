@@ -7,7 +7,8 @@ import { createPortal } from "react-dom";
 import { useI18n, useToast } from "@/components/providers";
 import { cartCount, setQty, useCart, type CartLine, type ShopCart } from "@/components/cart-store";
 import { needsPlaceRefresh, readLocationCookie, resolveCurrentPlace, setLocationCookie, type SavedLocation } from "@/lib/location";
-import { BrowserLocationError, isInAppBrowser, readBrowserLocation, readGeolocationPermission, watchGeolocationPermission, type BrowserLocationFail } from "@/lib/browser-location";
+import { BrowserLocationError, isInAppBrowser, isIOSChrome, readBrowserLocation, readGeolocationPermission, watchGeolocationPermission, type BrowserLocationFail } from "@/lib/browser-location";
+import { detectDevice, externalBrowserUrl } from "@/lib/device";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/components/ui";
 import { getInstallPrompt, getServerInstallPrompt, subscribeInstallPrompt } from "@/lib/install-prompt";
@@ -166,10 +167,12 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
   };
 
   const detectLocation = (fromUser: boolean) => {
+    // Start GPS before any React state update so iPhone Chrome keeps the tap as a user gesture.
+    const pending = readBrowserLocation();
     setBusy(true);
     setErr(null);
     setFail(null);
-    void readBrowserLocation()
+    void pending
       .then((p) => resolveCurrentPlace(p.coords.latitude, p.coords.longitude, t("loc.current")))
       .then((loc) => {
         setBusy(false);
@@ -190,7 +193,8 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
     // Ask only after a tap unless this browser already allowed location.
     // A silent first request is treated as denied on iPhone and Google in-app browsers.
     void readGeolocationPermission().then((state) => {
-      if (state === "granted") detectLocation(false);
+      // iPhone Chrome can treat a silent request as a permanent site denial.
+      if (state === "granted" && !isIOSChrome()) detectLocation(false);
       else setPickerOpen(true);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -258,7 +262,15 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
             )}
             {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
             {fail === "denied" || fail === "unsupported" ? (
-              <p className="mt-2 text-sm text-gray-600">{isInAppBrowser() ? t("loc.inAppHelp") : t("loc.deniedHelp")}</p>
+              <p className="mt-2 text-sm text-gray-600">{isIOSChrome() ? t("loc.iosChromeHelp") : isInAppBrowser() ? t("loc.inAppHelp") : t("loc.deniedHelp")}</p>
+            ) : null}
+            {(fail === "denied" || fail === "unsupported") && isIOSChrome() ? (
+              <a
+                href={typeof window === "undefined" ? "https://dwaartak.in" : externalBrowserUrl(window.location.href, detectDevice(navigator.userAgent, navigator.maxTouchPoints)) ?? "https://dwaartak.in"}
+                className="mt-3 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-brand-green px-4 py-3 font-semibold text-white"
+              >
+                {t("loc.openSafari")}
+              </a>
             ) : null}
           </div>
         </div>

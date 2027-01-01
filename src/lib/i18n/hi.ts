@@ -102,6 +102,8 @@ export const hi: Dict = {
   "loc.denied": "लोकेशन की अनुमति बंद है। आगे बढ़ने के लिए लोकेशन चालू करें।",
   "loc.deniedHelp": "अगर कोई पॉपअप नहीं दिखे, तो ब्राउज़र सेटिंग में इस साइट की लोकेशन चालू करें, फिर दोबारा लोकेशन चालू करें दबाएँ।",
   "loc.inAppHelp": "इस ब्राउज़र ने लोकेशन रोक दी है। dwaartak.in को Safari या Chrome में खोलें, फिर लोकेशन अनुमति दें।",
+  "loc.iosChromeHelp": "iPhone Chrome इस साइट की लोकेशन बंद रख सकता है। Settings → Chrome → Location → While Using the App खोलें, फिर दोबारा लोकेशन चालू करें दबाएँ। अगर फिर भी न चले, तो dwaartak.in को Safari में खोलें।",
+  "loc.openSafari": "Safari में खोलें",
   "loc.enableTitle": "अपनी लोकेशन चालू करें",
   "loc.enableBody": "लोकेशन दें ताकि द्वार तक आपके पास की दुकानें दिखा सके और आपके दरवाज़े तक डिलीवरी कर सके।",
   "loc.enableCta": "लोकेशन चालू करें",

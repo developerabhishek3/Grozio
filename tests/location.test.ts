@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseLocation } from "@/lib/location";
-import { classifyGeoError, isInAppBrowser } from "@/lib/browser-location";
+import { classifyGeoError, isInAppBrowser, isIOSChrome } from "@/lib/browser-location";
 import { isCoarsePlace, placeFromGoogleResult, placeFromNominatim, withNearbyPlace } from "@/lib/place-from-geocode";
 
 describe("classifyGeoError", () => {
@@ -15,6 +15,14 @@ describe("isInAppBrowser", () => {
   it("detects Google and other in-app browsers that block location prompts", () => {
     expect(isInAppBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/300.0 Mobile/15E148 Safari/604.1")).toBe(true);
     expect(isInAppBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")).toBe(false);
+  });
+});
+
+describe("isIOSChrome", () => {
+  it("detects Chrome on iPhone separately from Safari", () => {
+    expect(isIOSChrome("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0.6099.119 Mobile/15E148 Safari/604.1")).toBe(true);
+    expect(isIOSChrome("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")).toBe(false);
+    expect(isIOSChrome("Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36")).toBe(false);
   });
 });
 

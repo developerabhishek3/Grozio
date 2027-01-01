@@ -53,6 +53,15 @@ export function isInAppBrowser(ua = typeof navigator === "undefined" ? "" : navi
   return /GSA\/|GoogleApp|FBAN|FBAV|Instagram|Line\/|Twitter|Snapchat|WhatsApp|MicroMessenger|; wv\)/i.test(ua);
 }
 
+export function isIOS(ua = typeof navigator === "undefined" ? "" : navigator.userAgent, touchPoints = typeof navigator === "undefined" ? 0 : navigator.maxTouchPoints): boolean {
+  return /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1);
+}
+
+/** Chrome on iPhone uses WebKit and can keep a site location denial that Safari can reset. */
+export function isIOSChrome(ua = typeof navigator === "undefined" ? "" : navigator.userAgent, touchPoints = typeof navigator === "undefined" ? 0 : navigator.maxTouchPoints): boolean {
+  return isIOS(ua, touchPoints) && /CriOS\//.test(ua);
+}
+
 function readOnce(options: PositionOptions): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
     navigator.geolocation.getCurrentPosition(resolve, reject, options);
