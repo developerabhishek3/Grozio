@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { useI18n, useToast } from "@/components/providers";
 import { cartCount, setQty, useCart, type CartLine, type ShopCart } from "@/components/cart-store";
 import { needsPlaceRefresh, readLocationCookie, resolveCurrentPlace, setLocationCookie, type SavedLocation } from "@/lib/location";
-import { BrowserLocationError, readBrowserLocation, type BrowserLocationFail } from "@/lib/browser-location";
+import { BrowserLocationError, isInAppBrowser, readBrowserLocation, readGeolocationPermission, watchGeolocationPermission, type BrowserLocationFail } from "@/lib/browser-location";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/components/ui";
 import { getInstallPrompt, getServerInstallPrompt, subscribeInstallPrompt } from "@/lib/install-prompt";
@@ -187,10 +187,23 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
   useEffect(() => {
     if (current || autoTried.current || pathname === "/login") return;
     autoTried.current = true;
-    detectLocation(false);
-    // First visit: take GPS automatically. Retry stays on the enable-location button.
+    // Ask only after a tap unless this browser already allowed location.
+    // A silent first request is treated as denied on iPhone and Google in-app browsers.
+    void readGeolocationPermission().then((state) => {
+      if (state === "granted") detectLocation(false);
+      else setPickerOpen(true);
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current, pathname]);
+
+  useEffect(() => {
+    if (current) return;
+    return watchGeolocationPermission((state) => {
+      if (state === "granted") detectLocation(true);
+    });
+    // Retry automatically after the customer allows location in browser settings.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current]);
 
   useEffect(() => {
     const saved = readLocationCookie();
@@ -244,6 +257,9 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
               </button>
             )}
             {err && <p className="mt-2 text-sm text-red-600">{err}</p>}
+            {fail === "denied" || fail === "unsupported" ? (
+              <p className="mt-2 text-sm text-gray-600">{isInAppBrowser() ? t("loc.inAppHelp") : t("loc.deniedHelp")}</p>
+            ) : null}
           </div>
         </div>
   ) : null;

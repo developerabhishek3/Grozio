@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseLocation } from "@/lib/location";
-import { classifyGeoError } from "@/lib/browser-location";
+import { classifyGeoError, isInAppBrowser } from "@/lib/browser-location";
 import { isCoarsePlace, placeFromGoogleResult, placeFromNominatim, withNearbyPlace } from "@/lib/place-from-geocode";
 
 describe("classifyGeoError", () => {
@@ -8,6 +8,13 @@ describe("classifyGeoError", () => {
     expect(classifyGeoError({ code: 1 })).toBe("denied");
     expect(classifyGeoError({ code: 2 })).toBe("unavailable");
     expect(classifyGeoError({ code: 3 })).toBe("timeout");
+  });
+});
+
+describe("isInAppBrowser", () => {
+  it("detects Google and other in-app browsers that block location prompts", () => {
+    expect(isInAppBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/300.0 Mobile/15E148 Safari/604.1")).toBe(true);
+    expect(isInAppBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1")).toBe(false);
   });
 });
 
