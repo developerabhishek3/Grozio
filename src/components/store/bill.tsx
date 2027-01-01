@@ -26,6 +26,9 @@ export function Bill({ q }: { q: BillQuote }) {
   return (
     <div className="text-sm">
       {row(t("cart.itemsTotal"), formatPaise(q.itemsTotalPaise))}
+      {q.delivery?.serviceable
+        ? row(`${t("cart.deliveryFee")} (${q.delivery.distanceKm.toFixed(1)} ${t("common.km")})`, q.deliveryFeePaise === 0 ? t("cart.free") : formatPaise(q.deliveryFeePaise))
+        : null}
       {q.discountPaise > 0 && row(t("cart.discount"), `− ${formatPaise(q.discountPaise)}`, "text-brand-green")}
       {q.promoCreditPaise > 0 && row(t("cart.promoCredit"), `− ${formatPaise(q.promoCreditPaise)}`, "text-brand-green")}
       <div className="my-1 border-t border-dashed" />

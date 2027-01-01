@@ -40,9 +40,19 @@ export function quoteDelivery(
   const maxKm = Math.min(d.maxDistanceKm, shop.deliveryRadiusKm);
   if (distanceKm > maxKm) return { serviceable: false, reason: "too_far", distanceKm };
 
-  // Customer delivery is free. Distance still decides ETA, and zone/radius still decide coverage.
-  const feePaise = 0;
-  const freeDelivery = true;
+  let feePaise: number;
+  if (d.mode === "FLAT") feePaise = d.flatFeePaise;
+  else if (d.mode === "ZONE") feePaise = zone.deliveryFeePaise ?? d.flatFeePaise;
+  else {
+    const slab = [...d.slabs].sort((a, b) => a.uptoKm - b.uptoKm).find((s) => distanceKm <= s.uptoKm);
+    if (!slab) return { serviceable: false, reason: "too_far", distanceKm };
+    feePaise = slab.feePaise;
+  }
+
+  const campaignActive = d.freeDeliveryCampaignUntil ? new Date(d.freeDeliveryCampaignUntil) > now : false;
+  const thresholdMet = d.freeDeliveryAbovePaise != null && itemsTotalPaise >= d.freeDeliveryAbovePaise;
+  const freeDelivery = campaignActive || thresholdMet;
+  if (freeDelivery) feePaise = 0;
 
   const travelMin = Math.ceil((distanceKm / Math.max(d.avgSpeedKmph, 5)) * 60);
   const etaMinutes = Math.max(settings.operations.deliveryPromiseMin, shop.prepTimeMinutes + travelMin + 10);
