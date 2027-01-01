@@ -919,6 +919,7 @@ model Coupon {
   perUserLimit     Int        @default(1)
   usedCount        Int        @default(0)
   active           Boolean    @default(true)
+  autoExpired      Boolean    @default(false)
   createdAt        DateTime   @default(now())
 
   shop        Shop?              @relation(fields: [shopId], references: [id])

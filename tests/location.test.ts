@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { parseLocation } from "@/lib/location";
+import { classifyGeoError } from "@/lib/browser-location";
 import { isCoarsePlace, placeFromGoogleResult, placeFromNominatim, withNearbyPlace } from "@/lib/place-from-geocode";
+
+describe("classifyGeoError", () => {
+  it("keeps permission, timeout and unavailable failures distinct", () => {
+    expect(classifyGeoError({ code: 1 })).toBe("denied");
+    expect(classifyGeoError({ code: 2 })).toBe("unavailable");
+    expect(classifyGeoError({ code: 3 })).toBe("timeout");
+  });
+});
 
 describe("parseLocation", () => {
   it("keeps reverse-geocoded place details", () => {

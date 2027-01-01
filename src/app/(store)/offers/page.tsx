@@ -6,6 +6,7 @@ import { formatPaise } from "@/lib/money";
 import { formatDate } from "@/lib/time";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { isRetiredCustomerCoupon } from "@/lib/retired-promos";
+import { LAUNCH_OFFER_CODE } from "@/lib/launch-offer";
 
 export async function generateMetadata() {
   const { t } = await getT();
@@ -47,6 +48,7 @@ export default async function OffersPage() {
                 {c.shop && <li>🏪 {pick(lang, c.shop.name, c.shop.nameHi)}</li>}
                 {c.category && <li>🗂️ {pick(lang, c.category.name, c.category.nameHi)}</li>}
                 {c.firstOrderOnly && <li>{lang === "hi" ? "केवल पहला ऑर्डर" : "First order only"}</li>}
+                {c.code === LAUNCH_OFFER_CODE && <li>{t("launchOffer.liveHint")}</li>}
               </ul>
             </div>
           ))}

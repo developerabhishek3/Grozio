@@ -11,10 +11,8 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { PrismaClient } from "@prisma/client";
 
-if (process.env.NODE_ENV === "production" && process.env.ALLOW_TEST_PROVIDERS !== "true") {
-  console.error("seed-kaptan-dhaba-niwari is disabled in production");
-  process.exit(1);
-}
+console.error("seed-kaptan-dhaba-niwari is disabled: Kaptan Dhaba is not a supported restaurant");
+process.exit(1);
 
 const db = new PrismaClient();
 

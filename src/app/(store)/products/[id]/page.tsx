@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { isRemovedShop } from "@/lib/removed-shops";
+import { isRemovedShop, REMOVED_SHOP_SLUGS } from "@/lib/removed-shops";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const name = pick(lang, product.name, product.nameHi);
   const isAdmin = user?.role === "ADMIN";
   const similar = await db.product.findMany({
-    where: { categoryId: product.categoryId, id: { not: product.id }, active: true, adminDisabled: false, shop: { status: "ACTIVE" } },
+    where: { categoryId: product.categoryId, id: { not: product.id }, active: true, adminDisabled: false, shop: { status: "ACTIVE", slug: { notIn: [...REMOVED_SHOP_SLUGS] } } },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
     take: 6,
     orderBy: { soldCount: "desc" },

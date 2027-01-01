@@ -171,10 +171,6 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
             <span>{t("cart.itemsTotal")}</span>
             <span>{formatPaise(order.itemsTotalPaise)}</span>
           </div>
-          <div className="flex justify-between">
-            <span>{t("cart.deliveryFee")}</span>
-            <span>{order.deliveryFeePaise ? formatPaise(order.deliveryFeePaise) : t("cart.free")}</span>
-          </div>
           {order.discountPaise > 0 && (
             <div className="flex justify-between text-brand-green">
               <span>

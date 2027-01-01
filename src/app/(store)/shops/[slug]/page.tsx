@@ -189,16 +189,6 @@ export default async function ShopPage({
           <span>
             {t("shop.minOrder")} <b>{formatPaise(shop.minOrderPaise)}</b>
           </span>
-          {shop.delivery?.serviceable && (
-            <span>
-              🛵 {t("cart.deliveryFee")}{" "}
-              <b>
-                {shop.delivery.feePaise === 0
-                  ? t("cart.free")
-                  : formatPaise(shop.delivery.feePaise)}
-              </b>
-            </span>
-          )}
         </div>
         {slug === CHOPATI_SLUG && (
           <div className="mt-3">

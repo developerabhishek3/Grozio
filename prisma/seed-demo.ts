@@ -563,6 +563,25 @@ async function main() {
     update: {},
   });
   await db.coupon.upsert({
+    where: { code: "FIRST100" },
+    create: {
+      code: "FIRST100",
+      description: "Enjoy ₹100 OFF on your first order today! Use FIRST100.",
+      descriptionHi: "आज अपने पहले ऑर्डर पर ₹100 की छूट पाएँ! FIRST100 लगाएँ।",
+      type: "FLAT",
+      value: 10000,
+      maxDiscountPaise: 10000,
+      minOrderPaise: 0,
+      firstOrderOnly: false,
+      startsAt: new Date("2027-01-01T00:00:00+05:30"),
+      endsAt: new Date("2027-01-01T23:59:59.999+05:30"),
+      usageLimit: 40,
+      perUserLimit: 1,
+      active: true,
+    },
+    update: {},
+  });
+  await db.coupon.upsert({
     where: { code: "FREEDEL" },
     create: { code: "FREEDEL", description: "Free delivery on orders above ₹299", descriptionHi: "₹299 से ऊपर के ऑर्डर पर मुफ़्त डिलीवरी", type: "FREE_DELIVERY", value: 0, minOrderPaise: 29900, startsAt: now, endsAt: new Date(now.getTime() + 30 * 86400_000), perUserLimit: 5 },
     update: {},

@@ -736,12 +736,30 @@ export async function adminSaveCoupon(_: ActionResult, fd: FormData): Promise<Ac
       usageLimit: d.usageLimit ? Number(d.usageLimit) : null,
       perUserLimit: d.perUserLimit,
       active: d.active,
+      autoExpired: d.active ? false : undefined,
     };
     const couponId = fdString(fd, "id");
     const saved = couponId ? await db.coupon.update({ where: { id: couponId }, data }) : await db.coupon.create({ data });
     await log(couponId ? "coupon.update" : "coupon.create", "coupon", saved.id, undefined, data);
     revalidatePath("/admin/promotions");
     return { ok: true, message: "✓" };
+  });
+}
+
+export async function adminToggleLaunchOffer(_: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const { log } = await assertAdmin();
+    const enable = fd.get("enable") === "1";
+    const coupon = await db.coupon.findUnique({ where: { code: "FIRST100" } });
+    if (!coupon) return { ok: false, error: "FIRST100 coupon is not configured" };
+    const saved = await db.coupon.update({
+      where: { id: coupon.id },
+      data: enable ? { active: true, autoExpired: false } : { active: false },
+    });
+    await log(enable ? "coupon.launch_enable" : "coupon.launch_disable", "coupon", saved.id, { active: coupon.active }, { active: saved.active });
+    revalidatePath("/admin/promotions");
+    revalidatePath("/admin");
+    return { ok: true, message: enable ? "FIRST100 enabled" : "FIRST100 disabled" };
   });
 }
 

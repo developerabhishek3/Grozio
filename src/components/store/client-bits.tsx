@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { useI18n, useToast } from "@/components/providers";
 import { cartCount, setQty, useCart, type CartLine, type ShopCart } from "@/components/cart-store";
 import { needsPlaceRefresh, readLocationCookie, resolveCurrentPlace, setLocationCookie, type SavedLocation } from "@/lib/location";
+import { BrowserLocationError, readBrowserLocation, type BrowserLocationFail } from "@/lib/browser-location";
 import { formatPaise } from "@/lib/money";
 import { cn } from "@/components/ui";
 import { getInstallPrompt, getServerInstallPrompt, subscribeInstallPrompt } from "@/lib/install-prompt";
@@ -133,7 +134,9 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
   const open = pickerOpen && !installPrompt.open && (pathname !== "/login" || manualOpen);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [fail, setFail] = useState<BrowserLocationFail | null>(null);
   const [found, setFound] = useState<SavedLocation | null>(null);
+  const autoTried = useRef(false);
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -156,6 +159,39 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
     router.refresh();
   };
 
+  const failMessage = (code: BrowserLocationFail) => {
+    if (code === "denied" || code === "unsupported") return t("loc.denied");
+    if (code === "timeout") return t("loc.timeout");
+    return t("loc.unavailable");
+  };
+
+  const detectLocation = (fromUser: boolean) => {
+    setBusy(true);
+    setErr(null);
+    setFail(null);
+    void readBrowserLocation()
+      .then((p) => resolveCurrentPlace(p.coords.latitude, p.coords.longitude, t("loc.current")))
+      .then((loc) => {
+        setBusy(false);
+        choose(loc);
+      })
+      .catch((e: unknown) => {
+        const code = e instanceof BrowserLocationError ? e.code : "unavailable";
+        setBusy(false);
+        setFail(code);
+        setErr(failMessage(code));
+        if (!fromUser) setPickerOpen(true);
+      });
+  };
+
+  useEffect(() => {
+    if (current || autoTried.current || pathname === "/login") return;
+    autoTried.current = true;
+    detectLocation(false);
+    // First visit: take GPS automatically. Retry stays on the enable-location button.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, pathname]);
+
   useEffect(() => {
     const saved = readLocationCookie();
     if (!needsPlaceRefresh(saved)) return;
@@ -174,14 +210,18 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
         <div className="fixed inset-0 z-[900] flex items-end justify-center bg-black/40 md:items-center" role="dialog" aria-modal aria-labelledby="loc-select-title" onClick={() => current && setOpen(false)}>
           <div className="max-h-[85vh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-2xl bg-white p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:rounded-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 id="loc-select-title" className="text-lg font-bold">{t("loc.select")}</h2>
+              <h2 id="loc-select-title" className="text-lg font-bold">{fail === "denied" || fail === "unsupported" ? t("loc.enableTitle") : t("loc.select")}</h2>
               {current && (
                 <button type="button" onClick={() => setOpen(false)} aria-label={t("common.close")} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xl">
                   ✕
                 </button>
               )}
             </div>
-            {!current && !found && <p className="mb-3 text-sm text-gray-600">{t("loc.required")}</p>}
+            {!current && !found && (
+              <p className="mb-3 text-sm text-gray-600">
+                {busy ? t("loc.detecting") : fail === "denied" || fail === "unsupported" ? t("loc.enableBody") : t("loc.required")}
+              </p>
+            )}
             {found ? (
               <div className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm">
                 <div className="text-xs font-bold uppercase text-gray-500">{t("loc.found")}</div>
@@ -197,27 +237,10 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
               <button
                 type="button"
                 disabled={busy}
-                className="min-h-12 w-full rounded-lg border border-brand-green px-4 py-3 text-left font-semibold text-brand-green disabled:opacity-60"
-                onClick={() => {
-                  if (!navigator.geolocation) return setErr(t("loc.denied"));
-                  setBusy(true);
-                  setErr(null);
-                  navigator.geolocation.getCurrentPosition(
-                    (p) => {
-                      void resolveCurrentPlace(p.coords.latitude, p.coords.longitude, `📍 ${t("loc.current")}`).then((loc) => {
-                        setBusy(false);
-                        setFound(loc);
-                      });
-                    },
-                    () => {
-                      setBusy(false);
-                      setErr(t("loc.denied"));
-                    },
-                    { enableHighAccuracy: true, timeout: 15000 },
-                  );
-                }}
+                className="min-h-12 w-full rounded-lg border border-brand-green bg-green-50 px-4 py-3 text-left font-semibold text-brand-green disabled:opacity-60"
+                onClick={() => detectLocation(true)}
               >
-                📍 {busy ? t("loc.lookingUp") : t("loc.useCurrent")}
+                📍 {busy ? t("loc.lookingUp") : fail === "denied" || fail === "unsupported" ? t("loc.enableCta") : t("loc.useCurrent")}
               </button>
             )}
             {err && <p className="mt-2 text-sm text-red-600">{err}</p>}

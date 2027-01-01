@@ -4,6 +4,7 @@ import { inclusiveTax, bpsOf } from "@/lib/money";
 import { getSettings, type PlatformSettings } from "../settings";
 import { couponDiscount, quoteDelivery, type DeliveryQuote } from "../pricing";
 import { shopGate, type ShopGate } from "../shop-availability";
+import { isLaunchOfferCode } from "@/lib/launch-offer";
 
 export type CartLineInput = { variantId: string; qty: number };
 
@@ -25,7 +26,7 @@ export type QuoteLine = {
   issue: null | "unavailable" | "out_of_stock" | "qty_reduced" | "prescription";
 };
 
-export type CouponIssue = "invalid" | "expired" | "min_order" | "limit" | "first_order" | "not_applicable" | "login";
+export type CouponIssue = "invalid" | "expired" | "min_order" | "limit" | "already_used" | "first_order" | "not_applicable" | "login";
 
 export type Quote = {
   shop: { id: string; name: string; nameHi: string | null; slug: string; minOrderPaise: number; commissionBps: number };
@@ -40,6 +41,7 @@ export type Quote = {
   promoCreditPaise: number;
   coupon: { id: string; code: string } | null;
   couponIssue: CouponIssue | null;
+  couponWaived: boolean;
   totalPaise: number;
   savingsPaise: number;
   belowMinOrderByPaise: number;
@@ -127,16 +129,22 @@ export async function buildQuote(args: {
   let discountPaise = 0;
   let coupon: Quote["coupon"] = null;
   let couponIssue: CouponIssue | null = null;
+  let couponWaived = false;
   if (args.couponCode) {
     const code = args.couponCode.trim().toUpperCase();
     const c = await db.coupon.findUnique({ where: { code } });
     const now = new Date();
-    if (!c || !c.active) couponIssue = "invalid";
-    else if (c.startsAt > now || c.endsAt < now) couponIssue = "expired";
-    else if (c.usageLimit != null && c.usedCount >= c.usageLimit) couponIssue = "limit";
-    else if (c.shopId && c.shopId !== shop.id) couponIssue = "not_applicable";
-    else if (!args.customerId) couponIssue = "login";
-    else {
+    const launch = isLaunchOfferCode(code);
+    if (launch && c && args.customerId) {
+      const prior = await db.couponRedemption.count({ where: { couponId: c.id, userId: args.customerId } });
+      if (prior >= 1) couponIssue = "already_used";
+    }
+    if (!couponIssue && (!c || !c.active)) couponIssue = launch ? "expired" : "invalid";
+    else if (!couponIssue && c && (c.startsAt > now || c.endsAt < now)) couponIssue = "expired";
+    else if (!couponIssue && c && c.usageLimit != null && c.usedCount >= c.usageLimit) couponIssue = launch ? "expired" : "limit";
+    else if (!couponIssue && c?.shopId && c.shopId !== shop.id) couponIssue = "not_applicable";
+    else if (!couponIssue && !args.customerId) couponIssue = "login";
+    else if (!couponIssue && c && args.customerId) {
       const couponCategory = c.categoryId
         ? await db.category.findUnique({ where: { id: c.categoryId }, select: { slug: true } })
         : null;
@@ -155,21 +163,27 @@ export async function buildQuote(args: {
       else if (itemsTotalPaise < c.minOrderPaise) couponIssue = "min_order";
       else {
         const [userUses, priorOrders] = await Promise.all([
-          db.couponRedemption.count({ where: { couponId: c.id, userId: args.customerId, reversed: false } }),
+          db.couponRedemption.count({
+            where: launch
+              ? { couponId: c.id, userId: args.customerId }
+              : { couponId: c.id, userId: args.customerId, reversed: false },
+          }),
           c.firstOrderOnly
             ? db.order.count({ where: { customerId: args.customerId, status: { notIn: ["CANCELLED", "PAYMENT_FAILED", "PENDING_PAYMENT", "REJECTED"] } } })
             : Promise.resolve(0),
         ]);
-        if (userUses >= c.perUserLimit) couponIssue = "limit";
+        const perUserLimit = launch ? 1 : c.perUserLimit;
+        if (userUses >= perUserLimit) couponIssue = launch ? "already_used" : "limit";
         else if (c.firstOrderOnly && priorOrders > 0) couponIssue = "first_order";
         else {
           const d = couponDiscount(c, eligiblePaise, deliveryFeePaise);
-          discountPaise = d.itemDiscount;
-          deliveryFeePaise -= d.deliveryDiscount;
+          discountPaise = Math.min(d.itemDiscount, itemsTotalPaise);
+          deliveryFeePaise = Math.max(0, deliveryFeePaise - d.deliveryDiscount);
           coupon = { id: c.id, code: c.code };
         }
       }
     }
+    if (launch && couponIssue === "expired") couponWaived = true;
   }
 
   let promoCreditPaise = 0;
@@ -190,7 +204,7 @@ export async function buildQuote(args: {
     lines.every((l) => l.issue === null) &&
     belowMinOrderByPaise === 0 &&
     delivery?.serviceable === true &&
-    (!args.couponCode || coupon !== null);
+    (!args.couponCode || coupon !== null || couponWaived);
 
   return {
     shop: {
@@ -212,6 +226,7 @@ export async function buildQuote(args: {
     promoCreditPaise,
     coupon,
     couponIssue,
+    couponWaived,
     totalPaise,
     savingsPaise,
     belowMinOrderByPaise,

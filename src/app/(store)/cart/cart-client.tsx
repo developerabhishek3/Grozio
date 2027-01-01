@@ -1,20 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useCart, updateLineQty, clearShop, type ShopCart } from "@/components/cart-store";
 import { useI18n } from "@/components/providers";
 import { Bill, type BillQuote } from "@/components/store/bill";
 import { formatPaise } from "@/lib/money";
-import { Alert, Button, Card, EmptyState, LinkButton } from "@/components/ui";
+import { Alert, Button, Card, EmptyState, Input, LinkButton } from "@/components/ui";
 import { ordersAreOpen } from "@/lib/order-window";
+import { couponIssueKey } from "@/lib/coupon-issue";
+import { readCheckoutCoupon, subscribeCheckoutCoupon, writeCheckoutCoupon } from "@/lib/coupon-storage";
 
 type QuoteLine = { variantId: string; variantLabel?: string; qty: number; requestedQty: number; stock: number; unitPricePaise: number; issue: string | null };
-type Quote = BillQuote & { ok: boolean; lines: QuoteLine[]; belowMinOrderByPaise: number; gate: { orderable: boolean; reason?: string } };
+type Quote = BillQuote & { ok: boolean; couponIssue: string | null; couponWaived?: boolean; coupon: { code: string } | null; lines: QuoteLine[]; belowMinOrderByPaise: number; gate: { orderable: boolean; reason?: string } };
 
 function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: boolean; ordersOpen: boolean }) {
   const { t, pick } = useI18n();
   const [q, setQ] = useState<Quote | null>(null);
+  const [couponInput, setCouponInput] = useState("");
+  const coupon = useSyncExternalStore(subscribeCheckoutCoupon, readCheckoutCoupon, () => null);
   const lines = Object.values(sc.lines);
   const key = lines.map((l) => `${l.variantId}:${l.qty}`).join(",");
 
@@ -23,7 +27,7 @@ function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: bo
     fetch("/api/cart/quote", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ shopId: sc.shopId, items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })) }),
+      body: JSON.stringify({ shopId: sc.shopId, items: lines.map((l) => ({ variantId: l.variantId, qty: l.qty })), couponCode: coupon }),
       signal: ctrl.signal,
     })
       .then((r) => (r.ok ? r.json() : null))
@@ -31,7 +35,7 @@ function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: bo
       .catch(() => {});
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sc.shopId, key]);
+  }, [sc.shopId, key, coupon]);
 
   const issueFor = (variantId: string) => q?.lines.find((l) => l.variantId === variantId);
 
@@ -92,6 +96,41 @@ function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: bo
               </button>
             </Alert>
           )}
+          <div>
+            {coupon ? (
+              <div className="mb-3 flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm">
+                <span className="font-mono font-bold text-brand-green">
+                  {coupon} {q.coupon ? "✓" : ""}
+                </span>
+                <button
+                  className="text-xs font-semibold text-red-600"
+                  onClick={() => {
+                    writeCheckoutCoupon(null);
+                  }}
+                >
+                  {t("cart.removeCoupon")}
+                </button>
+              </div>
+            ) : (
+              <form
+                className="mb-3 flex gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!couponInput.trim()) return;
+                  const code = couponInput.trim().toUpperCase();
+                  writeCheckoutCoupon(code);
+                }}
+              >
+                <Input value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={t("cart.couponCode")} className="uppercase" maxLength={30} aria-label={t("cart.couponCode")} />
+                <Button type="submit" variant="outline">
+                  {t("common.apply")}
+                </Button>
+              </form>
+            )}
+            {coupon && q.couponIssue && couponIssueKey(q.couponIssue, coupon) && (
+              <p className="mb-2 text-xs font-semibold text-red-600">{t(couponIssueKey(q.couponIssue, coupon)!)}</p>
+            )}
+          </div>
           <Bill q={q} />
           {!ordersOpen && <Alert tone="yellow">{t("checkout.ordersPausedBanner")}</Alert>}
           {loggedIn ? (

@@ -89,10 +89,6 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           <span>Items (incl. GST)</span>
           <span>{formatPaise(order.itemsTotalPaise)}</span>
         </div>
-        <div className="flex justify-between">
-          <span>Delivery fee</span>
-          <span>{formatPaise(order.deliveryFeePaise)}</span>
-        </div>
         {order.discountPaise > 0 && (
           <div className="flex justify-between">
             <span>Discount ({order.couponCode})</span>

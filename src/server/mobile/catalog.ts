@@ -8,8 +8,9 @@ import { getShopsForLocation, getActiveZones, getStoreLocation } from "@/server/
 import { searchProducts, searchShops } from "@/server/services/search";
 import { MENU_HIDDEN_CATEGORY_SLUGS, pickEverydayStaples } from "@/lib/catalogue";
 import { PLATFORM_OWN_STOCK_CATEGORY_SLUGS, PLATFORM_SHOP_SLUG, isPlatformOwnStockCategory } from "@/lib/platform-stock";
-import { isRemovedShop } from "@/lib/removed-shops";
+import { isRemovedShop, REMOVED_SHOP_SLUGS } from "@/lib/removed-shops";
 import { ordersAreOpen } from "@/lib/order-window";
+import { getPublicLaunchOffer } from "@/server/launch-offer";
 import {
   serializeBanner,
   serializeCategory,
@@ -82,7 +83,7 @@ export async function mobileHome() {
       : {}),
   } as const;
 
-  const [categories, bannersRaw, staplePool, coupons, recent] = await Promise.all([
+  const [categories, bannersRaw, staplePool, coupons, launchOffer, recent] = await Promise.all([
     db.category.findMany({
       where: { active: true, slug: { notIn: MENU_HIDDEN_CATEGORY_SLUGS } },
       orderBy: { sortOrder: "asc" },
@@ -100,6 +101,7 @@ export async function mobileHome() {
         })
       : Promise.resolve([]),
     db.coupon.findMany({ where: { active: true, startsAt: { lte: now }, endsAt: { gte: now } }, take: 6 }),
+    getPublicLaunchOffer(now),
     user
       ? db.orderItem.findMany({
           where: { order: { customerId: user.id, status: "DELIVERED" } },
@@ -143,6 +145,7 @@ export async function mobileHome() {
     recommended: recommended.map(serializeProduct),
     orderAgain: orderAgain.map(serializeProduct),
     coupons: coupons.map(serializeCoupon),
+    launchOffer,
     user: user ? { id: user.id, phone: user.phone, name: user.name, email: user.email, role: user.role } : null,
   };
 }
@@ -208,7 +211,7 @@ export async function mobileProduct(id: string) {
   const shops = await getShopsForLocation();
   const sv = shops.find((s) => s.id === product.shopId);
   const similar = await db.product.findMany({
-    where: { categoryId: product.categoryId, id: { not: product.id }, active: true, adminDisabled: false, shop: { status: "ACTIVE" } },
+    where: { categoryId: product.categoryId, id: { not: product.id }, active: true, adminDisabled: false, shop: { status: "ACTIVE", slug: { notIn: [...REMOVED_SHOP_SLUGS] } } },
     include: { variants: { where: { active: true }, orderBy: { sortOrder: "asc" } }, shop: true },
     take: 6,
     orderBy: { soldCount: "desc" },
@@ -281,16 +284,18 @@ export async function mobileFood() {
 
 export async function mobileOffers() {
   const now = new Date();
-  const [banners, coupons] = await Promise.all([
+  const [banners, coupons, launchOffer] = await Promise.all([
     db.banner.findMany({
       where: { active: true, OR: [{ startsAt: null }, { startsAt: { lte: now } }], AND: [{ OR: [{ endsAt: null }, { endsAt: { gte: now } }] }] },
       orderBy: { sortOrder: "asc" },
     }),
     db.coupon.findMany({ where: { active: true, startsAt: { lte: now }, endsAt: { gte: now } }, take: 12 }),
+    getPublicLaunchOffer(now),
   ]);
   return {
     ok: true as const,
     banners: banners.map(serializeBanner),
     coupons: coupons.map(serializeCoupon),
+    launchOffer,
   };
 }

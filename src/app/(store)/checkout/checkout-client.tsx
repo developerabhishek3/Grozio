@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { clearShop, useCart } from "@/components/cart-store";
 import { useI18n, useToast } from "@/components/providers";
 import { Bill, type BillQuote } from "@/components/store/bill";
 import { formatPaise } from "@/lib/money";
 import { Alert, Button, Card, EmptyState, Input, LinkButton, Textarea, cn } from "@/components/ui";
+import { couponIssueKey } from "@/lib/coupon-issue";
+import { readCheckoutCoupon, subscribeCheckoutCoupon, writeCheckoutCoupon } from "@/lib/coupon-storage";
 
 type Addr = { id: string; label: string; text: string; isDefault: boolean };
-type Quote = BillQuote & { ok: boolean; couponIssue: string | null; coupon: { code: string } | null; belowMinOrderByPaise: number; gate: { orderable: boolean }; lines: { issue: string | null; variantId: string; variantLabel?: string }[] };
+type Quote = BillQuote & { ok: boolean; couponIssue: string | null; couponWaived?: boolean; coupon: { code: string } | null; belowMinOrderByPaise: number; gate: { orderable: boolean }; lines: { issue: string | null; variantId: string; variantLabel?: string }[] };
 
 function newKey() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID().replace(/-/g, "");
@@ -39,7 +41,7 @@ export function CheckoutClient({
   const sc = cart[shopId];
   const [addressId, setAddressId] = useState(preselect ?? addresses.find((a) => a.isDefault)?.id ?? addresses[0]?.id ?? "");
   const [couponInput, setCouponInput] = useState("");
-  const [coupon, setCoupon] = useState<string | null>(null);
+  const coupon = useSyncExternalStore(subscribeCheckoutCoupon, readCheckoutCoupon, () => null);
   const [useCredit, setUseCredit] = useState(false);
   const [instructions, setInstructions] = useState("");
   const [q, setQ] = useState<Quote | null>(null);
@@ -97,6 +99,9 @@ export function CheckoutClient({
       if (j.code === "orders_not_open") {
         setLaunchNotice(true);
         return;
+      }
+      if (j.code === "launch_offer_ended") {
+        writeCheckoutCoupon(null);
       }
       return toast({ title: j.error ?? t("common.error"), tone: "error" });
     }
@@ -162,7 +167,12 @@ export function CheckoutClient({
                 <span className="font-mono font-bold text-brand-green">
                   {coupon} {q?.coupon ? "✓" : ""}
                 </span>
-                <button className="text-xs font-semibold text-red-600" onClick={() => setCoupon(null)}>
+                <button
+                  className="text-xs font-semibold text-red-600"
+                  onClick={() => {
+                    writeCheckoutCoupon(null);
+                  }}
+                >
                   {t("cart.removeCoupon")}
                 </button>
               </div>
@@ -171,16 +181,21 @@ export function CheckoutClient({
                 className="flex gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (couponInput.trim()) setCoupon(couponInput.trim().toUpperCase());
+                  if (couponInput.trim()) {
+                    const code = couponInput.trim().toUpperCase();
+                    writeCheckoutCoupon(code);
+                  }
                 }}
               >
-                <Input value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={t("cart.couponCode")} className="uppercase" maxLength={30} />
+                <Input value={couponInput} onChange={(e) => setCouponInput(e.target.value)} placeholder={t("cart.couponCode")} className="uppercase" maxLength={30} aria-label={t("cart.couponCode")} />
                 <Button type="submit" variant="outline">
                   {t("common.apply")}
                 </Button>
               </form>
             )}
-            {coupon && q?.couponIssue && <p className="mt-1 text-xs font-semibold text-red-600">{q.couponIssue.replace(/_/g, " ")}</p>}
+            {coupon && q?.couponIssue && couponIssueKey(q.couponIssue, coupon) && (
+              <p className="mt-1 text-xs font-semibold text-red-600">{t(couponIssueKey(q.couponIssue, coupon)!)}</p>
+            )}
           </div>
           {promoCreditPaise > 0 && (
             <label className="mb-3 flex items-center gap-2 text-sm">

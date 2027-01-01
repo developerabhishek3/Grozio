@@ -10,6 +10,7 @@ import { ActionForm } from "@/components/action-form";
 import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, PageHeader, Stat, Table, Td } from "@/components/ui";
 import { adminPing } from "@/app/actions/admin";
+import { getAdminLaunchOffer } from "@/server/launch-offer";
 
 export const metadata = { title: "Dashboard" };
 
@@ -19,7 +20,7 @@ export default async function AdminDashboard() {
   const today = startOfIstDay();
   const month = startOfIstMonth();
   const settings = await getSettings();
-  const [todayAgg, monthAgg, deliveredToday, cancelledToday, activeOrders, activeShops, leadShops, ridersOnline, ridersPending, failedPayments, pendingRefunds, codHeld, daily, liveOrders, customers] = await Promise.all([
+  const [todayAgg, monthAgg, deliveredToday, cancelledToday, activeOrders, activeShops, leadShops, ridersOnline, ridersPending, failedPayments, pendingRefunds, codHeld, daily, liveOrders, customers, launch] = await Promise.all([
     db.order.aggregate({ where: { placedAt: { gte: today }, status: { in: [...COUNTED] } }, _sum: { totalPaise: true, itemsTotalPaise: true }, _count: true }),
     db.order.aggregate({ where: { deliveredAt: { gte: month }, status: "DELIVERED" }, _sum: { itemsTotalPaise: true, commissionPaise: true, deliveryFeePaise: true, discountPaise: true }, _count: true }),
     db.order.count({ where: { deliveredAt: { gte: today }, status: "DELIVERED" } }),
@@ -45,6 +46,7 @@ export default async function AdminDashboard() {
       include: { shop: { select: { name: true } }, rider: { select: { fullName: true } } },
     }),
     db.user.count({ where: { role: "CUSTOMER" } }),
+    getAdminLaunchOffer(),
   ]);
   const maxN = Math.max(1, ...daily.map((r) => Number(r.n)));
   const now = new Date();
@@ -75,6 +77,8 @@ export default async function AdminDashboard() {
         <Stat label="Customers" value={customers} />
         <Stat label="Failed payments today" value={failedPayments} tone={failedPayments ? "red" : undefined} />
         <Stat label="Refunds needing action" value={pendingRefunds} tone={pendingRefunds ? "red" : undefined} />
+        {launch && <Stat label="FIRST100 redeemed" value={launch.redeemed} hint={`${launch.remaining ?? 0} remaining · ${formatPaise(launch.expenditurePaise)} spent`} />}
+        {launch && <Stat label="FIRST100 campaign" value={launch.campaignExpired ? "Expired" : launch.coupon.active ? "Live" : "Disabled"} />}
       </div>
 
       <Card className="p-4">

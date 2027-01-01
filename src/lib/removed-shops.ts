@@ -19,6 +19,7 @@ export const REMOVED_SHOP_SLUGS: readonly string[] = [
   "bhola-restaurant-niwari",
   "cafe-no-mads-niwari",
   "kaptan-mishthan-bhandar",
+  "kaptan-dhaba",
   "niwari-bakery-house",
   "avadh-foods-niwari",
 ];

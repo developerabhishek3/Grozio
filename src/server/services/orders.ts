@@ -10,6 +10,7 @@ import { riderEarning } from "../pricing";
 import { buildQuote, type CartLineInput, type Quote } from "./quote";
 import { createGatewayOrder, providerName } from "../payments/gateway";
 import { ordersAreOpen } from "@/lib/order-window";
+import { redeemCouponAtomically, restoreLaunchOfferIfSlotFreed } from "../launch-offer";
 
 export class OrderError extends Error {
   code: string;
@@ -71,7 +72,10 @@ async function releaseStock(tx: Tx, orderId: string) {
 async function reverseIncentives(tx: Tx, order: { id: string; customerId: string; couponId: string | null; promoCreditPaise: number }) {
   if (order.couponId) {
     const r = await tx.couponRedemption.updateMany({ where: { orderId: order.id, reversed: false }, data: { reversed: true } });
-    if (r.count) await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { decrement: 1 } } });
+    if (r.count) {
+      await tx.coupon.update({ where: { id: order.couponId }, data: { usedCount: { decrement: 1 } } });
+      await restoreLaunchOfferIfSlotFreed(tx, order.couponId);
+    }
   }
   if (order.promoCreditPaise > 0) {
     await tx.user.update({ where: { id: order.customerId }, data: { promoCreditPaise: { increment: order.promoCreditPaise } } });
@@ -219,14 +223,13 @@ export async function placeOrder(customerId: string, input: PlaceOrderInput): Pr
     if (isCod) await reserveStock(tx, created.id, sellable);
 
     if (quote.coupon) {
-      const bumped = await tx.coupon.updateMany({
-        where: { id: quote.coupon.id, OR: [{ usageLimit: null }, { usedCount: { lt: db.coupon.fields.usageLimit } }] },
-        data: { usedCount: { increment: 1 } },
+      const redeemed = await redeemCouponAtomically(tx, {
+        couponId: quote.coupon.id,
+        userId: customerId,
+        orderId: created.id,
+        amountPaise: quote.discountPaise,
       });
-      if (bumped.count !== 1) throw new OrderError("coupon_limit");
-      await tx.couponRedemption.create({
-        data: { couponId: quote.coupon.id, userId: customerId, orderId: created.id, amountPaise: quote.discountPaise },
-      });
+      if (!redeemed.ok) throw new OrderError(redeemed.code);
     }
     if (quote.promoCreditPaise > 0) {
       const dec = await tx.user.updateMany({
@@ -293,7 +296,7 @@ function assertQuoteOk(q: Quote) {
   if (q.lines.some((l) => l.issue)) throw new OrderError("cart_changed");
   if (q.lines.every((l) => l.qty === 0)) throw new OrderError("empty_cart");
   if (q.belowMinOrderByPaise > 0) throw new OrderError("below_min_order");
-  if (q.couponIssue) throw new OrderError(`coupon_${q.couponIssue}`);
+  if (q.couponIssue && !q.couponWaived) throw new OrderError(`coupon_${q.couponIssue}`);
 }
 
 type TransitionOpts = { note?: string; reason?: string; skipNotify?: boolean; expectedFrom?: OrderStatus };

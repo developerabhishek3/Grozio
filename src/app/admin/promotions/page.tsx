@@ -1,10 +1,11 @@
 import type { Banner, Coupon } from "@prisma/client";
 import { db } from "@/lib/db";
 import { formatPaise } from "@/lib/money";
-import { formatDate } from "@/lib/time";
+import { formatDate, formatDateTime } from "@/lib/time";
 import { ActionForm } from "@/components/action-form";
-import { Badge, Card, Field, Input, PageHeader, Select, Table, Td } from "@/components/ui";
-import { adminSaveBanner, adminSaveCoupon } from "@/app/actions/admin";
+import { Badge, Card, Field, Input, PageHeader, Select, Stat, Table, Td } from "@/components/ui";
+import { adminSaveBanner, adminSaveCoupon, adminToggleLaunchOffer } from "@/app/actions/admin";
+import { getAdminLaunchOffer } from "@/server/launch-offer";
 
 export const metadata = { title: "Promotions" };
 
@@ -120,16 +121,60 @@ function BannerForm({ b }: { b?: Banner }) {
 }
 
 export default async function AdminPromotions() {
-  const [coupons, banners, shops, cats, featured] = await Promise.all([
+  const [coupons, banners, shops, cats, featured, launch] = await Promise.all([
     db.coupon.findMany({ orderBy: { createdAt: "desc" } }),
     db.banner.findMany({ orderBy: { sortOrder: "asc" } }),
     db.shop.findMany({ where: { status: "ACTIVE" }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
     db.category.findMany({ select: { id: true, name: true }, orderBy: { sortOrder: "asc" } }),
     db.shop.findMany({ where: { featured: true }, select: { name: true } }),
+    getAdminLaunchOffer(),
   ]);
   return (
     <div className="space-y-6">
       <PageHeader title="Promotions" subtitle={`Featured shops: ${featured.map((f) => f.name).join(", ") || "none"} (toggle on each shop's page)`} />
+      {launch && (
+        <section className="space-y-3">
+          <h2 className="text-lg font-bold">FIRST100 launch campaign</h2>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Stat label="Successfully redeemed" value={launch.redeemed} />
+            <Stat label="Remaining availability" value={launch.remaining ?? "—"} />
+            <Stat label="Discount expenditure" value={formatPaise(launch.expenditurePaise)} />
+            <Stat
+              label="Campaign status"
+              value={launch.campaignExpired ? "Expired" : launch.coupon.active ? "Live" : "Disabled"}
+              hint={launch.coupon.autoExpired ? "Automatically expired after the redemption cap" : undefined}
+            />
+          </div>
+          <Card className="flex flex-wrap items-center gap-3 p-4">
+            <p className="text-sm text-gray-600">
+              Valid {formatDate(launch.coupon.startsAt)} – {formatDate(launch.coupon.endsAt)}. Per customer: {launch.coupon.perUserLimit} use.
+              Duplicate redemptions are blocked per account.
+            </p>
+            <ActionForm
+              action={adminToggleLaunchOffer}
+              submitLabel={launch.coupon.active ? "Disable campaign" : "Enable campaign"}
+              submitVariant={launch.coupon.active ? "danger" : "primary"}
+            >
+              <input type="hidden" name="enable" value={launch.coupon.active ? "0" : "1"} />
+            </ActionForm>
+          </Card>
+          <Table head={["Order", "Customer", "Status", "Discount", "Total", "Placed"]}>
+            {launch.orders.map((o) => (
+              <tr key={o.id}>
+                <Td className="font-mono">{o.orderNo}</Td>
+                <Td>
+                  {o.customer.name ?? "—"}
+                  <div className="text-xs text-gray-500">{o.customer.phone}</div>
+                </Td>
+                <Td>{o.status}</Td>
+                <Td>− {formatPaise(o.discountPaise)}</Td>
+                <Td>{formatPaise(o.totalPaise)}</Td>
+                <Td className="text-xs">{formatDateTime(o.createdAt)}</Td>
+              </tr>
+            ))}
+          </Table>
+        </section>
+      )}
       <section className="space-y-3">
         <h2 className="text-lg font-bold">Coupons</h2>
         <Card className="p-4">

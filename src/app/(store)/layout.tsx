@@ -9,9 +9,11 @@ import { NotificationBell } from "@/components/notification-bell";
 import { DownloadAppBanner, DownloadAppButton } from "@/components/install-app";
 import { BottomNav, CartButton, FloatingCartBar, LangToggle, LocationPicker } from "@/components/store/client-bits";
 import { ordersAreOpen } from "@/lib/order-window";
+import { getPublicLaunchOffer } from "@/server/launch-offer";
+import { LaunchOfferBanner } from "@/components/store/launch-offer-banner";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [{ t, lang }, user, settings, loc] = await Promise.all([getT(), getCurrentUser(), getSettings(), getStoreLocation()]);
+  const [{ t, lang }, user, settings, loc, launchOffer] = await Promise.all([getT(), getCurrentUser(), getSettings(), getStoreLocation(), getPublicLaunchOffer()]);
   const unread = user ? await db.notification.count({ where: { userId: user.id, readAt: null } }) : 0;
   const shops = loc ? await getShopsForLocation() : [];
   const serviceable = loc ? shops.some((s) => s.delivery?.serviceable) : null;
@@ -81,6 +83,11 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         {!ordersAreOpen() && (
           <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-950">
             {t("checkout.ordersPausedBanner")}
+          </div>
+        )}
+        {launchOffer.state !== "hidden" && (
+          <div className="mb-3">
+            <LaunchOfferBanner state={launchOffer.state} />
           </div>
         )}
         {children}
