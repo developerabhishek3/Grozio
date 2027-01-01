@@ -1,4 +1,4 @@
-/** Launch-day FIRST100 campaign. Customer APIs must never expose the redemption cap. */
+/** Launch-day FIRST100 campaign. Remaining counts stay off customer APIs. */
 export const LAUNCH_OFFER_CODE = "FIRST100";
 export const LAUNCH_OFFER_DISCOUNT_PAISE = 10_000;
 export const LAUNCH_OFFER_USAGE_LIMIT = 40;
@@ -26,7 +26,7 @@ export function launchOfferPublicState(coupon: {
   return "live";
 }
 
-/** Copy shown to customers. Never include remaining counts or the cap. */
+/** Copy shown to customers. */
 export const LAUNCH_OFFER_COPY = {
   live: [
     "Your first order is on us! Use FIRST100.",
@@ -34,7 +34,7 @@ export const LAUNCH_OFFER_COPY = {
     "A special DWAARTAK launch offer is waiting for you.",
   ],
   ended: [
-    "Today's free-order offer has ended. Thank you for celebrating our launch with DWAARTAK!",
-    "Today's launch offer has expired. You can still place your order at the regular price.",
+    "Today's 100 orders are completed.",
+    "If you want to order, you have to pay the real amount.",
   ],
 } as const;

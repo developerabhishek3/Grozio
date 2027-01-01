@@ -50,8 +50,8 @@ async function main() {
 
     await db.coupon.update({ where: { id: coupon.id }, data: { active: false, autoExpired: true } });
     const afterEnd = await buildQuote({ shopId: shop.id, items, drop, couponCode: "FIRST100", customerId: user.id });
-    if (afterEnd?.couponIssue !== "already_used" || afterEnd.couponWaived) {
-      throw new Error("repeat FIRST100 apply must stay blocked after the campaign ends");
+    if (afterEnd?.couponIssue !== "expired" || !afterEnd.couponWaived || afterEnd.discountPaise !== 0 || afterEnd.coupon) {
+      throw new Error("ended FIRST100 must waive the coupon and charge the regular amount");
     }
 
     console.log("FIRST100 one-time use ok: second apply blocked with already_used");

@@ -209,8 +209,8 @@ export const hi: Dict = {
   "launchOffer.liveTitle": "आपका पहला ऑर्डर हमारी तरफ़ से! FIRST100 लगाएँ।",
   "launchOffer.liveBody": "आज अपने पहले ऑर्डर पर ₹100 की छूट पाएँ!",
   "launchOffer.liveHint": "द्वार तक का खास लॉन्च ऑफ़र आपका इंतज़ार कर रहा है।",
-  "launchOffer.endedTitle": "आज का फ्री-ऑर्डर ऑफ़र समाप्त हो गया है। द्वार तक के लॉन्च में साथ देने के लिए धन्यवाद!",
-  "launchOffer.endedBody": "आज का लॉन्च ऑफ़र समाप्त हो गया है। आप सामान्य कीमत पर ऑर्डर कर सकते हैं।",
+  "launchOffer.endedTitle": "आज के 100 ऑर्डर पूरे हो गए हैं।",
+  "launchOffer.endedBody": "अगर आप ऑर्डर करना चाहते हैं तो आपको असली राशि देनी होगी।",
 
   "checkout.title": "चेकआउट",
   "checkout.address": "डिलीवरी का पता",

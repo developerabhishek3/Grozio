@@ -577,7 +577,8 @@ async function main() {
       endsAt: new Date("2027-01-01T23:59:59.999+05:30"),
       usageLimit: 40,
       perUserLimit: 1,
-      active: true,
+      active: false,
+      autoExpired: true,
     },
     update: {},
   });

@@ -4,7 +4,7 @@ import { inclusiveTax, bpsOf } from "@/lib/money";
 import { getSettings, type PlatformSettings } from "../settings";
 import { couponDiscount, quoteDelivery, type DeliveryQuote } from "../pricing";
 import { shopGate, type ShopGate } from "../shop-availability";
-import { isLaunchOfferCode } from "@/lib/launch-offer";
+import { isLaunchOfferCode, launchOfferPublicState } from "@/lib/launch-offer";
 
 export type CartLineInput = { variantId: string; qty: number };
 
@@ -135,7 +135,9 @@ export async function buildQuote(args: {
     const c = await db.coupon.findUnique({ where: { code } });
     const now = new Date();
     const launch = isLaunchOfferCode(code);
-    if (launch && c && args.customerId) {
+    if (launch && launchOfferPublicState(c, now) === "ended") {
+      couponIssue = "expired";
+    } else if (launch && c && args.customerId) {
       const prior = await db.couponRedemption.count({ where: { couponId: c.id, userId: args.customerId } });
       if (prior >= 1) couponIssue = "already_used";
     }
