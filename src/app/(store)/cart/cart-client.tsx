@@ -10,6 +10,7 @@ import { Alert, Button, Card, EmptyState, Input, LinkButton } from "@/components
 import { ordersAreOpen } from "@/lib/order-window";
 import { couponIssueKey } from "@/lib/coupon-issue";
 import { readCheckoutCoupon, subscribeCheckoutCoupon, writeCheckoutCoupon } from "@/lib/coupon-storage";
+import { InstagramLinkedText } from "@/components/store/instagram-linked-text";
 
 type QuoteLine = { variantId: string; variantLabel?: string; qty: number; requestedQty: number; stock: number; unitPricePaise: number; issue: string | null };
 type Quote = BillQuote & { ok: boolean; couponIssue: string | null; couponWaived?: boolean; coupon: { code: string } | null; lines: QuoteLine[]; belowMinOrderByPaise: number; gate: { orderable: boolean; reason?: string } };
@@ -132,7 +133,11 @@ function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: bo
             )}
           </div>
           <Bill q={q} />
-          {!ordersOpen && <Alert tone="yellow">{t("checkout.ordersPausedBanner")}</Alert>}
+          {!ordersOpen && (
+            <Alert tone="yellow">
+              <InstagramLinkedText text={t("checkout.ordersPausedBanner")} />
+            </Alert>
+          )}
           {loggedIn ? (
             <LinkButton href={`/checkout?shop=${sc.shopId}`} size="lg" className="w-full">
               {t("cart.checkout")} · {formatPaise(q.totalPaise)}

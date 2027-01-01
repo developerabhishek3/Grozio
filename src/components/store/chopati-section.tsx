@@ -16,7 +16,7 @@ export function ChopatiStatus({ shop, lang }: { shop: ShopView; lang: Lang }) {
         {live ? pick(lang, "Live now", "अभी लाइव") : pick(lang, "Closed now", "अभी बंद")}
       </span>
       <span className="rounded-full bg-white px-2.5 py-1 text-orange-950">
-        {pick(lang, "Daily · 3 PM – 7 PM", "रोज़ · दोपहर 3 – शाम 7 बजे")}
+        {pick(lang, "Daily · 3 PM – 8 PM", "रोज़ · दोपहर 3 – शाम 8 बजे")}
       </span>
     </div>
   );

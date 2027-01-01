@@ -1,5 +1,5 @@
 /**
- * Niwari Chopati evening street-food section. Orders accepted daily 3–7 PM IST.
+ * Niwari Chopati evening street-food section. Orders accepted daily 3–8 PM IST.
  *
  *   npx tsx prisma/seed-chopati-niwari.ts
  */
@@ -18,8 +18,8 @@ type MenuItem = {
   aliases?: string[];
 };
 
-const SHOP_DESCRIPTION = "Evening street food from Niwari Chopati: pani puri, momos, chowmein, french fries and dosa. Orders daily from 3 PM to 7 PM.";
-const SHOP_DESCRIPTION_HI = "निवाड़ी चौपाटी का शाम का स्ट्रीट फूड: पानी पूरी, मोमोज़, चाउमीन, फ्रेंच फ्राइज़ और डोसा। रोज़ दोपहर 3 बजे से शाम 7 बजे तक ऑर्डर।";
+const SHOP_DESCRIPTION = "Evening street food from Niwari Chopati: pani puri, momos, chowmein, french fries and dosa. Orders daily from 3 PM to 8 PM.";
+const SHOP_DESCRIPTION_HI = "निवाड़ी चौपाटी का शाम का स्ट्रीट फूड: पानी पूरी, मोमोज़, चाउमीन, फ्रेंच फ्राइज़ और डोसा। रोज़ दोपहर 3 बजे से शाम 8 बजे तक ऑर्डर।";
 
 export const CHOPATI_MENU: MenuItem[] = [
   { sections: ["chaat"], name: "Pani Puri", nameHi: "पानी पूरी", image: "pani-puri", variants: [{ label: "1 plate", unit: "plate", price: 30 }] },
@@ -151,6 +151,8 @@ export async function seedChopati(db: PrismaClient) {
               isVeg: item.sections.includes("momos") ? true : existing.isVeg ?? true,
               active: true,
               adminDisabled: false,
+              description: "Niwari Chopati street food. Available daily from 3 PM to 8 PM.",
+              descriptionHi: "निवाड़ी चौपाटी का स्ट्रीट फूड। रोज़ दोपहर 3 बजे से शाम 8 बजे तक उपलब्ध।",
               createdAt: new Date(Date.UTC(2026, 11, 1, 0, 0, i)),
             },
             include: { variants: { orderBy: { sortOrder: "asc" } } },
@@ -166,8 +168,8 @@ export async function seedChopati(db: PrismaClient) {
               taxRateBps: 500,
               isVeg: true,
               active: true,
-              description: "Niwari Chopati street food. Available daily from 3 PM to 7 PM.",
-              descriptionHi: "निवाड़ी चौपाटी का स्ट्रीट फूड। रोज़ दोपहर 3 बजे से शाम 7 बजे तक उपलब्ध।",
+              description: "Niwari Chopati street food. Available daily from 3 PM to 8 PM.",
+              descriptionHi: "निवाड़ी चौपाटी का स्ट्रीट फूड। रोज़ दोपहर 3 बजे से शाम 8 बजे तक उपलब्ध।",
               createdAt: new Date(Date.UTC(2026, 11, 1, 0, 0, i)),
             },
             include: { variants: true },
@@ -207,7 +209,7 @@ export async function seedChopati(db: PrismaClient) {
       }
     }
   }, { timeout: 30000 });
-  console.log(`Niwari Chopati ready: ${CHOPATI_MENU.length} menu items · 3 PM–7 PM IST · /shops/${CHOPATI_SLUG}`);
+  console.log(`Niwari Chopati ready: ${CHOPATI_MENU.length} menu items · 3 PM–8 PM IST · /shops/${CHOPATI_SLUG}`);
 }
 
 if (process.argv[1]?.includes("seed-chopati-niwari")) {

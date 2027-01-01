@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { AuthError, getCurrentUser } from "@/lib/auth/session";
 import { handle } from "@/server/http";
+import { showRiderContact } from "@/lib/order-contact";
 
 /** Latest shop / drop / rider pins for live order tracking (customer, rider, or admin). */
 export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
@@ -56,14 +57,15 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       etaMinutes: order.etaMinutes,
       shop: { lat: order.shop.lat, lng: order.shop.lng, name: order.shop.name, nameHi: order.shop.nameHi },
       drop: { lat: order.dropLat, lng: order.dropLng },
-      rider: order.rider
-        ? {
-            name: order.rider.fullName,
-            lat: order.rider.lastLat,
-            lng: order.rider.lastLng,
-            lastSeenAt: order.rider.lastSeenAt?.toISOString() ?? null,
-          }
-        : null,
+      rider:
+        order.rider && (!isCustomer || showRiderContact(order.status, true))
+          ? {
+              name: order.rider.fullName,
+              lat: order.rider.lastLat,
+              lng: order.rider.lastLng,
+              lastSeenAt: order.rider.lastSeenAt?.toISOString() ?? null,
+            }
+          : null,
       updatedAt: new Date().toISOString(),
     };
   });

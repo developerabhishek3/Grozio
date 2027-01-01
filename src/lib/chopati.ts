@@ -13,13 +13,13 @@ export const CHOPATI_CATEGORIES = [
 export type ChopatiCategory = (typeof CHOPATI_CATEGORIES)[number]["id"];
 
 export const CHOPATI_HOURS = Object.fromEntries(
-  ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, [["15:00", "19:00"]]]),
+  ["mon", "tue", "wed", "thu", "fri", "sat", "sun"].map((d) => [d, [["15:00", "20:00"]]]),
 );
 
-/** Chopati accepts orders every day from 3:00 PM until 7:00 PM IST. */
+/** Chopati accepts orders every day from 3:00 PM until 8:00 PM IST. */
 export function isChopatiLive(now = new Date()) {
   const { hhmm } = istParts(now);
-  return hhmm >= "15:00" && hhmm < "19:00";
+  return hhmm >= "15:00" && hhmm < "20:00";
 }
 
 export function chopatiCategory(tags: string[]): string | undefined {

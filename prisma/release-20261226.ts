@@ -71,6 +71,17 @@ main()
     await db.setting.create({ data: { key, value: { appliedAt: new Date().toISOString() } } });
     console.log("Chopati evening menu release applied.");
   })
+  .then(async () => {
+    const key = "release.20270101.chopati-hours-8pm";
+    if (await db.setting.findUnique({ where: { key } })) {
+      console.log("Chopati 3-8 PM hours release already applied.");
+      return;
+    }
+    const { seedChopati } = await import("./seed-chopati-niwari");
+    await seedChopati(db);
+    await db.setting.create({ data: { key, value: { appliedAt: new Date().toISOString() } } });
+    console.log("Chopati 3-8 PM hours release applied.");
+  })
   .catch((e) => {
     console.error(e);
     process.exitCode = 1;

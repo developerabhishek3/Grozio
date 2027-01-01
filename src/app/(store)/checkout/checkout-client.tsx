@@ -10,6 +10,7 @@ import { formatPaise } from "@/lib/money";
 import { Alert, Button, Card, EmptyState, Input, LinkButton, Textarea, cn } from "@/components/ui";
 import { couponIssueKey } from "@/lib/coupon-issue";
 import { readCheckoutCoupon, subscribeCheckoutCoupon, writeCheckoutCoupon } from "@/lib/coupon-storage";
+import { InstagramLinkedText } from "@/components/store/instagram-linked-text";
 
 type Addr = { id: string; label: string; text: string; isDefault: boolean };
 type Quote = BillQuote & { ok: boolean; couponIssue: string | null; couponWaived?: boolean; coupon: { code: string } | null; belowMinOrderByPaise: number; gate: { orderable: boolean }; lines: { issue: string | null; variantId: string; variantLabel?: string }[] };
@@ -211,7 +212,9 @@ export function CheckoutClient({
           )}
           {!ordersOpen && (
             <div className="mt-2">
-              <Alert tone="yellow">{t("checkout.ordersPausedBanner")}</Alert>
+              <Alert tone="yellow">
+                <InstagramLinkedText text={t("checkout.ordersPausedBanner")} />
+              </Alert>
             </div>
           )}
           <Button size="lg" className="mt-4 w-full" disabled={busy || (!ordersOpen ? !addressId : !q?.ok || !addressId)} onClick={place}>
@@ -226,7 +229,9 @@ export function CheckoutClient({
             <h2 id="orders-open-title" className="text-lg font-black text-brand-ink">
               {t("checkout.ordersOpenTitle")}
             </h2>
-            <p className="mt-2 text-sm leading-6 text-gray-600">{t("checkout.ordersOpenBody")}</p>
+            <p className="mt-2 text-sm leading-6 text-gray-600">
+              <InstagramLinkedText text={t("checkout.ordersOpenBody")} />
+            </p>
             <Button className="mt-5 w-full" autoFocus onClick={() => setLaunchNotice(false)}>
               {t("checkout.ordersOpenOk")}
             </Button>

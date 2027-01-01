@@ -5,7 +5,6 @@ import { requireUser } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
-import { displayPhone } from "@/lib/phone";
 import { formatDateTime, minutesUntil } from "@/lib/time";
 import { getSettings } from "@/server/settings";
 import { customerCancelMode, TRACKING_STEPS } from "@/server/order-state";
@@ -15,6 +14,8 @@ import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, Field, Select, Textarea, cn } from "@/components/ui";
 import { cancelMyOrder, createTicket, submitReview } from "@/app/actions/customer";
 import { ReorderButton } from "./order-actions";
+import { showCustomerSupport, showRiderContact, supportContacts } from "@/lib/order-contact";
+import { OrderRiderCard, OrderSupportCard } from "@/components/store/order-contacts";
 
 export const metadata = { title: "Order" };
 
@@ -47,10 +48,14 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
   const eta = order.placedAt && !["DELIVERED", "CANCELLED", "REJECTED", "REFUNDED"].includes(order.status) ? Math.max(1, Math.round(minutesUntil(new Date(order.placedAt.getTime() + order.etaMinutes * 60_000)))) : null;
   // After pickup the map shows the live arrival time, so don't show the original estimate next to it.
   const liveEta = ["PICKED_UP", "OUT_FOR_DELIVERY"].includes(order.status) && order.rider?.lastLat != null;
+  const support = supportContacts(settings.brand);
+  const showSupport = showCustomerSupport(order.status);
+  const showRider = showRiderContact(order.status, Boolean(order.rider?.user.phone));
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       {sp.placed && order.status !== "PENDING_PAYMENT" && order.status !== "PAYMENT_FAILED" && <Alert tone="green">✅ {t("status.PLACED")} — #{order.orderNo}</Alert>}
+      {showSupport && <OrderSupportCard orderNo={order.orderNo} phone={support.phone} whatsapp={support.whatsapp} email={support.email} t={t} />}
 
       <Card className="p-4">
         <div className="flex flex-wrap items-start justify-between gap-2">
@@ -114,19 +119,20 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
             status: order.status,
             shop: { lat: order.shop.lat, lng: order.shop.lng, name: order.shop.name, nameHi: order.shop.nameHi },
             drop: { lat: order.dropLat, lng: order.dropLng },
-            rider: order.rider
-              ? {
-                  name: order.rider.fullName,
-                  lat: order.rider.lastLat,
-                  lng: order.rider.lastLng,
-                  lastSeenAt: order.rider.lastSeenAt?.toISOString() ?? null,
-                }
-              : null,
+            rider:
+              showRider && order.rider
+                ? {
+                    name: order.rider.fullName,
+                    lat: order.rider.lastLat,
+                    lng: order.rider.lastLng,
+                    lastSeenAt: order.rider.lastSeenAt?.toISOString() ?? null,
+                  }
+                : null,
           }}
         />
       )}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className={`grid gap-4 ${showRider ? "md:grid-cols-2" : ""}`}>
         <Card className="p-4 text-sm">
           <div className="text-xs font-bold uppercase text-gray-500">{t("orders.shopDetails")}</div>
           <Link href={`/shops/${order.shop.slug}`} className="mt-1 block font-bold">
@@ -134,21 +140,7 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
           </Link>
           <div className="text-gray-600">{order.shop.addressLine}</div>
         </Card>
-        <Card className="p-4 text-sm">
-          <div className="text-xs font-bold uppercase text-gray-500">{t("orders.riderDetails")}</div>
-          {order.rider ? (
-            <>
-              <div className="mt-1 font-bold">🛵 {order.rider.fullName}</div>
-              {["RIDER_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY"].includes(order.status) && (
-                <a href={`tel:+${order.rider.user.phone}`} className="font-semibold text-brand-green">
-                  📞 {displayPhone(order.rider.user.phone)}
-                </a>
-              )}
-            </>
-          ) : (
-            <div className="mt-1 text-gray-500">—</div>
-          )}
-        </Card>
+        {showRider && order.rider && <OrderRiderCard name={order.rider.fullName} phone={order.rider.user.phone} t={t} />}
       </div>
 
       <Card className="p-4 text-sm">
@@ -211,11 +203,6 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
           shop={{ shopId: order.shop.id, shopName: order.shop.name, shopNameHi: order.shop.nameHi, shopSlug: order.shop.slug }}
           items={order.items.map((i) => ({ variantId: i.variantId, productId: i.productId, name: i.nameSnapshot, nameHi: i.nameHiSnapshot, label: i.variantLabel, pricePaise: i.variant.pricePaise, mrpPaise: i.variant.mrpPaise, imageUrl: i.variant.product.imageUrl, qty: i.qty }))}
         />
-        {settings.brand.whatsappNumber && (
-          <a href={`https://wa.me/${settings.brand.whatsappNumber}?text=${encodeURIComponent(`Order #${order.orderNo}`)}`} className="inline-flex h-10 items-center rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold">
-            💬 {t("orders.contactSupport")}
-          </a>
-        )}
       </div>
 
       {cancelMode !== "none" && (

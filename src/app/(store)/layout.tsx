@@ -11,6 +11,7 @@ import { BottomNav, CartButton, FloatingCartBar, LangToggle, LocationPicker } fr
 import { ordersAreOpen } from "@/lib/order-window";
 import { getPublicLaunchOffer } from "@/server/launch-offer";
 import { LaunchOfferBanner } from "@/components/store/launch-offer-banner";
+import { InstagramLinkedText } from "@/components/store/instagram-linked-text";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
   const [{ t, lang }, user, settings, loc, launchOffer] = await Promise.all([getT(), getCurrentUser(), getSettings(), getStoreLocation(), getPublicLaunchOffer()]);
@@ -82,7 +83,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <DownloadAppBanner />
         {!ordersAreOpen() && (
           <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-950">
-            {t("checkout.ordersPausedBanner")}
+            <InstagramLinkedText text={t("checkout.ordersPausedBanner")} />
           </div>
         )}
         {launchOffer.state !== "hidden" && (

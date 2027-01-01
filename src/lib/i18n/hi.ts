@@ -288,6 +288,10 @@ export const hi: Dict = {
   "orders.paymentStatus": "भुगतान",
   "orders.liveUpdates": "लाइव अपडेट चालू",
   "orders.contactSupport": "सहायता से संपर्क करें",
+  "orders.supportHelp": "ऑर्डर से जुड़ी किसी भी जानकारी या सहायता के लिए हमारी सपोर्ट टीम से संपर्क करें:",
+  "orders.supportPhone": "WhatsApp / फ़ोन",
+  "orders.supportEmail": "ईमेल",
+  "orders.callRider": "कॉल करें",
   "orders.refundInfo": "{amount} का रिफंड — {status}",
 
   "account.title": "मेरा खाता",

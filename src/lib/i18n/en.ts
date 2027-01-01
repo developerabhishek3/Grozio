@@ -297,6 +297,10 @@ export const en = {
   "orders.paymentStatus": "Payment",
   "orders.liveUpdates": "Live updates on",
   "orders.contactSupport": "Contact support",
+  "orders.supportHelp": "For any order-related queries or assistance, please contact our support team:",
+  "orders.supportPhone": "WhatsApp / Phone",
+  "orders.supportEmail": "Email",
+  "orders.callRider": "Call",
   "orders.refundInfo": "Refund of {amount} — {status}",
 
   // account

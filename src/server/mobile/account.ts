@@ -6,6 +6,8 @@ import { normalizeIndianMobile } from "@/lib/phone";
 import { customerCancel, OrderError } from "@/server/services/orders";
 import { notifyAdmins } from "@/server/notify";
 import { serializeAddress, serializeOrder } from "./serialize";
+import { getSettings } from "@/server/settings";
+import { showCustomerSupport, showRiderContact, supportContacts } from "@/lib/order-contact";
 
 const ANY = ["CUSTOMER", "VENDOR", "DELIVERY", "SUBADMIN", "ADMIN"] as const;
 
@@ -137,7 +139,12 @@ export async function mobileOrder(id: string) {
   if (!user) throw new AuthError("Please log in", 401);
   const order = await db.order.findUnique({
     where: { id },
-    include: { shop: true, items: true, history: { orderBy: { createdAt: "asc" } } },
+    include: {
+      shop: true,
+      items: true,
+      history: { orderBy: { createdAt: "asc" } },
+      rider: { include: { user: { select: { phone: true } } } },
+    },
   });
   if (!order) return { error: "Not found", status: 404 as const };
   const isOwner = order.customerId === user.id;
@@ -149,9 +156,29 @@ export async function mobileOrder(id: string) {
     const shop = profile ? await db.shop.findFirst({ where: { vendorId: profile.id } }) : null;
     if (!shop || shop.id !== order.shopId) return { error: "Forbidden", status: 403 as const };
   }
+  const payload = serializeOrder(order, { includeOtp: isOwner || isStaff });
+  if (!isOwner) {
+    return {
+      ok: true as const,
+      order: payload,
+      history: order.history.map((h) => ({
+        fromStatus: h.fromStatus,
+        toStatus: h.toStatus,
+        note: h.note,
+        createdAt: h.createdAt.toISOString(),
+      })),
+    };
+  }
+  const settings = await getSettings();
+  const support = supportContacts(settings.brand);
+  const riderVisible = showRiderContact(order.status, Boolean(order.rider?.user.phone));
   return {
     ok: true as const,
-    order: serializeOrder(order, { includeOtp: isOwner || isStaff }),
+    order: {
+      ...payload,
+      support: showCustomerSupport(order.status) ? support : null,
+      rider: riderVisible && order.rider ? { name: order.rider.fullName, phone: order.rider.user.phone } : null,
+    },
     history: order.history.map((h) => ({
       fromStatus: h.fromStatus,
       toStatus: h.toStatus,
