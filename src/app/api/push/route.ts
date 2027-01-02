@@ -6,7 +6,9 @@ import { pick } from "@/lib/i18n";
 import { isPushEndpoint } from "@/lib/push-events";
 import { rateLimit } from "@/lib/rate-limit";
 import { handle } from "@/server/http";
-import { pushPublicKey, pushToStaff } from "@/server/push";
+import { pushPublicKey, pushToRiders, pushToStaff } from "@/server/push";
+
+const PUSH_ROLES = ["ADMIN", "SUBADMIN", "DELIVERY"] as const;
 
 const schema = z.object({
   subscription: z.object({
@@ -19,7 +21,7 @@ const schema = z.object({
 
 export async function GET() {
   return handle(async () => {
-    await assertRole(["ADMIN", "SUBADMIN"]);
+    await assertRole([...PUSH_ROLES]);
     return { publicKey: pushPublicKey() };
   });
 }
@@ -27,7 +29,7 @@ export async function GET() {
 /** Saves this device for order alerts, or moves it to the current login. */
 export async function POST(req: Request) {
   return handle(async () => {
-    const user = await assertRole(["ADMIN", "SUBADMIN"]);
+    const user = await assertRole([...PUSH_ROLES]);
     if (!rateLimit(`push:${user.id}`, 30, 60_000).ok) throw new AuthError("Too many requests", 429);
     const { subscription, test } = schema.parse(await req.json());
     const data = { userId: user.id, sessionId: user.sessionId, p256dh: subscription.keys.p256dh, auth: subscription.keys.auth };
@@ -41,20 +43,17 @@ export async function POST(req: Request) {
     if (!test) return { ok: true, created };
 
     const { lang } = await getT();
-    const sent = await pushToStaff(
-      [
-        {
-          userId: user.id,
-          payload: {
-            title: pick(lang, "Order alerts are on ✅", "ऑर्डर अलर्ट चालू हैं ✅"),
-            body: pick(lang, "New orders will appear here even when DwaarTak is closed.", "द्वार तक बंद होने पर भी नए ऑर्डर यहाँ दिखेंगे।"),
-            link: "/subadmin",
-            tag: "alerts-on",
-          },
-        },
-      ],
-      subscription.endpoint,
-    );
+    const rider = user.role === "DELIVERY";
+    const payload = {
+      title: pick(lang, "Order alerts are on ✅", "ऑर्डर अलर्ट चालू हैं ✅"),
+      body: rider
+        ? pick(lang, "New delivery requests will appear here even when DwaarTak is closed.", "द्वार तक बंद होने पर भी नई डिलीवरी यहाँ दिखेंगी।")
+        : pick(lang, "New orders will appear here even when DwaarTak is closed.", "द्वार तक बंद होने पर भी नए ऑर्डर यहाँ दिखेंगे।"),
+      link: rider ? "/delivery" : "/subadmin",
+      tag: "alerts-on",
+    };
+    const messages = [{ userId: user.id, payload }];
+    const sent = rider ? await pushToRiders(messages, subscription.endpoint) : await pushToStaff(messages, subscription.endpoint);
     return { ok: true, created, sent: sent > 0 };
   });
 }

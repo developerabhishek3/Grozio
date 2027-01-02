@@ -13,7 +13,7 @@ import { readCheckoutCoupon, subscribeCheckoutCoupon, writeCheckoutCoupon } from
 import { InstagramLinkedText } from "@/components/store/instagram-linked-text";
 
 type Addr = { id: string; label: string; text: string; isDefault: boolean };
-type Quote = BillQuote & { ok: boolean; couponIssue: string | null; couponWaived?: boolean; coupon: { code: string } | null; belowMinOrderByPaise: number; gate: { orderable: boolean }; lines: { issue: string | null; variantId: string; variantLabel?: string }[] };
+type Quote = BillQuote & { ok: boolean; couponIssue: string | null; couponWaived?: boolean; coupon: { code: string } | null; belowMinOrderByPaise: number; gate: { orderable: boolean; reason?: string }; lines: { issue: string | null; variantId: string; variantLabel?: string }[] };
 
 function newKey() {
   if (typeof crypto.randomUUID === "function") return crypto.randomUUID().replace(/-/g, "");
@@ -205,6 +205,11 @@ export function CheckoutClient({
             </label>
           )}
           {q ? <Bill q={q} /> : <div className="h-24 animate-pulse rounded bg-gray-100" />}
+          {q && !q.gate.orderable && (
+            <div className="mt-2">
+              <Alert tone="red">{q.gate.reason === "closed" ? t("shop.closedNow") : q.gate.reason === "compliance" ? t("shop.compliancePending") : t("shop.notAccepting")}</Alert>
+            </div>
+          )}
           {q && q.belowMinOrderByPaise > 0 && (
             <div className="mt-2">
               <Alert tone="yellow">{t("cart.minOrderNote", { amount: formatPaise(q.belowMinOrderByPaise) })}</Alert>

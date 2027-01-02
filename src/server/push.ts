@@ -71,8 +71,11 @@ async function sendToDevice(device: Device, payload: PushPayload) {
   }
 }
 
-/** Never throws. Only signed-in, active admins and subadmins receive order alerts. */
-export async function pushToStaff(messages: { userId: string; payload: PushPayload }[], endpoint?: string): Promise<number> {
+async function pushToRoles(
+  messages: { userId: string; payload: PushPayload }[],
+  roles: ("ADMIN" | "SUBADMIN" | "DELIVERY")[],
+  endpoint?: string,
+): Promise<number> {
   try {
     if (messages.length === 0) return 0;
     const devices = await db.pushSubscription.findMany({
@@ -81,7 +84,7 @@ export async function pushToStaff(messages: { userId: string; payload: PushPaylo
         endpoint,
         // Logging out stops alerts. An expired login still gets them: tapping asks for login, then opens the order.
         session: { revokedAt: null },
-        user: { role: { in: ["ADMIN", "SUBADMIN"] }, status: "ACTIVE" },
+        user: { role: { in: roles }, status: "ACTIVE" },
       },
       select: { id: true, userId: true, endpoint: true, p256dh: true, auth: true },
     });
@@ -92,4 +95,14 @@ export async function pushToStaff(messages: { userId: string; payload: PushPaylo
     console.error("[push] failed", e);
     return 0;
   }
+}
+
+/** Never throws. Only signed-in, active admins and subadmins receive order alerts. */
+export async function pushToStaff(messages: { userId: string; payload: PushPayload }[], endpoint?: string): Promise<number> {
+  return pushToRoles(messages, ["ADMIN", "SUBADMIN"], endpoint);
+}
+
+/** Never throws. Only the listed active delivery riders receive these alerts. */
+export async function pushToRiders(messages: { userId: string; payload: PushPayload }[], endpoint?: string): Promise<number> {
+  return pushToRoles(messages, ["DELIVERY"], endpoint);
 }

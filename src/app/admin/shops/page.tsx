@@ -2,22 +2,38 @@ import Link from "next/link";
 import type { Prisma, ShopStatus } from "@prisma/client";
 import { db } from "@/lib/db";
 import { Badge, Input, LinkButton, PageHeader, Table, Td, cn } from "@/components/ui";
+import { ShopOpenControls } from "@/components/staff/shop-open-controls";
+import { getSettings } from "@/server/settings";
+import { shopGate } from "@/server/shop-availability";
 import { SHOP_TONE } from "./shared";
 
 export const metadata = { title: "Shops" };
 
 const STATUSES: ShopStatus[] = ["LEAD", "PENDING", "ACTIVE", "SUSPENDED", "DEACTIVATED"];
+const OPEN_LABELS = {
+  openNow: "Open now",
+  closedNow: "Closed now",
+  openShop: "Open shop",
+  closeShop: "Close shop",
+  useHours: "Use daily hours",
+  confirmOpen: "Open this shop now so customers can order?",
+  confirmClose: "Close this shop now and stop new orders?",
+  activateFirst: "Activate the shop before opening it.",
+};
 
 export default async function AdminShops({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
   const sp = await searchParams;
   const where: Prisma.ShopWhereInput = {};
   if (sp.status && STATUSES.includes(sp.status as ShopStatus)) where.status = sp.status as ShopStatus;
   if (sp.q) where.name = { contains: sp.q, mode: "insensitive" };
-  const shops = await db.shop.findMany({
-    where,
-    include: { vendor: { include: { user: { select: { phone: true } } } }, zone: { select: { name: true } }, _count: { select: { products: true, orders: true } } },
-    orderBy: [{ status: "asc" }, { name: "asc" }],
-  });
+  const [shops, settings] = await Promise.all([
+    db.shop.findMany({
+      where,
+      include: { vendor: { include: { user: { select: { phone: true } } } }, zone: { select: { name: true } }, _count: { select: { products: true, orders: true } } },
+      orderBy: [{ status: "asc" }, { name: "asc" }],
+    }),
+    getSettings(),
+  ]);
   return (
     <div>
       <PageHeader title="Shops" subtitle={`${shops.length} shown`} actions={<LinkButton href="/admin/shops/new">+ Add shop lead</LinkButton>} />
@@ -31,7 +47,7 @@ export default async function AdminShops({ searchParams }: { searchParams: Promi
           <Input name="q" defaultValue={sp.q} placeholder="Search shops" className="w-56" />
         </form>
       </div>
-      <Table head={["Shop", "Type", "Status", "Verification", "Vendor", "Zone", "Commission", "Products / orders"]}>
+      <Table head={["Shop", "Type", "Status", <span key="open" className="hidden md:inline">Open / close</span>, "Verification", "Vendor", "Zone", "Commission", "Products / orders"]}>
         {shops.map((s) => (
           <tr key={s.id}>
             <Td>
@@ -40,11 +56,16 @@ export default async function AdminShops({ searchParams }: { searchParams: Promi
               </Link>
               {s.featured && <Badge tone="purple" className="ml-1">Featured</Badge>}
               <div className="text-xs text-gray-500">{s.addressLine}</div>
+              <div className="mt-2 md:hidden">
+                <ShopOpenControls shopId={s.id} status={s.status} gate={shopGate(s, settings)} override={s.openOverride} labels={OPEN_LABELS} />
+              </div>
             </Td>
             <Td>{s.type}</Td>
             <Td>
               <Badge tone={SHOP_TONE[s.status]}>{s.status}</Badge>
-              {s.status === "ACTIVE" && !s.isAcceptingOrders && <div className="text-xs text-red-600">Paused</div>}
+            </Td>
+            <Td className="hidden md:table-cell">
+              <ShopOpenControls shopId={s.id} status={s.status} gate={shopGate(s, settings)} override={s.openOverride} labels={OPEN_LABELS} />
             </Td>
             <Td className="text-xs">
               <div>{s.ownerVerified ? "✅" : "⬜"} Owner</div>

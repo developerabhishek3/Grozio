@@ -102,7 +102,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             __html: `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__dtInstallPrompt=e;});window.addEventListener('appinstalled',function(){window.__dtInstallPrompt=null;});`,
           }}
         />
-        <Providers lang={lang} loggedIn={Boolean(user)} staff={user?.role === "ADMIN" || user?.role === "SUBADMIN"}>
+        <Providers lang={lang} loggedIn={Boolean(user)} staff={user?.role === "ADMIN" || user?.role === "SUBADMIN"} rider={user?.role === "DELIVERY"}>
           <InstallAppBanner />
           {children}
         </Providers>

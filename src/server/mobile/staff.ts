@@ -71,6 +71,9 @@ export async function mobileVendorAction(body: unknown) {
     z.object({ op: z.literal("updateStock"), variantId: z.string().min(1), stock: z.number().int().min(0).max(100000) }),
   ]).parse(body);
   if (data.op === "toggleAccepting") {
+    if (!shop.isAcceptingOrders && shop.openOverride === "CLOSED") {
+      return { error: "DwaarTak staff closed this shop. Ask them to open it again.", status: 403 as const };
+    }
     await db.shop.update({ where: { id: shop.id }, data: { isAcceptingOrders: !shop.isAcceptingOrders } });
     await audit({ actorId: user.id, actorRole: "VENDOR", action: shop.isAcceptingOrders ? "shop.pause" : "shop.resume", entity: "shop", entityId: shop.id });
     return { ok: true as const, isAcceptingOrders: !shop.isAcceptingOrders };

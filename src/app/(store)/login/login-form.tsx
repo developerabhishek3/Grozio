@@ -12,11 +12,13 @@ export function LoginForm({
   refCode,
   firebase = false,
   firebaseConfig,
+  localOtp = false,
 }: {
   next?: string;
   refCode?: string;
   firebase?: boolean;
   firebaseConfig?: FirebaseWebConfig;
+  localOtp?: boolean;
 }) {
   const { t, lang } = useI18n();
   const router = useRouter();
@@ -246,6 +248,11 @@ export function LoginForm({
           }}
         >
           <p className="text-sm text-gray-600">{t("auth.enterOtp", { phone: `+91\u00a0${phone}` })}</p>
+          {localOtp && (
+            <p className="rounded-xl border border-brand-green/30 bg-green-50 p-3 text-sm font-semibold text-brand-green">
+              {t("auth.devOtp", { code: "123456" })}
+            </p>
+          )}
           <div className="rounded-xl border border-brand-yellow/50 bg-brand-yellow/15 p-3 text-sm leading-5 text-brand-ink">
             {firebase && typeof window !== "undefined" && ["dwaartak.in", "www.dwaartak.in"].includes(window.location.hostname) ? (
               <p>

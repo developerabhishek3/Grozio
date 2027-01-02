@@ -9,6 +9,7 @@ import { shopGate } from "@/server/shop-availability";
 import { ActionForm } from "@/components/action-form";
 import { Alert, Badge, Card, Field, Input, PageHeader, Stat, Table, Td } from "@/components/ui";
 import { adminAttachVendor, adminReviewDocument, adminShopStatus, adminToggleProduct } from "@/app/actions/admin";
+import { ShopOpenControls } from "@/components/staff/shop-open-controls";
 import { AdminShopForm } from "../shop-form";
 import { SHOP_TONE } from "../shared";
 
@@ -65,6 +66,27 @@ export default async function AdminShop({ params }: { params: Promise<{ id: stri
         <Stat label="Balance due to vendor" value={formatPaise(bal.balance)} />
         <Stat label="Paid out" value={formatPaise(bal.paidOut)} />
       </div>
+
+      <Card className="space-y-3 p-4">
+        <h2 className="font-bold">Open or close shop</h2>
+        <p className="text-sm text-gray-600">Customers can order only while this shop is open. Closing it stops new orders immediately.</p>
+        <ShopOpenControls
+          shopId={shop.id}
+          status={shop.status}
+          gate={gate}
+          override={shop.openOverride}
+          labels={{
+            openNow: "Open now",
+            closedNow: "Closed now",
+            openShop: "Open shop",
+            closeShop: "Close shop",
+            useHours: "Use daily hours",
+            confirmOpen: "Open this shop now so customers can order?",
+            confirmClose: "Close this shop now and stop new orders?",
+            activateFirst: "Activate the shop before opening it.",
+          }}
+        />
+      </Card>
 
       <Card className="space-y-3 p-4">
         <h2 className="font-bold">Verification & status</h2>

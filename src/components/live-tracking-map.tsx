@@ -41,6 +41,8 @@ const NAVIGATE_EVENT = "dt:navigate";
 export type LiveTrackingMapProps = {
   orderId: string;
   height?: number;
+  /** Fill the parent instead of using a fixed pixel height. Parent must have a defined height. */
+  fill?: boolean;
   className?: string;
   initial?: {
     status: string;
@@ -262,12 +264,12 @@ function useRiderMotion() {
 }
 
 /** Rider button that shows the live route to the shop or customer on the map on the same page. */
-export function NavigateButton({ orderId, target, label }: { orderId: string; target: NavTarget; label: string }) {
+export function NavigateButton({ orderId, target, label, className }: { orderId: string; target: NavTarget; label: string; className?: string }) {
   return (
     <button
       type="button"
       onClick={() => window.dispatchEvent(new CustomEvent(NAVIGATE_EVENT, { detail: { orderId, target } }))}
-      className="font-semibold text-brand-green"
+      className={cn("font-semibold text-brand-green", className)}
     >
       🧭 {label}
     </button>
@@ -291,6 +293,7 @@ function useNavTarget(orderId: string, el: RefObject<HTMLDivElement | null>) {
 
 function TrackingChrome({
   height,
+  fill,
   className,
   live,
   data,
@@ -302,6 +305,7 @@ function TrackingChrome({
   children,
 }: {
   height: number;
+  fill?: boolean;
   className?: string;
   live: boolean;
   data: TrackPayload | null;
@@ -331,14 +335,14 @@ function TrackingChrome({
   } else if (data?.phase === "to_shop") headline = hi ? "राइडर दुकान की ओर जा रहा है" : "Rider is going to the shop";
 
   return (
-    <div className={cn("overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm", className)}>
+    <div className={cn("overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm", fill && "flex h-full min-h-0 w-full flex-col rounded-none border-0 shadow-none", className)}>
       {headline && !target && (
-        <div className="bg-brand-green px-4 py-3 text-lg font-black text-white" aria-live="polite">
+        <div className={cn("bg-brand-green px-4 py-3 text-lg font-black text-white", fill && "truncate px-3 py-2 text-sm")} aria-live="polite">
           🛵 {headline}
         </div>
       )}
-      <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-3 py-2 text-xs">
-        <span className="font-bold text-gray-700">
+      <div className={cn("flex items-center justify-between gap-2 border-b border-gray-100 px-3 py-2 text-xs", fill && "flex-nowrap py-1")}>
+        <span className={cn("font-bold text-gray-700", fill && "min-w-0 truncate")}>
           {lang === "hi" ? "लाइव ट्रैकिंग" : "Live tracking"}
           {data?.rider?.name ? ` · ${data.rider.name}` : ""}
         </span>
@@ -359,7 +363,7 @@ function TrackingChrome({
               {lang === "hi" ? "सैटेलाइट" : "Satellite"}
             </button>
           </div>
-          <span className={cn("inline-flex items-center gap-1 font-semibold", live ? "text-brand-green" : "text-gray-400")}>
+          <span className={cn("inline-flex items-center gap-1 font-semibold", live ? "text-brand-green" : "text-gray-400", fill && "max-sm:hidden")}>
             <span className={cn("h-2 w-2 rounded-full", live ? "animate-pulse bg-brand-green" : "bg-gray-300")} />
             {live ? t("orders.liveUpdates") : lang === "hi" ? "कनेक्ट हो रहा…" : "Connecting…"}
           </span>
@@ -383,10 +387,10 @@ function TrackingChrome({
           </button>
         </div>
       )}
-      <div style={{ height }} className="gz-map relative w-full bg-[#e8eef3]">
+      <div style={fill ? undefined : { height }} className={cn("gz-map relative w-full bg-[#e8eef3]", fill && "min-h-0 flex-1")}>
         {children}
       </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 bg-gray-50 px-3 py-2 text-xs text-gray-600">
+      <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-gray-100 bg-gray-50 px-3 py-2 text-xs text-gray-600", fill && "hidden")}>
         <span className="inline-flex items-center gap-1 font-semibold text-[#E23744]">🏪 {lang === "hi" ? "पिकअप (दुकान)" : "Pickup (shop)"}</span>
         <span className="inline-flex items-center gap-1 font-semibold text-[#0C831F]">🏠 {lang === "hi" ? "डिलीवरी (घर)" : "Drop (home)"}</span>
         <span className="inline-flex items-center gap-1 font-semibold text-[#2563EB]">🛵 {lang === "hi" ? "राइडर" : "Rider"}</span>
@@ -424,7 +428,7 @@ function TrackingChrome({
 }
 
 /** Google Maps — Zomato/Blinkit-style streets + Routes API. */
-function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTrackingMapProps) {
+function GoogleLiveMap({ orderId, height = 400, fill, className, initial }: LiveTrackingMapProps) {
   const { lang } = useI18n();
   const apiKey = googleMapsBrowserKey();
   const el = useRef<HTMLDivElement>(null);
@@ -495,6 +499,24 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
     if (!ready || !map) return;
     map.setMapTypeId(mode === "satellite" ? "hybrid" : "roadmap");
   }, [mode, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!ready || !map || !el.current) return;
+    const fix = () => window.google?.maps.event.trigger(map, "resize");
+    requestAnimationFrame(fix);
+    const t1 = window.setTimeout(fix, 120);
+    const t2 = window.setTimeout(fix, 400);
+    const obs = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fix) : null;
+    obs?.observe(el.current);
+    window.addEventListener("resize", fix);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      obs?.disconnect();
+      window.removeEventListener("resize", fix);
+    };
+  }, [ready]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -569,7 +591,7 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
       lastFitKeyRef.current = fitKey;
       const bounds = new gmaps.LatLngBounds();
       for (const p of framed) bounds.extend({ lat: p.lat, lng: p.lng });
-      map.fitBounds(bounds, { top: 72, bottom: 48, left: 48, right: 48 });
+      map.fitBounds(bounds, { top: 72, bottom: fill ? 240 : 48, left: 48, right: 48 });
     }
 
     const ends = routeEndpoints(data, target);
@@ -590,14 +612,14 @@ function GoogleLiveMap({ orderId, height = 400, className, initial }: LiveTracki
   }, [data, lang, ready, target, motion]);
 
   return (
-    <TrackingChrome height={height} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode} target={target} onStopNavigation={() => setTarget(null)}>
+    <TrackingChrome height={height} fill={fill} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode} target={target} onStopNavigation={() => setTarget(null)}>
       <div ref={el} className="absolute inset-0" />
     </TrackingChrome>
   );
 }
 
 /** Leaflet fallback when Google key is missing. */
-function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrackingMapProps) {
+function LeafletLiveMap({ orderId, height = 400, fill, className, initial }: LiveTrackingMapProps) {
   const { lang } = useI18n();
   const el = useRef<HTMLDivElement>(null);
   const mapRef = useRef<LMap | null>(null);
@@ -752,7 +774,7 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
       const spanKm = haversineKm(data.shop.lat, data.shop.lng, data.drop.lat, data.drop.lng);
       const maxZoom = spanKm < 1 ? 17 : spanKm < 3 ? 16 : 15;
       programmaticMoveRef.current = true;
-      map.fitBounds(bounds, { paddingTopLeft: [36, 72], paddingBottomRight: [36, 36], maxZoom, animate: true });
+      map.fitBounds(bounds, { paddingTopLeft: [36, 72], paddingBottomRight: [36, fill ? 240 : 36], maxZoom, animate: true });
       window.setTimeout(() => {
         programmaticMoveRef.current = false;
       }, 900);
@@ -791,7 +813,7 @@ function LeafletLiveMap({ orderId, height = 400, className, initial }: LiveTrack
   }, [data, lang, mapReady, target, motion]);
 
   return (
-    <TrackingChrome height={height} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode} target={target} onStopNavigation={() => setTarget(null)}>
+    <TrackingChrome height={height} fill={fill} className={className} live={live} data={data} routeInfo={routeInfo} mode={mode} setMode={setMode} target={target} onStopNavigation={() => setTarget(null)}>
       <div ref={el} className="absolute inset-0" />
     </TrackingChrome>
   );

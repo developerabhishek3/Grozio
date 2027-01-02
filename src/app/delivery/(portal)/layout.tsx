@@ -20,7 +20,7 @@ export default async function DeliveryLayout({ children }: { children: React.Rea
     { href: "/delivery/earnings", label: t("rider.earnings"), icon: "💰" },
   ];
   return (
-    <PortalShell title={t("rider.portal")} nav={nav}>
+    <PortalShell title={t("rider.portal")} nav={nav} orderAlerts>
       {rider.verificationStatus === "PENDING" && (
         <div className="mb-3">
           <Alert tone="yellow">⏳ {t("rider.notVerified")}</Alert>

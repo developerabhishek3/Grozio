@@ -138,7 +138,9 @@ function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: bo
               <InstagramLinkedText text={t("checkout.ordersPausedBanner")} />
             </Alert>
           )}
-          {loggedIn ? (
+          {!q.gate.orderable ? (
+            <p className="text-sm font-semibold text-red-700">{q.gate.reason === "closed" ? t("shop.closedNow") : q.gate.reason === "compliance" ? t("shop.compliancePending") : t("shop.notAccepting")}</p>
+          ) : loggedIn ? (
             <LinkButton href={`/checkout?shop=${sc.shopId}`} size="lg" className="w-full">
               {t("cart.checkout")} · {formatPaise(q.totalPaise)}
             </LinkButton>

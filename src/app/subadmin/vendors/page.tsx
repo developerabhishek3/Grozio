@@ -5,10 +5,13 @@ import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { requireSubadmin } from "@/server/subadmin";
 import { ACTIVE_STATUSES } from "@/server/order-state";
-import { subadminToggleShop, updateVendorContact } from "@/app/actions/subadmin";
+import { updateVendorContact } from "@/app/actions/subadmin";
 import { ActionForm } from "@/components/action-form";
+import { ShopOpenControls } from "@/components/staff/shop-open-controls";
 import { CallLink, VendorContact } from "@/components/vendor-contact";
 import { Badge, Card, EmptyState, Field, Input, PageHeader } from "@/components/ui";
+import { getSettings } from "@/server/settings";
+import { shopGate } from "@/server/shop-availability";
 
 export const metadata = { title: "Vendor contacts" };
 
@@ -34,13 +37,13 @@ export default async function SubadminVendors({ searchParams }: { searchParams: 
         }
       : {}),
   };
-  const [shops, unlinked] = await Promise.all([
+  const [shops, unlinked, settings] = await Promise.all([
     db.shop.findMany({
       where,
       orderBy: { name: "asc" },
       select: {
-        id: true, name: true, nameHi: true, addressLine: true, landmark: true, contactPhone: true,
-        status: true, isAcceptingOrders: true,
+        id: true, name: true, nameHi: true, slug: true, addressLine: true, landmark: true, contactPhone: true,
+        status: true, type: true, complianceVerified: true, isAcceptingOrders: true, openingHours: true, openOverride: true,
         zone: { select: { name: true } },
         vendor: { select: { ownerName: true, user: { select: { phone: true, name: true } } } },
         _count: { select: { orders: { where: { status: { in: ACTIVE_STATUSES } } } } },
@@ -56,6 +59,7 @@ export default async function SubadminVendors({ searchParams }: { searchParams: 
           select: { id: true, ownerName: true, user: { select: { phone: true } } },
           orderBy: { ownerName: "asc" },
         }),
+    getSettings(),
   ]);
 
   return (
@@ -76,31 +80,35 @@ export default async function SubadminVendors({ searchParams }: { searchParams: 
             <div className="flex flex-wrap gap-2">
               <Badge tone={s.status === "ACTIVE" ? "green" : "gray"}>{s.status}</Badge>
               {s.zone && <Badge>{s.zone.name}</Badge>}
-              <Badge tone={s.isAcceptingOrders ? "blue" : "red"}>
-                {s.isAcceptingOrders ? l("Accepting orders", "ऑर्डर ले रहे हैं") : l("Orders paused", "ऑर्डर रुके हैं")}
-              </Badge>
             </div>
+            <ShopOpenControls
+              shopId={s.id}
+              status={s.status}
+              gate={shopGate(s, settings)}
+              override={s.openOverride}
+              labels={{
+                openNow: l("Open now", "अभी खुली है"),
+                closedNow: l("Closed now", "अभी बंद है"),
+                openShop: l("Open shop", "दुकान खोलें"),
+                closeShop: l("Close shop", "दुकान बंद करें"),
+                useHours: l("Use daily hours", "रोज़ के समय पर चलाएँ"),
+                confirmOpen: l("Open this shop now so customers can order?", "अभी यह दुकान खोलें ताकि ग्राहक ऑर्डर कर सकें?"),
+                confirmClose: l("Close this shop now and stop new orders?", "अभी यह दुकान बंद करें और नए ऑर्डर रोकें?"),
+                activateFirst: l("Activate the shop before opening it.", "दुकान खोलने से पहले उसे सक्रिय करें।"),
+              }}
+            />
             <VendorContact shop={s} lang={lang} />
             <Link href={`/subadmin?tab=all&shop=${s.id}`} className="inline-block text-sm font-semibold text-brand-green">
               {l("View orders", "ऑर्डर देखें")} · {s._count.orders} {l("active", "सक्रिय")}
             </Link>
             <details className="rounded-lg border p-3" open={!!shopId && !s.contactPhone}>
-              <summary className="cursor-pointer text-sm font-semibold">{l("Manage shop contact and availability", "दुकान का संपर्क और उपलब्धता बदलें")}</summary>
+              <summary className="cursor-pointer text-sm font-semibold">{l("Manage shop contact", "दुकान का संपर्क बदलें")}</summary>
               <div className="mt-3 space-y-3">
                 <ActionForm action={updateVendorContact} submitLabel={l("Save contact", "संपर्क सेव करें")} submitVariant="secondary" className="space-y-2">
                   <input type="hidden" name="shopId" value={s.id} />
                   <Field label={l("Shop mobile number", "दुकान का मोबाइल नंबर")} required>
                     <Input name="phone" type="tel" required defaultValue={s.contactPhone ?? ""} />
                   </Field>
-                </ActionForm>
-                <ActionForm
-                  action={subadminToggleShop}
-                  submitLabel={s.isAcceptingOrders ? l("Pause new orders", "नए ऑर्डर रोकें") : l("Resume new orders", "नए ऑर्डर फिर शुरू करें")}
-                  submitVariant="secondary"
-                  confirm={s.isAcceptingOrders ? l("Pause new orders for this shop?", "इस दुकान के नए ऑर्डर रोकें?") : l("Resume new orders for this shop?", "इस दुकान के नए ऑर्डर फिर शुरू करें?")}
-                >
-                  <input type="hidden" name="shopId" value={s.id} />
-                  <input type="hidden" name="accepting" value={s.isAcceptingOrders ? "false" : "true"} />
                 </ActionForm>
               </div>
             </details>

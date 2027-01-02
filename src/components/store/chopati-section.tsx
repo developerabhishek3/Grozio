@@ -57,9 +57,14 @@ export async function ChopatiSection({ shops, lang, t }: { shops: ShopView[]; la
       <div className="mt-3">
         <ChopatiStatus shop={shop} lang={lang} />
       </div>
-      {!shop.gate.orderable && shop.gate.reason === "closed" && (
+      {!shop.gate.orderable && shop.gate.reason === "closed" && shop.openOverride !== "CLOSED" && (
         <p className="mt-2 text-xs text-gray-700">
           {pick(lang, "Browse the menu now. Ordering opens daily at 3 PM.", "अभी मेनू देखें। ऑर्डर रोज़ दोपहर 3 बजे शुरू होंगे।")}
+        </p>
+      )}
+      {!shop.gate.orderable && shop.openOverride === "CLOSED" && (
+        <p className="mt-2 text-xs text-gray-700">
+          {pick(lang, "This shop is closed now. Ordering will start when it opens again.", "यह दुकान अभी बंद है। खुलने पर ऑर्डर शुरू होंगे।")}
         </p>
       )}
       <HScroll className="mt-3 flex gap-2 pb-1">

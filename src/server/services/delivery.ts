@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { haversineKm } from "@/lib/geo";
 import { publish } from "../realtime";
 import { notifyUser } from "../notify";
+import { pushToRiders } from "../push";
 import { getSettings } from "../settings";
 import { postDeliveredOrder } from "./ledger";
 import { OrderError, transitionOrder } from "./orders";
@@ -19,7 +20,7 @@ async function activeLoad(riderId: string) {
 export async function offerToRider(orderId: string, riderId: string, mode: "MANUAL" | "AUTO", assignedBy: string | null) {
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: { shop: true } });
   if (!(ASSIGNABLE as readonly string[]).includes(order.status)) throw new OrderError("not_assignable");
-  const rider = await db.deliveryProfile.findUniqueOrThrow({ where: { id: riderId } });
+  const rider = await db.deliveryProfile.findUniqueOrThrow({ where: { id: riderId }, include: { user: { select: { lang: true } } } });
   if (rider.verificationStatus !== "VERIFIED" || !rider.active) throw new OrderError("rider_not_verified");
 
   const assignment = await db.$transaction(async (tx) => {
@@ -33,8 +34,24 @@ export async function offerToRider(orderId: string, riderId: string, mode: "MANU
     return tx.deliveryAssignment.create({ data: { orderId, riderId, mode, assignedBy } });
   });
 
-  await notifyUser(rider.userId, "assignment.offered", `New delivery · #${order.orderNo}`, `${order.shop.name} → ${(order.addressSnapshot as { locality?: string }).locality ?? ""}`, `/delivery/assignments/${orderId}`);
+  const locality = (order.addressSnapshot as { locality?: string }).locality ?? "";
+  const link = `/delivery/assignments/${orderId}`;
+  const lang = rider.user.lang === "hi" ? "hi" : "en";
+  await notifyUser(rider.userId, "assignment.offered", `New delivery · #${order.orderNo}`, `${order.shop.name} → ${locality}`, link, orderId);
   await publish({ type: "assignment.offered", userIds: [rider.userId], orderId, sound: true, title: `#${order.orderNo}` });
+  // Reaches the assigned rider whose app is closed. Tapping opens that assignment.
+  void pushToRiders([
+    {
+      userId: rider.userId,
+      payload: {
+        title: lang === "hi" ? `नई डिलीवरी · #${order.orderNo}` : `New delivery · #${order.orderNo}`,
+        body: `${lang === "hi" ? order.shop.nameHi || order.shop.name : order.shop.name} → ${locality}`,
+        link,
+        tag: orderId,
+        action: lang === "hi" ? "ऑर्डर खोलें" : "Open order",
+      },
+    },
+  ]);
   return assignment;
 }
 

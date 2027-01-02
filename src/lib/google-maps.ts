@@ -18,7 +18,11 @@ export type GMaps = {
   SymbolPath: { CIRCLE: unknown };
   MapTypeControlStyle: { DROPDOWN_MENU: unknown; HORIZONTAL_BAR: unknown };
   ControlPosition: { TOP_LEFT: unknown; TOP_RIGHT: unknown; RIGHT_TOP: unknown; BOTTOM_RIGHT: unknown };
-  event: { addListener: (t: unknown, name: string, fn: (...args: unknown[]) => void) => unknown; removeListener: (l: unknown) => void };
+  event: {
+    addListener: (t: unknown, name: string, fn: (...args: unknown[]) => void) => unknown;
+    removeListener: (l: unknown) => void;
+    trigger: (t: unknown, name: string, ...args: unknown[]) => void;
+  };
 };
 
 export type GMap = {

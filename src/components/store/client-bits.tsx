@@ -47,7 +47,7 @@ export function CartButton() {
   const n = cartCount(cart);
   const total = Object.values(cart).reduce((s, sc) => s + Object.values(sc.lines).reduce((m, l) => m + l.qty * l.pricePaise, 0), 0);
   return (
-    <Link href="/cart" className="hidden h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand-green px-2.5 text-sm font-bold text-white md:inline-flex xl:gap-2 xl:px-3">
+    <Link href="/cart" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand-green px-2.5 text-sm font-bold text-white xl:gap-2 xl:px-3">
       <span aria-hidden>🛒</span>
       {n > 0 ? (
         <>

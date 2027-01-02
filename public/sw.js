@@ -69,7 +69,7 @@ self.addEventListener("fetch", (e) => {
   }
 });
 
-// Order alerts for admins and subadmins. These arrive even when DwaarTak is closed.
+// Order alerts for admins, subadmins, and assigned delivery riders. These arrive even when DwaarTak is closed.
 self.addEventListener("push", (e) => {
   let data = {};
   try {
@@ -120,7 +120,12 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-      const isPortal = (c) => /^\/(sub)?admin(\/|$)/.test(new URL(c.url).pathname);
+      const targetPath = target.pathname;
+      const isPortal = (c) => {
+        const path = new URL(c.url).pathname;
+        if (targetPath.startsWith("/delivery")) return /^\/delivery(\/|$)/.test(path);
+        return /^\/(sub)?admin(\/|$)/.test(path);
+      };
       const client = windows.find((c) => c.url === target.href) || windows.find(isPortal) || windows[0];
       if (client) {
         try {

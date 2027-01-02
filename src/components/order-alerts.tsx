@@ -47,6 +47,7 @@ export function OrderAlerts() {
   const { lang } = useI18n();
   const hi = lang === "hi";
   const path = usePathname();
+  const rider = path.startsWith("/delivery");
   const [state, setState] = useState<State>("checking");
   const [busy, setBusy] = useState(false);
 
@@ -81,7 +82,7 @@ export function OrderAlerts() {
   }, [sync]);
 
   useEffect(() => {
-    const orderId = path.match(/^\/(?:sub)?admin\/orders\/([^/]+)$/)?.[1];
+    const orderId = path.match(/^\/(?:sub)?admin\/orders\/([^/]+)$/)?.[1] ?? path.match(/^\/delivery\/assignments\/([^/]+)$/)?.[1];
     if (orderId) void clearOrderNotification(orderId).catch(() => {});
   }, [path]);
 
@@ -126,7 +127,13 @@ export function OrderAlerts() {
 
   const text = {
     connecting: hi ? "अलर्ट चालू हो रहे हैं। इसमें एक मिनट तक लग सकता है।" : "Turning on alerts. This can take up to a minute.",
-    ask: hi ? "ऐप बंद होने पर भी नए ऑर्डर की सूचना पाएँ।" : "Get new orders on this device even when the app is closed.",
+    ask: rider
+      ? hi
+        ? "ऐप बंद होने पर भी नई डिलीवरी की सूचना पाएँ।"
+        : "Get new delivery requests on this device even when the app is closed."
+      : hi
+        ? "ऐप बंद होने पर भी नए ऑर्डर की सूचना पाएँ।"
+        : "Get new orders on this device even when the app is closed.",
     failed: hi ? "अलर्ट चालू नहीं हो सके। इंटरनेट जाँचें और फिर कोशिश करें।" : "Alerts could not be turned on. Check your internet and try again.",
     install: hi ? "iPhone पर अलर्ट के लिए पहले द्वार तक को होम स्क्रीन पर जोड़ें, फिर वहीं से खोलें।" : "On iPhone, first add DwaarTak to your Home Screen, then open it from there to turn on alerts.",
     blocked: hi ? "इस डिवाइस पर सूचनाएँ बंद हैं। ब्राउज़र या ऐप की सेटिंग में द्वार तक के लिए सूचनाओं को अनुमति दें।" : "Notifications are blocked on this device. Allow them for DwaarTak in your browser or app settings.",

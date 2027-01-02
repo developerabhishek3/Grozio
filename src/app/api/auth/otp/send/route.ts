@@ -7,6 +7,7 @@ import { makeT } from "@/lib/i18n";
 import { smsOtpConfigured } from "@/server/messaging";
 import { sendLoginOtp } from "@/server/otp";
 import { env } from "@/lib/env";
+import { localDevOtpEnabled } from "@/lib/local-otp";
 import { firebaseClientConfig } from "@/server/firebase-auth";
 import { startFirebaseLogin } from "@/server/firebase-otp";
 import { handle, limitByIp } from "@/server/http";
@@ -18,6 +19,13 @@ export async function POST(req: Request) {
     const { phone } = z.object({ phone: z.string().max(20) }).parse(await req.json());
     const normalized = normalizeIndianMobile(phone);
     if (!normalized) return NextResponse.json({ error: t("auth.invalidPhone") }, { status: 400 });
+
+    if (localDevOtpEnabled()) {
+      return NextResponse.json(
+        { ok: true, phone: normalized, expiresInSec: 300, provider: "local" },
+        { headers: { "Cache-Control": "no-store" } },
+      );
+    }
 
     // Fail closed when real SMS delivery is not configured.
     if (!smsOtpConfigured()) {

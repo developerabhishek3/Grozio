@@ -24,7 +24,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-screen flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2 md:gap-3 md:px-4 xl:gap-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 md:gap-3 md:px-4 xl:flex-nowrap xl:gap-6">
           <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-xl font-black tracking-tight md:text-2xl">
             {(() => {
               const [a, b] =
@@ -43,30 +43,22 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           <form action="/search" className="hidden min-w-[12rem] flex-1 xl:block" role="search">
             <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-gray-50 px-4 text-sm outline-none focus:border-brand-green" aria-label={t("common.search")} />
           </form>
-          <div className="ml-auto flex shrink-0 items-center gap-1.5 md:gap-2">
-            <DownloadAppButton className="hidden xl:inline-flex" />
+          <div className="flex w-full flex-wrap items-center justify-end gap-1.5 xl:ml-auto xl:w-auto xl:gap-2">
+            <DownloadAppButton className="inline-flex" />
             <LangToggle />
             {user && <NotificationBell initialUnread={unread} />}
             {roleHome && (
               <Link
                 href={roleHome}
-                className="hidden shrink-0 rounded-lg bg-gray-900 px-2.5 py-2 text-xs font-bold text-white md:inline-block xl:px-3"
+                className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-gray-900 px-2.5 py-2 text-xs font-bold text-white xl:px-3"
                 title={user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
               >
-                <span className="xl:hidden" aria-hidden>
-                  ⚙️
-                </span>
-                <span className="hidden xl:inline">
-                  {user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
-                </span>
-                <span className="sr-only xl:hidden">
-                  {user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
-                </span>
+                {user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
               </Link>
             )}
             <Link
               href={user ? "/account" : "/login"}
-              className="hidden max-w-[5.5rem] truncate text-sm font-semibold lg:inline xl:max-w-[9rem]"
+              className="inline-flex min-h-11 max-w-[8rem] items-center truncate text-sm font-semibold xl:max-w-[9rem]"
               title={user?.name ?? undefined}
             >
               {user ? (user.name ?? t("common.account")) : t("common.login")}

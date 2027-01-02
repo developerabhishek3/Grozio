@@ -46,6 +46,12 @@ enum ShopStatus {
   DEACTIVATED
 }
 
+enum ShopOpenOverride {
+  AUTO // follow opening hours and the shop's own pause switch
+  OPEN // staff opened the shop now, even outside daily hours
+  CLOSED // staff closed the shop now, even during daily hours
+}
+
 enum VerificationStatus {
   PENDING
   VERIFIED
@@ -404,6 +410,7 @@ model Shop {
   acceptanceTimeoutSec Int        @default(180)
   openingHours         Json       // { mon: [["08:00","21:00"]], ... }
   isAcceptingOrders    Boolean    @default(true) // vendor's manual open/close switch
+  openOverride         ShopOpenOverride @default(AUTO) // admin/subadmin open-now or close-now
   featured             Boolean    @default(false)
   ratingAvg            Float      @default(0)
   ratingCount          Int        @default(0)

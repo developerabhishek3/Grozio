@@ -416,6 +416,13 @@ export async function vendorOrderAction(): Promise<ActionResult> {
 export async function toggleAccepting(): Promise<ActionResult> {
   return runAction(async () => {
     const { user, shop } = await assertVendorShop();
+    if (!shop.isAcceptingOrders && shop.openOverride === "CLOSED") {
+      const { getLang } = await import("@/lib/i18n/server");
+      return {
+        ok: false,
+        error: (await getLang()) === "hi" ? "यह दुकान DwaarTak स्टाफ ने बंद की है। दोबारा खोलने के लिए उनसे कहें।" : "DwaarTak staff closed this shop. Ask them to open it again.",
+      };
+    }
     await db.shop.update({ where: { id: shop.id }, data: { isAcceptingOrders: !shop.isAcceptingOrders } });
     await audit({ actorId: user.id, actorRole: "VENDOR", action: shop.isAcceptingOrders ? "shop.pause" : "shop.resume", entity: "shop", entityId: shop.id });
     revalidatePath("/vendor", "layout");

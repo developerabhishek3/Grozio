@@ -7,6 +7,7 @@ import { normalizeIndianMobile } from "@/lib/phone";
 import { getLang } from "@/lib/i18n/server";
 import { makeT } from "@/lib/i18n";
 import { env } from "@/lib/env";
+import { isLocalDevOtp, localDevOtpEnabled } from "@/lib/local-otp";
 import { verifyLoginOtp } from "@/server/otp";
 import { FirebaseUnavailableError, firebaseClientConfig } from "@/server/firebase-auth";
 import { verifyFirebaseLogin } from "@/server/firebase-otp";
@@ -30,7 +31,9 @@ export async function POST(req: Request) {
     if (!phone) return NextResponse.json({ error: t("auth.invalidPhone") }, { status: 400 });
 
     let result: Awaited<ReturnType<typeof verifyLoginOtp>> = "invalid";
-    if (env.smsProvider === "firebase") {
+    if (localDevOtpEnabled()) {
+      result = isLocalDevOtp(body.code) ? "ok" : "invalid";
+    } else if (env.smsProvider === "firebase") {
       if (!firebaseClientConfig()) return NextResponse.json({ error: t("auth.smsNotConfigured") }, { status: 503 });
       if (body.idToken && body.challengeId) {
         try {

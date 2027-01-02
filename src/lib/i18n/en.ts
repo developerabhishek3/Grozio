@@ -519,6 +519,9 @@ export const en = {
   "rider.codToDeposit": "Cash to deposit",
   "rider.shareLocation": "Sharing live location",
   "rider.itemsCount": "{n} items",
+  "rider.orderInfo": "Order details",
+  "rider.fullScreen": "Full screen",
+  "rider.exitFullScreen": "Exit",
 
   // rider registration
   "rreg.title": "Become a delivery partner",
@@ -559,6 +562,10 @@ export const en = {
   "staff.openOrder": "Open order",
   "staff.later": "Later",
   "staff.moreWaiting": "{count} more new orders waiting",
+  "rider.newDeliveryKicker": "New delivery",
+  "rider.newDeliveryTitle": "You received a new delivery",
+  "rider.newDeliveryBody": "Order #{orderNo} from {shop} is waiting. Open it now to accept and start.",
+  "rider.moreWaiting": "{count} more delivery requests waiting",
 };
 
 export type DictKey = keyof typeof en;

@@ -502,6 +502,9 @@ export const hi: Dict = {
   "rider.codToDeposit": "जमा करने के लिए नकद",
   "rider.shareLocation": "लाइव लोकेशन शेयर हो रही है",
   "rider.itemsCount": "{n} आइटम",
+  "rider.orderInfo": "ऑर्डर विवरण",
+  "rider.fullScreen": "पूरी स्क्रीन",
+  "rider.exitFullScreen": "बाहर",
 
   "rreg.title": "डिलीवरी पार्टनर बनें",
   "rreg.fullName": "पूरा नाम",
@@ -540,4 +543,8 @@ export const hi: Dict = {
   "staff.openOrder": "ऑर्डर खोलें",
   "staff.later": "बाद में",
   "staff.moreWaiting": "{count} और नए ऑर्डर बाकी हैं",
+  "rider.newDeliveryKicker": "नई डिलीवरी",
+  "rider.newDeliveryTitle": "आपको नई डिलीवरी मिली",
+  "rider.newDeliveryBody": "ऑर्डर #{orderNo} · {shop} स्वीकार करने के लिए तैयार है। अभी खोलें।",
+  "rider.moreWaiting": "{count} और डिलीवरी अनुरोध बाकी हैं",
 };

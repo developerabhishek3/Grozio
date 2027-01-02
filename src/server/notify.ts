@@ -198,11 +198,11 @@ export async function notifyOrder(orderId: string, event: OrderEvent, extra?: st
   }
 }
 
-export async function notifyUser(userId: string, type: string, title: string, body: string, link?: string) {
+export async function notifyUser(userId: string, type: string, title: string, body: string, link?: string, orderId?: string) {
   try {
     await db.notification.create({ data: { userId, type, title, body, link } });
-    void sendFcmToUsers([{ userId, payload: { title, body, link } }]);
-    await publish({ type, userIds: [userId], title, body, link });
+    void sendFcmToUsers([{ userId, payload: { title, body, link, tag: orderId } }]);
+    await publish({ type, userIds: [userId], orderId, title, body, link });
   } catch (e) {
     console.error("[notify] user notification failed", e);
   }
