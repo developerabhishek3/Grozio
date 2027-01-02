@@ -130,6 +130,8 @@ export const en = {
   "home.recommended": "More staples for you",
   "home.offers": "Offers for you",
   "home.noShops": "No shops are live in your area yet. We're onboarding Niwari shops — check back soon!",
+  "home.shopsClosed": "No shops are taking orders right now",
+  "home.shopsClosedBody": "Delivery is available at your location, but every nearby shop is closed or paused. Check back when a shop opens.",
   "home.mins": "mins",
 
   // shop
@@ -357,6 +359,7 @@ export const en = {
   "auth.blocked": "This account has been blocked. Contact support.",
   "auth.devOtp": "Dev mode OTP: {code}",
   "auth.yourName": "Your name",
+  "auth.nameRequired": "Enter your name to continue.",
   "auth.consent": "By continuing you agree to our Terms and Privacy Policy.",
 
   // support

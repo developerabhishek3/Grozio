@@ -24,8 +24,8 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   return (
     <div className="flex min-h-screen flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-3 py-2 md:gap-3 md:px-4 xl:flex-nowrap xl:gap-6">
-          <Link href="/" className="inline-flex min-h-11 shrink-0 items-center text-xl font-black tracking-tight md:text-2xl">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-3 py-2 lg:flex-nowrap lg:gap-3 lg:px-4 xl:gap-4">
+          <Link href="/" className="inline-flex h-11 shrink-0 items-center text-xl font-black tracking-tight md:text-2xl">
             {(() => {
               const [a, b] =
                 brand === "DwaarTak" ? (["Dwaar", "Tak"] as const) : brand === "द्वार तक" ? (["द्वार", " तक"] as const) : ([brand.slice(0, Math.ceil(brand.length / 2)), brand.slice(Math.ceil(brand.length / 2))] as const);
@@ -37,13 +37,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
               );
             })()}
           </Link>
-          <div className="min-w-0 max-w-[42%] flex-1 sm:max-w-[14rem] xl:max-w-[15rem] xl:flex-none">
+          <div className="min-w-0 max-w-[46%] flex-1 sm:max-w-[14rem] lg:max-w-[12rem] xl:max-w-[13rem] xl:flex-none">
             <LocationPicker current={loc?.label ?? null} serviceable={serviceable} />
           </div>
-          <form action="/search" className="hidden min-w-[12rem] flex-1 xl:block" role="search">
+          <form action="/search" className="hidden min-w-0 flex-1 xl:block" role="search">
             <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-gray-50 px-4 text-sm outline-none focus:border-brand-green" aria-label={t("common.search")} />
           </form>
-          <div className="flex w-full flex-wrap items-center justify-end gap-1.5 xl:ml-auto xl:w-auto xl:gap-2">
+          <div className="ml-auto flex w-full flex-wrap items-center justify-start gap-1.5 sm:justify-end lg:w-auto lg:flex-nowrap xl:gap-2">
             <DownloadAppButton className="inline-flex" />
             <LangToggle />
             {user && <NotificationBell initialUnread={unread} />}

@@ -50,16 +50,9 @@ export function CartButton() {
     <Link href="/cart" className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg bg-brand-green px-2.5 text-sm font-bold text-white xl:gap-2 xl:px-3">
       <span aria-hidden>🛒</span>
       {n > 0 ? (
-        <>
-          <span className="whitespace-nowrap leading-tight xl:hidden">
-            {n} · {formatPaise(total)}
-          </span>
-          <span className="hidden leading-tight xl:inline">
-            {n} {n === 1 ? t("common.item") : t("common.items")}
-            <br />
-            {formatPaise(total)}
-          </span>
-        </>
+        <span className="whitespace-nowrap leading-none">
+          {n} · {formatPaise(total)}
+        </span>
       ) : (
         <span className="whitespace-nowrap">{t("nav.cart")}</span>
       )}
@@ -278,10 +271,10 @@ export function LocationPicker({ current, serviceable }: { current: string | nul
 
   return (
     <>
-      <button type="button" onClick={() => { setManualOpen(true); setOpen(true); }} className="min-h-11 w-full min-w-0 max-w-full text-left">
-        <div className="text-[11px] font-bold uppercase text-gray-500">{t("loc.deliverTo")}</div>
-        <div className="flex items-center gap-1 truncate text-sm font-semibold">
-          <span className="truncate">{current ?? t("loc.select")}</span> <span aria-hidden>▾</span>
+      <button type="button" onClick={() => { setManualOpen(true); setOpen(true); }} className="flex min-h-11 w-full min-w-0 max-w-full flex-col justify-center text-left">
+        <div className="text-[11px] font-bold uppercase leading-none text-gray-500">{t("loc.deliverTo")}</div>
+        <div className="mt-0.5 flex min-w-0 items-center gap-1 text-sm font-semibold leading-tight">
+          <span className="min-w-0 truncate">{current ?? t("loc.select")}</span> <span aria-hidden className="shrink-0">▾</span>
         </div>
         {serviceable === false && <div className="text-[11px] font-semibold text-red-600">{t("loc.notServiceable")}</div>}
       </button>

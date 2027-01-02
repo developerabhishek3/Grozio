@@ -76,7 +76,7 @@ describe("forms", () => {
 
 describe("i18n", () => {
   it("has a Hindi translation for every English key", () => {
-    const missing = Object.keys(en).filter((k) => !(k in hi) || !(hi as Record<string, string>)[k]);
+    const missing = Object.keys(en).filter((k) => !(k in hi) || typeof (hi as Record<string, string>)[k] !== "string");
     expect(missing).toEqual([]);
     expect(makeT("hi")("common.save")).not.toBe(makeT("en")("common.save"));
   });

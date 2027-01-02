@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/providers";
 import { Button, Field, Input } from "@/components/ui";
 import { createFirebasePhoneClient, firebaseErrorCode, type FirebaseWebConfig } from "@/lib/firebase-phone";
+import { parseLoginName } from "@/lib/login-name";
 
 export function LoginForm({
   next,
@@ -23,6 +24,7 @@ export function LoginForm({
   const { t, lang } = useI18n();
   const router = useRouter();
   const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [otpProvider, setOtpProvider] = useState<"local" | "firebase" | "sms">(firebase ? "firebase" : "local");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
@@ -63,6 +65,7 @@ export function LoginForm({
   }, [step]);
 
   const remaining = expiresAt === null ? 0 : Math.max(0, Math.ceil((expiresAt - now) / 1000));
+  const loginName = parseLoginName(name);
 
   function showFirebaseError(error: unknown, fallback: string) {
     const code = firebaseErrorCode(error);
@@ -131,6 +134,7 @@ export function LoginForm({
         if (j.retryAfterSec && j.retryAfterSec < 120) setCooldown(j.retryAfterSec);
         return;
       }
+      setOtpProvider(j.provider === "firebase" ? "firebase" : j.provider === "local" ? "local" : "sms");
       if (j.provider === "firebase") {
         firebaseStarted = true;
         if (!firebaseClient.current) firebaseClient.current = createFirebasePhoneClient();
@@ -163,19 +167,23 @@ export function LoginForm({
 
   async function verify() {
     if (busy || sending.current) return;
+    if (!loginName) {
+      setErr(t("auth.nameRequired"));
+      return;
+    }
     sending.current = true;
     setErr(null);
     setBusy(true);
     let confirming = false;
     try {
       let proof: { code: string } | { idToken: string; challengeId: string } = { code };
-      if (firebase) {
+      if (otpProvider === "firebase") {
         confirming = true;
         if (!firebaseClient.current) throw Object.assign(new Error("expired"), { code: "auth/code-expired" });
         proof = await firebaseClient.current.confirm(code);
         confirming = false;
       }
-      const res = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, ...proof, name: name || undefined, next, ref: refCode }) });
+      const res = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ phone, ...proof, name: loginName, next, ref: refCode }) });
       const j = await res.json();
       if (!res.ok) {
         setErr(j.error ?? t("common.error"));
@@ -248,13 +256,13 @@ export function LoginForm({
           }}
         >
           <p className="text-sm text-gray-600">{t("auth.enterOtp", { phone: `+91\u00a0${phone}` })}</p>
-          {localOtp && (
+          {(localOtp || otpProvider === "local") && (
             <p className="rounded-xl border border-brand-green/30 bg-green-50 p-3 text-sm font-semibold text-brand-green">
               {t("auth.devOtp", { code: "123456" })}
             </p>
           )}
           <div className="rounded-xl border border-brand-yellow/50 bg-brand-yellow/15 p-3 text-sm leading-5 text-brand-ink">
-            {firebase && typeof window !== "undefined" && ["dwaartak.in", "www.dwaartak.in"].includes(window.location.hostname) ? (
+            {otpProvider === "firebase" && typeof window !== "undefined" && ["dwaartak.in", "www.dwaartak.in"].includes(window.location.hostname) ? (
               <p>
                 {lang === "hi"
                   ? `${window.location.hostname} का नाम वाले SMS में अपना द्वार तक लॉगिन OTP देखें।`
@@ -273,14 +281,14 @@ export function LoginForm({
           <Field label={lang === "hi" ? "द्वार तक OTP" : "DwaarTak OTP"}>
             <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} pattern="\d{6}" required value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} autoFocus className="text-center text-2xl tracking-[0.5em]" />
           </Field>
-          <Field label={t("auth.yourName")} hint={t("common.optional")}>
-            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />
+          <Field label={t("auth.yourName")} required>
+            <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" required minLength={2} />
           </Field>
-          <Button type="submit" className="w-full" size="lg" disabled={busy || code.length !== 6 || remaining === 0}>
+          <Button type="submit" className="w-full" size="lg" disabled={busy || code.length !== 6 || remaining === 0 || !loginName}>
             {t("auth.verify")}
           </Button>
           <div className="flex justify-between text-sm">
-            <button type="button" className="font-semibold text-brand-green" disabled={busy} onClick={() => { firebaseClient.current?.reset(); setStep("phone"); setCode(""); setErr(null); setExpiresAt(null); }}>
+            <button type="button" className="font-semibold text-brand-green" disabled={busy} onClick={() => { firebaseClient.current?.reset(); setStep("phone"); setCode(""); setErr(null); setExpiresAt(null); setOtpProvider(firebase ? "firebase" : "local"); }}>
               {t("auth.changeNumber")}
             </button>
             <button type="button" className="font-semibold text-brand-green disabled:text-gray-400" disabled={cooldown > 0 || busy} onClick={send}>

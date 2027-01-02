@@ -7,11 +7,13 @@ import { normalizeIndianMobile } from "@/lib/phone";
 import { getLang } from "@/lib/i18n/server";
 import { makeT } from "@/lib/i18n";
 import { env } from "@/lib/env";
-import { isLocalDevOtp, localDevOtpEnabled } from "@/lib/local-otp";
+import { fixedOtpAllowed, isLocalDevOtp } from "@/lib/local-otp";
+import { applyProdTestAccount } from "@/server/prod-test-accounts";
 import { verifyLoginOtp } from "@/server/otp";
 import { FirebaseUnavailableError, firebaseClientConfig } from "@/server/firebase-auth";
 import { verifyFirebaseLogin } from "@/server/firebase-otp";
 import { handle, limitByIp } from "@/server/http";
+import { parseLoginName } from "@/lib/login-name";
 
 const ROLE_HOME = { CUSTOMER: "/", VENDOR: "/vendor", DELIVERY: "/delivery", SUBADMIN: "/subadmin", ADMIN: "/admin" } as const;
 
@@ -30,9 +32,16 @@ export async function POST(req: Request) {
     const phone = normalizeIndianMobile(body.phone);
     if (!phone) return NextResponse.json({ error: t("auth.invalidPhone") }, { status: 400 });
 
+    const loginName = parseLoginName(body.name);
+    const existing = await db.user.findUnique({ where: { phone }, select: { name: true } });
+    // Check the name before the OTP is consumed, so a missing name does not burn the code.
+    if ((!existing || !existing.name) && !loginName) {
+      return NextResponse.json({ error: t("auth.nameRequired") }, { status: 400 });
+    }
+
     let result: Awaited<ReturnType<typeof verifyLoginOtp>> = "invalid";
-    if (localDevOtpEnabled()) {
-      result = isLocalDevOtp(body.code) ? "ok" : "invalid";
+    if (fixedOtpAllowed(phone)) {
+      result = isLocalDevOtp(body.code, phone) ? "ok" : "invalid";
     } else if (env.smsProvider === "firebase") {
       if (!firebaseClientConfig()) return NextResponse.json({ error: t("auth.smsNotConfigured") }, { status: 503 });
       if (body.idToken && body.challengeId) {
@@ -56,11 +65,12 @@ export async function POST(req: Request) {
     const isAdminPhone = env.adminPhones.includes(phone);
     let user = await db.user.findUnique({ where: { phone } });
     if (!user) {
+      if (!loginName) return NextResponse.json({ error: t("auth.nameRequired") }, { status: 400 });
       const referrer = body.ref ? await db.user.findUnique({ where: { referralCode: body.ref.toUpperCase() } }) : null;
       user = await db.user.create({
         data: {
           phone,
-          name: body.name?.trim() || null,
+          name: loginName,
           lang,
           role: isAdminPhone ? "ADMIN" : "CUSTOMER",
           referralCode: randomBytes(4).toString("hex").toUpperCase(),
@@ -75,12 +85,13 @@ export async function POST(req: Request) {
         where: { id: user.id },
         data: {
           lastLoginAt: new Date(),
-          ...(body.name && !user.name ? { name: body.name.trim() } : {}),
+          ...(!user.name && loginName ? { name: loginName } : {}),
           ...(isAdminPhone && user.role !== "ADMIN" ? { role: "ADMIN" as const } : {}),
         },
       });
     }
     if (user.status !== "ACTIVE") return NextResponse.json({ error: t("auth.blocked") }, { status: 403 });
+    user = await applyProdTestAccount(user);
 
     const token = await createSession(user.id, user.role);
     return {

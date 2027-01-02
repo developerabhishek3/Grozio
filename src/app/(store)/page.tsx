@@ -5,6 +5,7 @@ import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { getCurrentUser } from "@/lib/auth/session";
 import { FOOD_TYPES } from "@/server/shop-availability";
+import { homeEmptyKind } from "@/lib/home-empty";
 import { getShopsForLocation, getStoreLocation } from "@/server/store";
 import { MENU_HIDDEN_CATEGORY_SLUGS, pickEverydayStaples } from "@/lib/catalogue";
 import { isRetiredCustomerCoupon, isRetiredPromoBanner } from "@/lib/retired-promos";
@@ -22,6 +23,7 @@ export default async function HomePage() {
   const [{ t, lang }, user, loc] = await Promise.all([getT(), getCurrentUser(), getStoreLocation()]);
   const shops = await getShopsForLocation();
   const live = shops.filter((s) => s.gate.orderable && (s.delivery?.serviceable ?? true));
+  const emptyKind = homeEmptyKind(!!loc, shops);
   const liveIds = live.map((s) => s.id);
   const byClosest = <T extends (typeof shops)[number]>(list: T[]) =>
     [...list].sort((a, b) => {
@@ -199,7 +201,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {loc && live.length === 0 && <EmptyState icon="📍" title={t("loc.notServiceable")}>{t("home.noShops")}</EmptyState>}
+      {emptyKind === "outside" && <EmptyState icon="📍" title={t("loc.notServiceable")}>{t("home.noShops")}</EmptyState>}
+      {emptyKind === "closed" && <EmptyState icon="🏪" title={t("home.shopsClosed")}>{t("home.shopsClosedBody")}</EmptyState>}
 
       {foodShops.length > 0 && (
         <section>
