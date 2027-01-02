@@ -24,12 +24,16 @@ import {
   mobileSaveAddress,
   mobileTickets,
   mobileUpdateProfile,
+  mobileDeleteAccount,
 } from "@/server/mobile/account";
 import {
   mobileOpsAction,
   mobileOpsHome,
   mobileRiderAction,
+  mobileRiderAssignment,
   mobileRiderHome,
+  mobileOpsShopOpen,
+  mobileOpsShops,
   mobileVendorAction,
   mobileVendorHome,
 } from "@/server/mobile/staff";
@@ -74,7 +78,9 @@ export async function GET(req: Request, ctx: Ctx) {
     if (path.length === 1 && a === "tickets") return send(await mobileTickets());
     if (path.length === 1 && a === "vendor") return send(await mobileVendorHome());
     if (path.length === 1 && a === "rider") return send(await mobileRiderHome());
+    if (path.length === 3 && a === "rider" && b === "assignments" && c) return send(await mobileRiderAssignment(c));
     if (path.length === 1 && a === "ops") return send(await mobileOpsHome(q.get("tab") ?? "new", Number(q.get("page") ?? 1) || 1));
+    if (path.length === 2 && a === "ops" && b === "shops") return send(await mobileOpsShops());
     void c;
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   });
@@ -94,6 +100,7 @@ export async function POST(req: Request, ctx: Ctx) {
     if (path.length === 2 && a === "vendor" && b === "action") return send(await mobileVendorAction(body));
     if (path.length === 2 && a === "rider" && b === "action") return send(await mobileRiderAction(body));
     if (path.length === 2 && a === "ops" && b === "action") return send(await mobileOpsAction(body));
+    if (path.length === 2 && a === "ops" && b === "shop-open") return send(await mobileOpsShopOpen(body));
     if (path.length === 2 && a === "push" && b === "register") return send(await mobileRegisterPush(body));
     if (path.length === 2 && a === "push" && b === "unregister") return send(await mobileUnregisterPush(body));
     if (path.length === 2 && a === "push" && b === "test") return send(await mobileTestPush());
@@ -117,6 +124,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
     const path = (await ctx.params).path ?? [];
     const [a, b] = path;
     if (path.length === 2 && a === "addresses" && b) return send(await mobileDeleteAddress(b));
+    if (path.length === 1 && a === "me") return send(await mobileDeleteAccount());
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   });
 }

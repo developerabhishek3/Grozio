@@ -145,6 +145,9 @@ export const en = {
   "shop.menu": "Menu",
   "shop.allProducts": "All products",
   "shop.allMenu": "Full menu",
+  "shop.searchMenu": "Search menu",
+  "shop.pureVeg": "Pure veg",
+  "shop.sizes": "{n} sizes",
   "shop.noProducts": "No products listed yet",
   "shop.noMenu": "Menu coming soon",
   "shop.outOfRange": "This shop doesn't deliver to your location",
@@ -164,6 +167,7 @@ export const en = {
   "product.restricted": "Restricted item",
   "product.onlyLeft": "Only {n} left",
   "product.variants": "Choose pack size",
+  "product.chooseOption": "Choose an option",
   "product.viewShop": "View shop",
   "product.prescriptionRequired": "Prescription required — not available for online ordering",
 
@@ -487,6 +491,7 @@ export const en = {
   // delivery
   "rider.portal": "Delivery partner",
   "rider.dashboard": "Dashboard",
+  "ops.dashboard": "Order control",
   "rider.online": "Online",
   "rider.offline": "Offline",
   "rider.goOnline": "Go online",

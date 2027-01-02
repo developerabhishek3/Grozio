@@ -142,6 +142,9 @@ export const hi: Dict = {
   "shop.menu": "मेनू",
   "shop.allProducts": "सभी उत्पाद",
   "shop.allMenu": "पूरा मेनू",
+  "shop.searchMenu": "मेनू खोजें",
+  "shop.pureVeg": "शुद्ध शाकाहारी",
+  "shop.sizes": "{n} साइज़",
   "shop.noProducts": "अभी कोई उत्पाद नहीं है",
   "shop.noMenu": "मेनू जल्द आएगा",
   "shop.outOfRange": "यह दुकान आपकी लोकेशन पर डिलीवरी नहीं करती",
@@ -160,6 +163,7 @@ export const hi: Dict = {
   "product.restricted": "प्रतिबंधित वस्तु",
   "product.onlyLeft": "केवल {n} बचे हैं",
   "product.variants": "पैक साइज़ चुनें",
+  "product.chooseOption": "एक विकल्प चुनें",
   "product.viewShop": "दुकान देखें",
   "product.prescriptionRequired": "पर्चा आवश्यक — ऑनलाइन ऑर्डर के लिए उपलब्ध नहीं",
 
@@ -470,6 +474,7 @@ export const hi: Dict = {
 
   "rider.portal": "डिलीवरी पार्टनर",
   "rider.dashboard": "डैशबोर्ड",
+  "ops.dashboard": "ऑर्डर कंट्रोल",
   "rider.online": "ऑनलाइन",
   "rider.offline": "ऑफ़लाइन",
   "rider.goOnline": "ऑनलाइन हों",

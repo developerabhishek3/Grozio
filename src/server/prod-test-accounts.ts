@@ -9,12 +9,13 @@ export async function applyProdTestAccount(user: User): Promise<User> {
   const account = prodTestAccount(user.phone);
   if (!account) return user;
 
+  const nextName = account.role === "CUSTOMER" ? user.name ?? account.name : account.name;
   const updated =
-    user.role === account.role && user.name
+    user.role === account.role && user.name === nextName
       ? user
       : await db.user.update({
           where: { id: user.id },
-          data: { role: account.role as Role, name: user.name ?? account.name },
+          data: { role: account.role as Role, name: nextName },
         });
 
   if (account.role === "DELIVERY") await ensureTestRider(updated);
@@ -24,12 +25,13 @@ export async function applyProdTestAccount(user: User): Promise<User> {
 async function ensureTestRider(user: User) {
   const town = await db.town.findFirst({ where: { active: true }, orderBy: { createdAt: "asc" } });
   if (!town) return;
+  const fullName = user.name ?? "Test Rider";
   await db.deliveryProfile.upsert({
     where: { userId: user.id },
     create: {
       userId: user.id,
       townId: town.id,
-      fullName: user.name ?? "Test Rider",
+      fullName,
       address: "Niwari",
       idType: "AADHAAR",
       idNumberMasked: "XXXX0000",
@@ -38,6 +40,6 @@ async function ensureTestRider(user: User) {
       verificationStatus: "VERIFIED",
       active: true,
     },
-    update: { verificationStatus: "VERIFIED", active: true },
+    update: { verificationStatus: "VERIFIED", active: true, fullName },
   });
 }

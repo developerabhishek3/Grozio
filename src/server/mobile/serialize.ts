@@ -187,8 +187,39 @@ type OrderRow = {
   addressSnapshot: unknown;
   placedAt: Date | null;
   deliveredAt: Date | null;
-  shop: { id: string; name: string; nameHi: string | null; slug: string; imageUrl: string | null; addressLine?: string | null };
-  items?: { nameSnapshot: string; nameHiSnapshot: string | null; variantLabel: string; qty: number; unitPricePaise: number; lineTotalPaise: number }[];
+  createdAt?: Date;
+  couponCode?: string | null;
+  promoCreditPaise?: number;
+  cancelReason?: string | null;
+  rejectReason?: string | null;
+  failReason?: string | null;
+  dropLat?: number;
+  dropLng?: number;
+  otpAttempts?: number;
+  pickedUpAt?: Date | null;
+  shop: {
+    id: string;
+    name: string;
+    nameHi: string | null;
+    slug: string;
+    imageUrl: string | null;
+    addressLine?: string | null;
+    landmark?: string | null;
+    contactPhone?: string | null;
+    lat?: number;
+    lng?: number;
+  };
+  items?: {
+    nameSnapshot: string;
+    nameHiSnapshot: string | null;
+    variantLabel: string;
+    qty: number;
+    unitPricePaise: number;
+    lineTotalPaise: number;
+    variantId?: string;
+    productId?: string;
+    mrpPaise?: number | null;
+  }[];
 };
 
 export function serializeOrder(o: OrderRow, opts: { includeOtp?: boolean } = {}) {
@@ -207,6 +238,16 @@ export function serializeOrder(o: OrderRow, opts: { includeOtp?: boolean } = {})
     addressSnapshot: o.addressSnapshot,
     placedAt: o.placedAt?.toISOString() ?? null,
     deliveredAt: o.deliveredAt?.toISOString() ?? null,
+    createdAt: o.createdAt?.toISOString() ?? o.placedAt?.toISOString() ?? null,
+    couponCode: o.couponCode ?? null,
+    promoCreditPaise: o.promoCreditPaise ?? 0,
+    cancelReason: o.cancelReason ?? null,
+    rejectReason: o.rejectReason ?? null,
+    failReason: o.failReason ?? null,
+    dropLat: o.dropLat ?? null,
+    dropLng: o.dropLng ?? null,
+    otpAttempts: o.otpAttempts ?? 0,
+    pickedUpAt: o.pickedUpAt?.toISOString() ?? null,
     deliveryOtp: opts.includeOtp ? o.deliveryOtp ?? null : undefined,
     shop: {
       id: o.shop.id,
@@ -215,6 +256,10 @@ export function serializeOrder(o: OrderRow, opts: { includeOtp?: boolean } = {})
       slug: o.shop.slug,
       imageUrl: publicUrl(o.shop.imageUrl),
       addressLine: o.shop.addressLine ?? null,
+      landmark: o.shop.landmark ?? null,
+      contactPhone: o.shop.contactPhone ?? null,
+      lat: o.shop.lat ?? null,
+      lng: o.shop.lng ?? null,
     },
     items: (o.items ?? []).map((i) => ({
       name: i.nameSnapshot,
@@ -223,6 +268,9 @@ export function serializeOrder(o: OrderRow, opts: { includeOtp?: boolean } = {})
       qty: i.qty,
       unitPricePaise: i.unitPricePaise,
       lineTotalPaise: i.lineTotalPaise,
+      variantId: i.variantId,
+      productId: i.productId,
+      mrpPaise: i.mrpPaise ?? null,
     })),
   };
 }

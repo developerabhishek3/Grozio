@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
-import { LOC_COOKIE, parseLocation } from "@/lib/location";
 import { buildQuote } from "@/server/services/quote";
+import { getStoreLocation } from "@/server/store";
 import { handle, limitByIp } from "@/server/http";
 
 const schema = z.object({
@@ -28,7 +27,7 @@ export async function POST(req: Request) {
       if (a) drop = { lat: a.lat, lng: a.lng };
     }
     if (!drop && body.lat != null && body.lng != null) drop = { lat: body.lat, lng: body.lng };
-    if (!drop) drop = parseLocation((await cookies()).get(LOC_COOKIE)?.value);
+    if (!drop) drop = await getStoreLocation();
     const quote = await buildQuote({
       shopId: body.shopId,
       items: body.items,

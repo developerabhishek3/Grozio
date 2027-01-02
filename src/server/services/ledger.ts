@@ -118,7 +118,9 @@ export async function riderBalance(riderId: string) {
   });
   const by = Object.fromEntries(rows.map((r) => [r.type, r._sum.amountPaise ?? 0])) as Partial<Record<LedgerType, number>>;
   const earnings = (by.RIDER_EARNING ?? 0) + (by.RIDER_INCENTIVE ?? 0);
-  const codHeld = -((by.COD_COLLECTED ?? 0) + (by.COD_DEPOSITED ?? 0));
-  const paidOut = -(by.PAYOUT ?? 0);
+  const codHeldRaw = -((by.COD_COLLECTED ?? 0) + (by.COD_DEPOSITED ?? 0));
+  const paidOutRaw = -(by.PAYOUT ?? 0);
+  const codHeld = codHeldRaw === 0 ? 0 : codHeldRaw;
+  const paidOut = paidOutRaw === 0 ? 0 : paidOutRaw;
   return { earnings, codHeld, paidOut, balance: earnings - paidOut - codHeld };
 }

@@ -6,7 +6,8 @@ const inr = new Intl.NumberFormat("en-IN", {
 });
 
 export function formatPaise(paise: number | null | undefined): string {
-  return inr.format((paise ?? 0) / 100);
+  const rupees = (paise ?? 0) / 100;
+  return inr.format(rupees === 0 ? 0 : rupees);
 }
 
 export function rupeesToPaise(rupees: number | string): number {

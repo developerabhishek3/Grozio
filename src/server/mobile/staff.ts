@@ -11,6 +11,7 @@ import { completeDelivery, confirmPickup, failDelivery, riderRespond, startDeliv
 import { resolveCancelRequest, transitionOrder, OrderError } from "@/server/services/orders";
 import { audit } from "@/server/audit";
 import { serializeOrder } from "./serialize";
+import { applyStaffShopOpen } from "@/server/shop-open";
 
 export async function mobileVendorHome() {
   const { shop } = await assertVendorShop();
@@ -105,7 +106,7 @@ export async function mobileRiderHome() {
   const mapAssignment = (a: (typeof offers)[number]) => ({
     id: a.id,
     status: a.status,
-    order: serializeOrder(a.order),
+    order: serializeOrder(a.order, { includeOtp: false }),
     earningPaise: a.order.riderEarningPaise,
     distanceKm: a.order.distanceKm,
     paymentMethod: a.order.paymentMethod,
@@ -156,6 +157,55 @@ export async function mobileRiderAction(body: unknown) {
   if (data.step === "pickup") await confirmPickup(data.orderId, user.id);
   else if (data.step === "start") await startDelivery(data.orderId, user.id);
   else await failDelivery(data.orderId, user.id, data.reason ?? "Delivery failed");
+  return { ok: true as const };
+}
+
+export async function mobileRiderAssignment(orderId: string) {
+  const { rider } = await assertRider();
+  const a = await db.deliveryAssignment.findFirst({
+    where: { orderId, riderId: rider.id },
+    orderBy: { offeredAt: "desc" },
+    include: { order: { include: { shop: true, items: true } } },
+  });
+  if (!a) return { error: "Not found", status: 404 as const };
+  return {
+    ok: true as const,
+    assignment: {
+      id: a.id,
+      status: a.status,
+      order: serializeOrder(a.order, { includeOtp: false }),
+      earningPaise: a.order.riderEarningPaise,
+      distanceKm: a.order.distanceKm,
+      paymentMethod: a.order.paymentMethod,
+    },
+    rider: { fullName: rider.fullName, lastLat: rider.lastLat, lastLng: rider.lastLng, lastSeenAt: rider.lastSeenAt?.toISOString() ?? null },
+  };
+}
+
+export async function mobileOpsShops() {
+  await assertSubadmin();
+  const shops = await db.shop.findMany({
+    where: { status: { in: ["ACTIVE", "PENDING"] } },
+    orderBy: { name: "asc" },
+    select: {
+      id: true,
+      name: true,
+      nameHi: true,
+      slug: true,
+      status: true,
+      isAcceptingOrders: true,
+      openOverride: true,
+      contactPhone: true,
+      addressLine: true,
+    },
+  });
+  return { ok: true as const, shops };
+}
+
+export async function mobileOpsShopOpen(body: unknown) {
+  const user = await assertSubadmin();
+  const data = z.object({ shopId: z.string().min(1), mode: z.enum(["open", "close", "hours"]) }).parse(body);
+  await applyStaffShopOpen({ shopId: data.shopId, mode: data.mode, actorId: user.id, actorRole: user.role });
   return { ok: true as const };
 }
 

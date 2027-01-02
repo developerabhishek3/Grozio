@@ -25,6 +25,8 @@ describe("money", () => {
     expect(bpsOf(10000, 800)).toBe(800);
     expect(inclusiveTax(10500, 500)).toBe(500);
     expect(formatPaise(123456)).toContain("1,234.56");
+    expect(formatPaise(-0)).toBe(formatPaise(0));
+    expect(formatPaise(-0)).not.toMatch(/-/);
   });
 });
 

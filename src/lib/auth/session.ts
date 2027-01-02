@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { applyProdTestAccount } from "@/server/prod-test-accounts";
 import { SESSION_COOKIE, SESSION_TTL_DAYS, signSession, verifySession, type Role } from "./jwt";
 
 export type CurrentUser = {
@@ -84,8 +85,9 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     include: { user: true },
   });
   if (!session || session.revokedAt || session.expiresAt < new Date()) return null;
-  const u = session.user;
-  if (u.status !== "ACTIVE") return null;
+  const raw = session.user;
+  if (raw.status !== "ACTIVE") return null;
+  const u = await applyProdTestAccount(raw);
   // The cookie's role can lag the DB (e.g. promoted by an admin), so always use the DB role.
   // Do not rewrite the cookie here: this runs during page render, where that crashes every page.
   return { id: u.id, phone: u.phone, name: u.name, email: u.email, role: u.role, sessionId: session.id };

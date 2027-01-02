@@ -1,13 +1,15 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { AuthError, assertRole, getCurrentUser } from "@/lib/auth/session";
+import { AuthError, assertRole, destroySession, getCurrentUser } from "@/lib/auth/session";
 import { normalizeIndianMobile } from "@/lib/phone";
 import { customerCancel, OrderError } from "@/server/services/orders";
 import { notifyAdmins } from "@/server/notify";
 import { serializeAddress, serializeOrder } from "./serialize";
 import { getSettings } from "@/server/settings";
 import { showCustomerSupport, showRiderContact, supportContacts } from "@/lib/order-contact";
+import { customerCancelMode } from "@/server/order-state";
+import type { OrderStatus } from "@prisma/client";
 
 const ANY = ["CUSTOMER", "VENDOR", "DELIVERY", "SUBADMIN", "ADMIN"] as const;
 
@@ -31,7 +33,19 @@ const addressSchema = z.object({
 export async function mobileMe() {
   const user = await getCurrentUser();
   if (!user) return { ok: false as const, user: null };
-  return { ok: true as const, user: { id: user.id, phone: user.phone, name: user.name, email: user.email, role: user.role } };
+  const row = await db.user.findUnique({ where: { id: user.id }, select: { promoCreditPaise: true, whatsappOptIn: true } });
+  return {
+    ok: true as const,
+    user: {
+      id: user.id,
+      phone: user.phone,
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      promoCreditPaise: row?.promoCreditPaise ?? 0,
+      whatsappOptIn: row?.whatsappOptIn ?? false,
+    },
+  };
 }
 
 export async function mobileUpdateProfile(body: unknown) {
@@ -144,6 +158,8 @@ export async function mobileOrder(id: string) {
       items: true,
       history: { orderBy: { createdAt: "asc" } },
       rider: { include: { user: { select: { phone: true } } } },
+      review: true,
+      refunds: { orderBy: { createdAt: "desc" } },
     },
   });
   if (!order) return { error: "Not found", status: 404 as const };
@@ -157,17 +173,14 @@ export async function mobileOrder(id: string) {
     if (!shop || shop.id !== order.shopId) return { error: "Forbidden", status: 403 as const };
   }
   const payload = serializeOrder(order, { includeOtp: isOwner || isStaff });
+  const history = order.history.map((h) => ({
+    fromStatus: h.fromStatus,
+    toStatus: h.toStatus,
+    note: h.note,
+    createdAt: h.createdAt.toISOString(),
+  }));
   if (!isOwner) {
-    return {
-      ok: true as const,
-      order: payload,
-      history: order.history.map((h) => ({
-        fromStatus: h.fromStatus,
-        toStatus: h.toStatus,
-        note: h.note,
-        createdAt: h.createdAt.toISOString(),
-      })),
-    };
+    return { ok: true as const, order: payload, history };
   }
   const settings = await getSettings();
   const support = supportContacts(settings.brand);
@@ -178,14 +191,37 @@ export async function mobileOrder(id: string) {
       ...payload,
       support: showCustomerSupport(order.status) ? support : null,
       rider: riderVisible && order.rider ? { name: order.rider.fullName, phone: order.rider.user.phone } : null,
+      cancelMode: customerCancelMode(order.status as OrderStatus),
+      review: order.review ? { shopRating: order.review.shopRating, deliveryRating: order.review.deliveryRating, comment: order.review.comment } : null,
+      refunds: order.refunds.map((r) => ({ id: r.id, amountPaise: r.amountPaise, status: r.status })),
     },
-    history: order.history.map((h) => ({
-      fromStatus: h.fromStatus,
-      toStatus: h.toStatus,
-      note: h.note,
-      createdAt: h.createdAt.toISOString(),
-    })),
+    history,
   };
+}
+
+export async function mobileDeleteAccount() {
+  const user = await assertRole([...ANY]);
+  if (user.role === "ADMIN") return { error: "Admin accounts cannot be deleted from the app.", status: 403 as const };
+  const stamp = Date.now().toString(36);
+  await db.$transaction(async (tx) => {
+    await tx.session.updateMany({ where: { userId: user.id, revokedAt: null }, data: { revokedAt: new Date() } });
+    await tx.mobilePushToken.deleteMany({ where: { userId: user.id } });
+    await tx.address.updateMany({ where: { userId: user.id, deletedAt: null }, data: { deletedAt: new Date(), isDefault: false } });
+    await tx.user.update({
+      where: { id: user.id },
+      data: {
+        status: "BLOCKED",
+        blockedReason: "Account deleted by user",
+        name: "Deleted user",
+        email: null,
+        phone: `deleted-${user.id.slice(-10)}-${stamp}`.slice(0, 32),
+        whatsappOptIn: false,
+        promoCreditPaise: 0,
+      },
+    });
+  });
+  await destroySession();
+  return { ok: true as const };
 }
 
 export async function mobileCancelOrder(id: string, reason?: string) {
