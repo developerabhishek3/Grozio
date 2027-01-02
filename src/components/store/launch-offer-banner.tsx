@@ -5,16 +5,12 @@ import type { LaunchOfferPublicState } from "@/lib/launch-offer";
 
 export function LaunchOfferBanner({ state }: { state: LaunchOfferPublicState }) {
   const { t } = useI18n();
-  if (state === "hidden") return null;
-  const ended = state === "ended";
+  if (state !== "live") return null;
   return (
-    <div
-      className={`rounded-xl border px-3 py-2.5 text-sm ${ended ? "border-gray-200 bg-gray-50 text-gray-800" : "border-green-200 bg-green-50 text-brand-ink"}`}
-      role="status"
-    >
-      <p className="font-bold">{ended ? t("launchOffer.endedTitle") : t("launchOffer.liveTitle")}</p>
-      <p className="mt-0.5">{ended ? t("launchOffer.endedBody") : t("launchOffer.liveBody")}</p>
-      {!ended && <p className="mt-0.5 text-xs text-gray-600">{t("launchOffer.liveHint")}</p>}
+    <div className="rounded-xl border border-green-200 bg-green-50 px-3 py-2.5 text-sm text-brand-ink" role="status">
+      <p className="font-bold">{t("launchOffer.liveTitle")}</p>
+      <p className="mt-0.5">{t("launchOffer.liveBody")}</p>
+      <p className="mt-0.5 text-xs text-gray-600">{t("launchOffer.liveHint")}</p>
     </div>
   );
 }

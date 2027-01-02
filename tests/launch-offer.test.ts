@@ -39,13 +39,12 @@ describe("FIRST100 launch offer", () => {
     expect(launchOfferPublicState(liveCoupon, new Date("2026-12-31T23:00:00+05:30"))).toBe("hidden");
   });
 
-  it("tells customers today's 100 orders are completed and they must pay the real amount", () => {
-    expect(LAUNCH_OFFER_COPY.ended.join(" ")).toContain("Today's 100 orders are completed.");
-    expect(LAUNCH_OFFER_COPY.ended.join(" ")).toContain("pay the real amount");
-    expect(en["launchOffer.endedTitle"]).toBe("Today's 100 orders are completed.");
-    expect(en["launchOffer.endedBody"]).toBe("If you want to order, you have to pay the real amount.");
-    expect(hi["launchOffer.endedTitle"]).toContain("100");
-    expect(couponIssueKey("expired", "FIRST100")).toBe("launchOffer.endedBody");
+  it("does not show the completed-orders banner after FIRST100 ends", () => {
+    expect(LAUNCH_OFFER_COPY.ended).toEqual([]);
+    expect(en["launchOffer.endedTitle"]).toBe("");
+    expect(en["launchOffer.endedBody"]).toBe("");
+    expect(hi["launchOffer.endedTitle"]).toBe("");
+    expect(couponIssueKey("expired")).toBe("cart.couponExpired");
   });
 
   it("keeps live copy free of remaining-slot counts", () => {
@@ -56,7 +55,7 @@ describe("FIRST100 launch offer", () => {
   });
 
   it("maps a second FIRST100 apply to the one-time customer validation", () => {
-    expect(couponIssueKey("already_used", "FIRST100")).toBe("cart.couponAlreadyUsed");
+    expect(couponIssueKey("already_used")).toBe("cart.couponAlreadyUsed");
   });
 
   it("keeps the coupon field optional", () => {

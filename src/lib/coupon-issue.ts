@@ -1,5 +1,4 @@
 import type { DictKey } from "@/lib/i18n/en";
-import { isLaunchOfferCode } from "@/lib/launch-offer";
 
 const KEYS: Record<string, DictKey> = {
   invalid: "cart.couponInvalid",
@@ -12,8 +11,7 @@ const KEYS: Record<string, DictKey> = {
   login: "cart.couponLogin",
 };
 
-export function couponIssueKey(issue: string | null | undefined, code?: string | null): DictKey | null {
+export function couponIssueKey(issue: string | null | undefined): DictKey | null {
   if (!issue) return null;
-  if (issue === "expired" && isLaunchOfferCode(code)) return "launchOffer.endedBody";
   return KEYS[issue] ?? "cart.couponInvalid";
 }

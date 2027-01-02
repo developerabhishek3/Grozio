@@ -78,7 +78,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
             <InstagramLinkedText text={t("checkout.ordersPausedBanner")} />
           </div>
         )}
-        {launchOffer.state !== "hidden" && (
+        {launchOffer.state === "live" && (
           <div className="mb-3">
             <LaunchOfferBanner state={launchOffer.state} />
           </div>

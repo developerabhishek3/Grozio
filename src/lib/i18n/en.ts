@@ -215,8 +215,8 @@ export const en = {
   "launchOffer.liveTitle": "Your first order is on us! Use FIRST100.",
   "launchOffer.liveBody": "Enjoy ₹100 OFF on your first order today!",
   "launchOffer.liveHint": "A special DWAARTAK launch offer is waiting for you.",
-  "launchOffer.endedTitle": "Today's 100 orders are completed.",
-  "launchOffer.endedBody": "If you want to order, you have to pay the real amount.",
+  "launchOffer.endedTitle": "",
+  "launchOffer.endedBody": "",
 
   // checkout
   "checkout.title": "Checkout",

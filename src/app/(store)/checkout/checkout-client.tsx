@@ -194,8 +194,8 @@ export function CheckoutClient({
                 </Button>
               </form>
             )}
-            {coupon && q?.couponIssue && couponIssueKey(q.couponIssue, coupon) && (
-              <p className="mt-1 text-xs font-semibold text-red-600">{t(couponIssueKey(q.couponIssue, coupon)!)}</p>
+            {coupon && q?.couponIssue && couponIssueKey(q.couponIssue) && (
+              <p className="mt-1 text-xs font-semibold text-red-600">{t(couponIssueKey(q.couponIssue)!)}</p>
             )}
           </div>
           {promoCreditPaise > 0 && (

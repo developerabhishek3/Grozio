@@ -33,8 +33,5 @@ export const LAUNCH_OFFER_COPY = {
     "Enjoy ₹100 OFF on your first order today!",
     "A special DWAARTAK launch offer is waiting for you.",
   ],
-  ended: [
-    "Today's 100 orders are completed.",
-    "If you want to order, you have to pay the real amount.",
-  ],
+  ended: [] as string[],
 } as const;

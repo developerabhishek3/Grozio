@@ -128,8 +128,8 @@ function ShopCartCard({ sc, loggedIn, ordersOpen }: { sc: ShopCart; loggedIn: bo
                 </Button>
               </form>
             )}
-            {coupon && q.couponIssue && couponIssueKey(q.couponIssue, coupon) && (
-              <p className="mb-2 text-xs font-semibold text-red-600">{t(couponIssueKey(q.couponIssue, coupon)!)}</p>
+            {coupon && q.couponIssue && couponIssueKey(q.couponIssue) && (
+              <p className="mb-2 text-xs font-semibold text-red-600">{t(couponIssueKey(q.couponIssue)!)}</p>
             )}
           </div>
           <Bill q={q} />

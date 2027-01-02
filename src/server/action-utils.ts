@@ -29,7 +29,7 @@ const MESSAGES: Record<string, [string, string]> = {
   coupon_first_order: ["Coupon valid on first order only", "कूपन केवल पहले ऑर्डर पर मान्य"],
   coupon_not_applicable: ["Coupon not applicable to these items", "कूपन इन सामानों पर लागू नहीं"],
   coupon_login: ["Log in to use a coupon", "कूपन के लिए लॉग इन करें"],
-  launch_offer_ended: ["Today's 100 orders are completed. If you want to order, you have to pay the real amount.", "आज के 100 ऑर्डर पूरे हो गए हैं। अगर आप ऑर्डर करना चाहते हैं तो आपको असली राशि देनी होगी।"],
+  launch_offer_ended: ["Coupon expired", "कूपन की अवधि खत्म"],
   gateway_unavailable: ["Payment gateway unavailable — please try again or choose COD", "पेमेंट गेटवे उपलब्ध नहीं — दोबारा कोशिश करें या COD चुनें"],
   cod_only: ["Only cash on delivery is available right now", "अभी केवल कैश ऑन डिलीवरी उपलब्ध है"],
   orders_not_open: ["Orders will be taken from today. Stay tuned and follow Instagram @dwaartak for free order processing.", "आज से ऑर्डर लिए जाएंगे। स्टे ट्यून्ड रहें और फ्री ऑर्डर प्रोसेसिंग के लिए Instagram पर @dwaartak को फॉलो करें।"],
