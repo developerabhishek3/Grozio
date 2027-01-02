@@ -39,6 +39,11 @@ export async function getSettings(): Promise<PlatformSettings> {
     settings.policies.refund = DEFAULT_SETTINGS.policies.refund;
     settings.policies.refundHi = DEFAULT_SETTINGS.policies.refundHi;
   }
+  // Production DBs may still store the pre-launch draft policy text.
+  const draftPolicy = (value: string) => value.includes("[Draft") || value.includes("[मसौदा");
+  (["terms", "termsHi", "privacy", "privacyHi", "refund", "refundHi"] as const).forEach((key) => {
+    if (draftPolicy(settings.policies[key])) settings.policies[key] = DEFAULT_SETTINGS.policies[key];
+  });
   return settings;
 }
 
