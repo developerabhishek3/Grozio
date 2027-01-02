@@ -474,6 +474,12 @@ export const hi: Dict = {
 
   "rider.portal": "डिलीवरी पार्टनर",
   "rider.dashboard": "डैशबोर्ड",
+  "rider.ordersTitle": "डिलीवरी ऑर्डर",
+  "rider.ordersEmpty": "अभी कोई डिलीवरी ऑर्डर नहीं है",
+  "rider.ordersEmptyBody": "डिलीवरी पार्टनर से ऑनलाइन हों। आपको दिए गए नए ऑर्डर यहाँ दिखेंगे, पिकअप, ड्रॉप और भुगतान की जानकारी के साथ।",
+  "rider.openJob": "डिलीवरी खोलें",
+  "rider.recent": "हाल की डिलीवरी",
+  "rider.prepaid": "प्रीपेड",
   "ops.dashboard": "ऑर्डर कंट्रोल",
   "rider.online": "ऑनलाइन",
   "rider.offline": "ऑफ़लाइन",

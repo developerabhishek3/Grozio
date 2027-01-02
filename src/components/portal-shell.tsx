@@ -20,19 +20,21 @@ export function PortalShell({ title, nav, headerExtra, orderAlerts = false, chil
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="sticky top-0 z-40 border-b bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
-          <Link href="/" className="text-lg font-black">
+        <div className="mx-auto flex max-w-7xl items-start gap-2 px-3 py-2">
+          <Link href="/" className="inline-flex h-11 shrink-0 items-center text-lg font-black">
             <span className="text-brand-yellow-dark">Dwaar</span>
             <span className="text-brand-green">Tak</span>
           </Link>
-          <span className="hidden rounded bg-gray-900 px-2 py-0.5 text-xs font-bold text-white sm:inline">{title}</span>
-          <div className="ml-auto flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
-            {headerExtra}
+          <span className="hidden h-11 max-w-[10rem] items-center truncate rounded bg-gray-900 px-2 text-xs font-bold text-white sm:inline-flex">{title}</span>
+          <div className="ml-auto flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2 lg:flex-nowrap">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 empty:hidden max-md:order-last max-md:w-full max-md:justify-start">
+              {headerExtra}
+              {!orderAlerts && <EnableAlerts />}
+            </div>
             <NotificationBell />
-            {!orderAlerts && <EnableAlerts />}
-            <DownloadAppButton className="hidden md:inline-flex" />
+            <DownloadAppButton className="hidden lg:inline-flex" />
             <LangToggle />
-            <LogoutButton className="whitespace-nowrap" />
+            <LogoutButton className="whitespace-nowrap px-1" />
           </div>
         </div>
         <HScroll className="mx-auto flex max-w-7xl gap-1 px-2 pb-1 md:hidden">
@@ -62,7 +64,7 @@ export function PortalShell({ title, nav, headerExtra, orderAlerts = false, chil
         </aside>
         <main className="min-w-0 flex-1">
           {orderAlerts && <OrderAlerts />}
-          <div className="md:hidden"><DownloadAppBanner /></div>
+          <div className="lg:hidden"><DownloadAppBanner /></div>
           {children}
         </main>
       </div>
@@ -88,7 +90,7 @@ function EnableAlerts() {
         } catch {}
         setState((await Notification.requestPermission()) as "granted" | "default" | "denied");
       }}
-          className="whitespace-nowrap rounded-lg bg-brand-yellow px-2 py-1 text-xs font-semibold"
+          className="inline-flex h-11 items-center whitespace-nowrap rounded-lg bg-brand-yellow px-2.5 text-xs font-semibold"
     >
       🔔 {t("vendor.enableNotifications")}
     </button>

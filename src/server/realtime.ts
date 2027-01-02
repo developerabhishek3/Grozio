@@ -2,6 +2,7 @@ import "server-only";
 import { Client } from "pg";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { realtimeClientConfig } from "@/lib/realtime-db";
 
 export const CHANNEL = "dwaartak_events";
 
@@ -38,7 +39,7 @@ async function ensureListener() {
   if (state.client) return;
   if (state.connecting) return state.connecting;
   state.connecting = (async () => {
-    const client = new Client({ connectionString: env.databaseUrl.replace(/\?schema=\w+/, "") });
+    const client = new Client(realtimeClientConfig(env.databaseUrl));
     client.on("notification", (msg) => {
       if (msg.channel !== CHANNEL || !msg.payload) return;
       let ev: RealtimeEvent;

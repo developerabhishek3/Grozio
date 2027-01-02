@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Alert, Card, Field, Select, Textarea, cn } from "@/components/ui";
 import { cancelMyOrder, createTicket, submitReview } from "@/app/actions/customer";
 import { ReorderButton } from "./order-actions";
+import { OrderLiveRefresh } from "@/components/store/order-live-refresh";
 import { showCustomerSupport, showRiderContact, supportContacts } from "@/lib/order-contact";
 import { OrderRiderCard, OrderSupportCard } from "@/components/store/order-contacts";
 
@@ -54,6 +55,7 @@ export default async function OrderTrackingPage({ params, searchParams }: { para
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
+      <OrderLiveRefresh orderId={order.id} status={order.status} />
       {sp.placed && order.status !== "PENDING_PAYMENT" && order.status !== "PAYMENT_FAILED" && <Alert tone="green">✅ {t("status.PLACED")} — #{order.orderNo}</Alert>}
       {showSupport && <OrderSupportCard orderNo={order.orderNo} phone={support.phone} whatsapp={support.whatsapp} email={support.email} t={t} />}
 

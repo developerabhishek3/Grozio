@@ -20,55 +20,49 @@ export default async function StoreLayout({ children }: { children: React.ReactN
   const serviceable = loc ? shops.some((s) => s.delivery?.serviceable) : null;
   const brand = pick(lang, settings.brand.name, settings.brand.nameHi);
   const roleHome = user?.role === "ADMIN" ? "/admin" : user?.role === "SUBADMIN" ? "/subadmin" : user?.role === "VENDOR" ? "/vendor" : user?.role === "DELIVERY" ? "/delivery" : null;
+  const roleLabel = user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal");
+  const brandParts =
+    brand === "DwaarTak" ? (["Dwaar", "Tak"] as const) : brand === "द्वार तक" ? (["द्वार", " तक"] as const) : ([brand.slice(0, Math.ceil(brand.length / 2)), brand.slice(Math.ceil(brand.length / 2))] as const);
+  const accountHref = user ? "/account" : "/login";
+  const accountLabel = user ? (user.name ?? t("common.account")) : t("common.login");
 
   return (
     <div className="flex min-h-screen flex-col pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0">
       <header className="sticky top-0 z-30 border-b border-gray-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-3 py-2 lg:flex-nowrap lg:gap-3 lg:px-4 xl:gap-4">
-          <Link href="/" className="inline-flex h-11 shrink-0 items-center text-xl font-black tracking-tight md:text-2xl">
-            {(() => {
-              const [a, b] =
-                brand === "DwaarTak" ? (["Dwaar", "Tak"] as const) : brand === "द्वार तक" ? (["द्वार", " तक"] as const) : ([brand.slice(0, Math.ceil(brand.length / 2)), brand.slice(Math.ceil(brand.length / 2))] as const);
-              return (
-                <>
-                  <span className="text-brand-yellow-dark">{a}</span>
-                  <span className="text-brand-green">{b}</span>
-                </>
-              );
-            })()}
+        <div className="mx-auto grid max-w-7xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-2 px-3 py-2 [grid-template-areas:'brand_loc_cart'_'tools_tools_tools'_'find_find_find'] md:gap-x-3 lg:grid-cols-[auto_minmax(0,12rem)_minmax(0,1fr)_auto] lg:px-4 lg:[grid-template-areas:'brand_loc_tools_cart'_'find_find_find_find'] xl:grid-cols-[auto_minmax(8rem,13rem)_minmax(12rem,1fr)_auto_auto] xl:[grid-template-areas:'brand_loc_find_tools_cart']">
+          <Link href="/" className="inline-flex h-11 shrink-0 items-center text-xl font-black tracking-tight [grid-area:brand] md:text-2xl">
+            <span className="text-brand-yellow-dark">{brandParts[0]}</span>
+            <span className="text-brand-green">{brandParts[1]}</span>
           </Link>
-          <div className="min-w-0 max-w-[46%] flex-1 sm:max-w-[14rem] lg:max-w-[12rem] xl:max-w-[13rem] xl:flex-none">
+          <div className="min-w-0 [grid-area:loc]">
             <LocationPicker current={loc?.label ?? null} serviceable={serviceable} />
           </div>
-          <form action="/search" className="hidden min-w-0 flex-1 xl:block" role="search">
-            <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-gray-50 px-4 text-sm outline-none focus:border-brand-green" aria-label={t("common.search")} />
+          <form action="/search" className="min-w-0 [grid-area:find]" role="search">
+            <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full min-w-0 rounded-lg border border-gray-200 bg-gray-50 px-3 text-base outline-none focus:border-brand-green md:px-4 md:text-sm" aria-label={t("common.search")} />
           </form>
-          <div className="ml-auto flex w-full flex-wrap items-center justify-start gap-1.5 sm:justify-end lg:w-auto lg:flex-nowrap xl:gap-2">
-            <DownloadAppButton className="inline-flex" />
+          <div className="flex min-w-0 flex-wrap items-center gap-2 [grid-area:tools] lg:justify-end">
+            <DownloadAppButton className="hidden lg:inline-flex" />
             <LangToggle />
             {user && <NotificationBell initialUnread={unread} />}
-            {roleHome && (
-              <Link
-                href={roleHome}
-                className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-gray-900 px-2.5 py-2 text-xs font-bold text-white xl:px-3"
-                title={user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
-              >
-                {user?.role === "ADMIN" ? t("admin.panel") : user?.role === "SUBADMIN" ? "Subadmin" : user?.role === "VENDOR" ? t("vendor.portal") : t("rider.portal")}
+            {roleHome ? (
+              <div className="flex min-w-0 items-center gap-2 max-md:basis-full lg:max-w-[16rem]">
+                <Link href={roleHome} className="inline-flex h-11 shrink-0 items-center rounded-lg bg-gray-900 px-2.5 text-xs font-bold text-white lg:px-3" title={roleLabel}>
+                  {roleLabel}
+                </Link>
+                <Link href={accountHref} className="inline-flex h-11 min-w-0 flex-1 items-center truncate text-sm font-semibold lg:max-w-[9rem] lg:flex-none" title={user?.name ?? undefined}>
+                  {accountLabel}
+                </Link>
+              </div>
+            ) : (
+              <Link href={accountHref} className="ml-auto inline-flex h-11 min-w-0 max-w-[46%] items-center truncate text-sm font-semibold lg:ml-0 lg:max-w-[9rem]" title={user?.name ?? undefined}>
+                {accountLabel}
               </Link>
             )}
-            <Link
-              href={user ? "/account" : "/login"}
-              className="inline-flex min-h-11 max-w-[8rem] items-center truncate text-sm font-semibold xl:max-w-[9rem]"
-              title={user?.name ?? undefined}
-            >
-              {user ? (user.name ?? t("common.account")) : t("common.login")}
-            </Link>
+          </div>
+          <div className="justify-self-end [grid-area:cart]">
             <CartButton />
           </div>
         </div>
-        <form action="/search" className="border-t border-gray-100 px-3 pb-2 pt-2 md:px-4 xl:hidden" role="search">
-          <input name="q" placeholder={t("home.searchPlaceholder")} className="h-11 w-full rounded-lg border border-gray-200 bg-gray-50 px-3 text-base outline-none focus:border-brand-green md:px-4 md:text-sm" aria-label={t("common.search")} />
-        </form>
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-4 md:px-4">
@@ -91,9 +85,6 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           <div>
             <div className="text-lg font-black">{brand}</div>
             <p className="mt-1 text-gray-600">{pick(lang, settings.brand.tagline, settings.brand.taglineHi)}</p>
-            <div className="mt-3">
-              <DownloadAppButton />
-            </div>
           </div>
           <nav className="flex flex-col gap-1.5">
             <Link href="/about" className="inline-flex min-h-11 items-center">{t("page.about")}</Link>

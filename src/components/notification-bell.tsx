@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/components/providers";
 import { cn } from "@/components/ui";
@@ -33,6 +34,8 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
   const [items, setItems] = useState<Item[]>([]);
   const [loading, setLoading] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<{ top: number; left: number; width: number } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,10 +73,27 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
     if (!open) return;
     void load();
     const onDoc = (e: PointerEvent) => {
-      if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
+      const target = e.target as Node;
+      if (root.current?.contains(target) || panel.current?.contains(target)) return;
+      setOpen(false);
     };
     document.addEventListener("pointerdown", onDoc);
-    return () => document.removeEventListener("pointerdown", onDoc);
+    const place = () => {
+      const btn = root.current?.querySelector("button");
+      if (!btn) return;
+      const rect = btn.getBoundingClientRect();
+      const width = Math.min(window.innerWidth - 24, 352);
+      const left = Math.max(12, Math.min(rect.right - width, window.innerWidth - 12 - width));
+      setMenu({ top: rect.bottom + 8, left, width });
+    };
+    place();
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      document.removeEventListener("pointerdown", onDoc);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
   }, [open, load]);
 
   const markAll = async () => {
@@ -98,7 +118,7 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="relative inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-sm font-semibold hover:bg-gray-50"
+        className="relative inline-flex h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white px-2.5 text-sm font-semibold hover:bg-gray-50"
         aria-label={t("common.notifications")}
         aria-expanded={open}
       >
@@ -110,8 +130,8 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
         )}
       </button>
 
-      {open && (
-        <div className="absolute right-0 z-50 mt-2 w-[min(100vw-1.5rem,22rem)] overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl">
+      {open && menu && createPortal(
+        <div ref={panel} className="fixed z-50 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-xl" style={{ top: menu.top, left: menu.left, width: menu.width }}>
           <div className="flex items-center justify-between border-b px-3 py-2">
             <div className="text-sm font-bold">{t("common.notifications")}</div>
             <div className="flex items-center gap-2 text-xs">
@@ -151,7 +171,8 @@ export function NotificationBell({ initialUnread = 0 }: { initialUnread?: number
               </li>
             ))}
           </ul>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

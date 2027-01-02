@@ -30,7 +30,7 @@ export default async function VendorLayout({ children }: { children: React.React
       headerExtra={
         shop.status === "ACTIVE" ? (
           <ActionForm action={toggleAccepting}>
-            <button className={cn("rounded-full px-3 py-1 text-xs font-bold", shop.isAcceptingOrders ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700")}>
+            <button className={cn("inline-flex h-11 items-center rounded-full px-3 text-xs font-bold", shop.isAcceptingOrders ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700")}>
               {shop.isAcceptingOrders ? `● ${t("vendor.acceptingOrders")}` : `○ ${t("vendor.pausedOrders")}`}
             </button>
           </ActionForm>

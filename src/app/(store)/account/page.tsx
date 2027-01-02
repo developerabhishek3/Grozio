@@ -25,7 +25,7 @@ export default async function AccountPage() {
     ...(user.role === "SUBADMIN" ? [{ href: "/subadmin", label: "Subadmin", icon: "📞" }] : []),
     ...(user.role === "VENDOR" ? [{ href: "/vendor", label: t("vendor.portal"), icon: "🏪" }] : []),
     ...(user.role === "DELIVERY" ? [{ href: "/delivery", label: t("rider.portal"), icon: "🛵" }] : []),
-    { href: "/orders", label: t("orders.title"), icon: "📦" },
+    { href: "/orders", label: user.role === "DELIVERY" ? t("rider.ordersTitle") : t("orders.title"), icon: "📦" },
     { href: "/account/addresses", label: t("account.addresses"), icon: "📍" },
     { href: "/account/notifications", label: `${t("common.notifications")}${unread ? ` (${unread})` : ""}`, icon: "🔔" },
     { href: "/account/reviews", label: t("account.reviews"), icon: "⭐" },

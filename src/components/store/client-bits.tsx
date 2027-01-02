@@ -16,7 +16,7 @@ import { getInstallPrompt, getServerInstallPrompt, subscribeInstallPrompt } from
 export function LangToggle({ className }: { className?: string }) {
   const { lang, setLang, t } = useI18n();
   return (
-    <button type="button" onClick={() => setLang(lang === "en" ? "hi" : "en")} className={cn("inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-2.5 text-xs font-semibold", className)} aria-label="Switch language">
+    <button type="button" onClick={() => setLang(lang === "en" ? "hi" : "en")} className={cn("inline-flex h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 bg-white px-2.5 text-xs font-semibold", className)} aria-label="Switch language">
       {lang === "en" ? "हिंदी" : "English"}
       <span className="sr-only">{t("common.language")}</span>
     </button>
@@ -29,7 +29,7 @@ export function LogoutButton({ className }: { className?: string }) {
   return (
     <button
       type="button"
-      className={cn("text-sm font-semibold text-red-600", className)}
+      className={cn("inline-flex h-11 items-center text-sm font-semibold text-red-600", className)}
       onClick={async () => {
         await fetch("/api/auth/logout", { method: "POST" });
         router.push("/");

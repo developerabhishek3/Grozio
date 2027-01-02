@@ -1,20 +1,23 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { requireUser } from "@/lib/auth/session";
+import { getCurrentUser, requireUser } from "@/lib/auth/session";
 import { getT } from "@/lib/i18n/server";
 import { pick } from "@/lib/i18n";
 import { formatPaise } from "@/lib/money";
 import { formatDateTime } from "@/lib/time";
 import { EmptyState, LinkButton, PageHeader } from "@/components/ui";
 import { StatusBadge } from "@/components/status-badge";
+import { RiderOrdersPage } from "./rider-orders";
 
 export async function generateMetadata() {
   const { t } = await getT();
-  return { title: t("orders.title") };
+  const user = await getCurrentUser();
+  return { title: user?.role === "DELIVERY" ? t("rider.ordersTitle") : t("orders.title") };
 }
 
 export default async function OrdersPage() {
   const user = await requireUser("/orders");
+  if (user.role === "DELIVERY") return <RiderOrdersPage />;
   const { t, lang } = await getT();
   const orders = await db.order.findMany({
     where: { customerId: user.id },

@@ -32,7 +32,7 @@ export function DownloadAppButton({ className = "" }: { className?: string }) {
       data-download-app
       disabled={busy}
       onClick={() => void installApp()}
-      className={`min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-green px-3 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark disabled:opacity-60 ${className || "inline-flex"}`}
+      className={`h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-brand-green px-2.5 text-sm font-bold text-white transition-colors hover:bg-brand-green-dark disabled:opacity-60 sm:px-3 ${className || "inline-flex"}`}
     >
       <DownloadIcon className="h-4 w-4" />
       {lang === "hi" ? "ऐप डाउनलोड करें" : "Download app"}

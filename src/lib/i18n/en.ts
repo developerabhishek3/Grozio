@@ -491,6 +491,12 @@ export const en = {
   // delivery
   "rider.portal": "Delivery partner",
   "rider.dashboard": "Dashboard",
+  "rider.ordersTitle": "Delivery orders",
+  "rider.ordersEmpty": "No delivery orders yet",
+  "rider.ordersEmptyBody": "Go online from Delivery partner. New orders assigned to you will show here, with pickup, drop and payment details.",
+  "rider.openJob": "Open delivery",
+  "rider.recent": "Recent deliveries",
+  "rider.prepaid": "Prepaid",
   "ops.dashboard": "Order control",
   "rider.online": "Online",
   "rider.offline": "Offline",

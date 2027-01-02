@@ -104,6 +104,7 @@ export async function respondOffer(_: ActionResult, fd: FormData): Promise<Actio
     await riderRespond(assignmentId, user.id, accept, fdString(fd, "reason")?.slice(0, 120));
     const a = await db.deliveryAssignment.findUnique({ where: { id: assignmentId } });
     revalidatePath("/delivery");
+    revalidatePath("/orders");
     return { ok: true, redirect: accept && a ? `/delivery/assignments/${a.orderId}` : undefined };
   });
 }
@@ -128,6 +129,7 @@ export async function riderStep(_: ActionResult, fd: FormData): Promise<ActionRe
       await failDelivery(orderId, user.id, [FAIL_REASONS[code] ?? FAIL_REASONS.OTHER, note].filter(Boolean).join(" — "));
     } else throw new OrderError("invalid_transition");
     revalidatePath(`/delivery/assignments/${orderId}`);
+    revalidatePath("/orders");
     return { ok: true };
   });
 }
@@ -150,6 +152,7 @@ export async function completeDeliveryAction(_: ActionResult, fd: FormData): Pro
     }
     await completeDelivery(orderId, user.id, otp, fd.get("codCollected") === "on", proofKey);
     revalidatePath("/delivery");
+    revalidatePath("/orders");
     revalidatePath(`/delivery/assignments/${orderId}`);
     return { ok: true, message: "✅", redirect: "/delivery?done=1" };
   });
